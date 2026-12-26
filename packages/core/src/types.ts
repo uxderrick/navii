@@ -98,6 +98,8 @@ export type StyleHint = 'masc' | 'femme' | 'neutral';
 export type MoodId = 'neutral' | 'happy' | 'serious' | 'sleepy' | 'wink';
 
 export interface AvatarSpec {
+  /** Approved artwork key, never the raw job title. */
+  profession?: import('./packs/professions.js').Profession;
   seed: string;
   palette: Palette;
   body: BodyShapeId;
@@ -170,6 +172,8 @@ export interface AvatarOptions {
    * Empty/undefined → base pool only (preserves existing seed outputs).
    */
   packs?: readonly string[];
+  /** Job title or role slug. A nonblank title enables the professions pack. */
+  job?: string;
   /**
    * Bias seeded picks toward a gender expression (`masc` | `femme` | `neutral`).
    * Only takes effect when an enabled pack defines `styleHints` for the value.
