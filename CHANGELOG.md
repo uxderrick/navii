@@ -18,7 +18,7 @@ The Flutter SDK in [`packages/flutter`](./packages/flutter) versions **independe
 
 - **Professions** gives job boards and team profiles 22 illustrated roles. Pass a job title with `job`, or use `packs: ['professions']` to choose a role from a seed.
 - The JavaScript SDKs recognise 99 aliases and match whole words in longer titles. Unknown or conflicting matches get a neutral avatar. Use `PROFESSION_IDS` and the `Profession` type to build a picker.
-- The [interactive demo](https://navii.dev/#professions) and [Professions guide](https://navii.dev/docs/professions) show how to use the pack. Hosted SVG and PNG requests with a job or pack require Pro authentication.
+- The [interactive demo](https://navii.dev/builder#professions) and [Professions guide](https://navii.dev/docs/professions) show how to use the pack. Hosted SVG and PNG requests with a job or pack require Pro authentication.
 
 ### Compatibility
 

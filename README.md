@@ -87,7 +87,7 @@ import { Navii } from '@usenavii/react';
 
 ### Professions
 
-[Try the pack](https://navii.dev/#professions) · [Professions guide](https://navii.dev/docs/professions)
+[Try the pack](https://navii.dev/builder#professions) · [Professions guide](https://navii.dev/docs/professions)
 
 Keep the user ID as the seed. Pass a job title to choose the tools and uniform.
 Use the pack alone when you want a repeatable mix of roles for demo profiles.

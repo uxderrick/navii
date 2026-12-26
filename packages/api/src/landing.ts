@@ -1,4 +1,4 @@
-import { createAvatar, PROFESSION_IDS } from '@usenavii/core';
+import { createAvatar, type Profession } from '@usenavii/core';
 import { TEMPLATES_JSON } from './landingTemplates.js';
 
 /**
@@ -21,19 +21,32 @@ const API_BASE = process.env['NAVII_API_BASE'] ?? 'https://api.navii.dev';
 const SITE_BASE = process.env['NAVII_SITE_BASE'] ?? 'https://navii.dev';
 const OG_IMAGE = `${API_BASE}/og.png`;
 
-const jobSamples = PROFESSION_IDS.map(job => {
-  const label = job.replaceAll('-', ' ').replace(/^it /, 'IT ').replace(/^./, c => c.toUpperCase());
-  const svg = createAvatar('demo-' + job, { job, size: 160 });
-  return `<button type="button" data-job="${job}" aria-label="${label}" title="${label}" aria-pressed="${job === 'developer'}"><img alt="" src="data:image/svg+xml,${encodeURIComponent(svg)}"></button>`;
+const featuredJobs: Record<string, Profession> = {
+  milo: 'chef', sage: 'nurse', pip: 'developer', jin: 'construction-worker',
+  roo: 'customer-support', odi: 'photographer',
+};
+const featuredPacks: Record<string, [string, string]> = {
+  kai: ['accra-gallery', '/accra-packs'],
+  rio: ['lagos-danfo', '/lagos-packs'],
+  iris: ['nairobi-matatu', '/nairobi-packs'],
+  cass: ['command-center', '/command-center-packs'],
+};
+
+// Render curated previews locally. Hosted pack URLs require a Pro key.
+const tiles = CAST_SEEDS.map(seed => {
+  const job = featuredJobs[seed];
+  const pack = featuredPacks[seed];
+  const label = (job ?? pack?.[0] ?? seed).replaceAll('-', ' ');
+  const href = job ? `/builder#professions/${job}` : pack?.[1] ?? `${API_BASE}/avatar/${seed}?size=192&animated=1`;
+  const src = pack || job
+    ? 'data:image/svg+xml,' + encodeURIComponent(createAvatar(seed, {
+        size: 160, animated: true, ...(job ? { job } : pack ? { packs: [pack[0]] } : {}),
+      }))
+    : `${API_BASE}/avatar/${seed}?size=160&animated=1`;
+  return `<a class="tile" href="${href}" title="${label}"><img src="${src}" alt="${label}" loading="lazy" width="160" height="160" /><span>${label}</span></a>`;
 }).join('');
-const neutralSample = encodeURIComponent(createAvatar('demo', { job: 'unknown', size: 160 }));
 
 export function landingHtml(): string {
-  const tiles = CAST_SEEDS.map(
-    (s) =>
-      `<a class="tile" href="${API_BASE}/avatar/${s}?size=192&animated=1" title="${s}"><img src="${API_BASE}/avatar/${s}?size=160&animated=1" alt="${s}" loading="lazy" width="160" height="160" /><span>${s}</span></a>`,
-  ).join('');
-
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -530,28 +543,6 @@ export function landingHtml(): string {
   .logo img { height: 28px; width: auto; display: block; object-fit: contain; }
   .logo img.lg { height: 44px; }
 
-  .jobs { display: grid; grid-template-columns: minmax(0, 1fr) 1.25fr; align-items: center; gap: 48px; }
-  .jobs .blurb { margin-bottom: 22px; }
-  .jobs form { display: flex; gap: 8px; }
-  .jobs input, .jobs button { font: inherit; border-radius: 10px; }
-  .jobs input { flex: 1; width: 0; color: var(--ink); background: var(--bg-2); border: 1px solid #414148; padding: 10px 14px; }
-  .jobs button { cursor: pointer; border: 0; }
-  .jobs form button { background: var(--accent); font-weight: 600; color: #190d24; padding: 8px 16px; }
-  .jobs a { color: var(--accent); font-size: 14px; }
-  .job-result { min-height: 86px; display: flex; align-items: center; gap: 14px; margin: 18px 0; }
-  .job-result > div { min-width: 0; }
-  .job-result img { width: 86px; height: 86px; }
-  .job-result code { display: block; color: var(--muted); overflow-wrap: anywhere; }
-  .job-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-  .job-grid button { background: transparent; padding: 3px; }
-  .job-grid img { display: block; width: 100%; aspect-ratio: 1; }
-  .job-grid button:hover { background: var(--bg-3); }
-  .job-grid button[aria-pressed=true] { outline: 2px solid var(--accent); background: #241b30; }
-  .jobs :focus-visible { outline: 2px solid white; outline-offset: 3px; }
-  @media (max-width: 800px) {
-    .jobs { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-    .job-grid { grid-template-columns: repeat(auto-fit, minmax(50px, 1fr)); }
-  }
   @media (max-width: 500px) {
     nav.top .links { gap: 10px; font-size: 12px; }
     nav.top { padding-inline: 14px; }
@@ -762,7 +753,6 @@ export function landingHtml(): string {
       <span>navii</span>
     </div>
     <div class="links">
-      <a href="#professions">professions</a>
       <a href="/docs/quickstart">docs</a>
       <a href="/docs/pro">pro</a>
       <a href="https://github.com/uxderrick/navii">github</a>
@@ -835,25 +825,6 @@ export function landingHtml(): string {
       </a>
     </div>
     </div>
-  </section>
-
-  <hr class="rule" />
-
-  <section class="jobs" id="professions" aria-labelledby="job-heading">
-    <div>
-      <h2 id="job-heading">Professions pack</h2>
-      <p class="blurb">Find an avatar by job title. <span>Try one of ${PROFESSION_IDS.length} professions.</span></p>
-      <form id="job-form">
-        <input id="job-title" aria-label="Job title" value="Senior Frontend Engineer" maxlength="120" required />
-        <button type="submit">Match</button>
-      </form>
-      <div class="job-result">
-        <img id="job-image" alt="" hidden />
-        <div aria-live="polite" aria-atomic="true"><strong id="job-name"></strong><code id="job-code"></code></div>
-      </div>
-      <a href="/docs/professions">Use the Professions pack →</a>
-    </div>
-    <div class="job-grid" role="group" aria-label="Choose a profession">${jobSamples}</div>
   </section>
 
   <hr class="rule" />
@@ -986,52 +957,11 @@ export function landingHtml(): string {
 (function () {
   const API_BASE = ${JSON.stringify(API_BASE)};
 
-  const jobInput = document.getElementById('job-title');
-  const jobImage = document.getElementById('job-image');
-  const jobName = document.getElementById('job-name');
-  const jobCode = document.getElementById('job-code');
-  const samples = Array.from(document.querySelectorAll('[data-job]'));
-  let pendingMatch;
-
-  function showJob(role) {
-    pendingMatch?.abort();
-    const sample = samples.find(button => button.dataset.job === role);
-    samples.forEach(button => button.setAttribute('aria-pressed', String(button === sample)));
-    jobImage.src = sample ? sample.querySelector('img').src : 'data:image/svg+xml,${neutralSample}';
-    jobImage.hidden = false;
-    jobName.textContent = sample ? sample.title : 'No clear match · neutral avatar';
-    jobCode.textContent = 'createAvatar(id, { job: ' + JSON.stringify(jobInput.value.trim()) + ' })';
+  function openLegacyDemo() {
+    if (location.hash === '#professions') location.replace('/builder#professions');
   }
-  samples.forEach(button => button.addEventListener('click', () => {
-    jobInput.setCustomValidity('');
-    jobInput.value = button.dataset.job;
-    showJob(button.dataset.job);
-  }));
-  showJob('developer');
-  jobInput.addEventListener('input', () => {
-    pendingMatch?.abort();
-    jobInput.setCustomValidity(jobInput.value.trim() ? '' : 'Enter a job title.');
-    samples.forEach(button => button.setAttribute('aria-pressed', 'false'));
-    jobImage.hidden = true;
-    jobName.textContent = '';
-    jobCode.textContent = '';
-  });
-  document.getElementById('job-form').addEventListener('submit', async event => {
-    event.preventDefault();
-    pendingMatch?.abort();
-    const request = pendingMatch = new AbortController();
-    jobName.textContent = 'Matching…';
-    try {
-      const response = await fetch('/professions/match', {
-        method: 'POST', body: jobInput.value.trim(), signal: request.signal
-      });
-      if (!response.ok) throw new Error();
-      const result = await response.json();
-      if (!request.signal.aborted) showJob(result.profession);
-    } catch {
-      if (!request.signal.aborted) jobName.textContent = 'Could not match this title. Try again.';
-    }
-  });
+  openLegacyDemo();
+  window.addEventListener('hashchange', openLegacyDemo);
 
   const input   = document.getElementById('code-input');
   const display = document.querySelector('#code-display code');

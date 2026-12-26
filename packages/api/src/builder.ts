@@ -10,7 +10,7 @@
  * only the HTML.
  */
 
-import { build, type BuildSpec, type AvatarOptions } from '@usenavii/core';
+import { build, createAvatar, PROFESSION_IDS, type BuildSpec, type AvatarOptions } from '@usenavii/core';
 
 const API_BASE = process.env['NAVII_API_BASE'] ?? 'https://api.navii.dev';
 const SITE_BASE = process.env['NAVII_SITE_BASE'] ?? 'https://navii.dev';
@@ -85,6 +85,13 @@ export function buildSpecToSvg(spec: BuildSpec, options: AvatarOptions = {}): st
   return build(spec, options);
 }
 
+const jobSamples = PROFESSION_IDS.map(job => {
+  const label = job.replaceAll('-', ' ').replace(/^it /, 'IT ').replace(/^./, c => c.toUpperCase());
+  const svg = createAvatar('demo-' + job, { job, size: 160 });
+  return `<button type="button" data-job="${job}" aria-label="${label}" title="${label}" aria-pressed="${job === 'developer'}"><img alt="" src="data:image/svg+xml,${encodeURIComponent(svg)}"></button>`;
+}).join('');
+const neutralSample = encodeURIComponent(createAvatar('demo', { job: 'unknown', size: 160 }));
+
 export function builderHtml(): string {
   const opts = (vals: readonly string[]) =>
     vals.map((v) => `<option value="${v}">${v}</option>`).join('');
@@ -157,6 +164,33 @@ export function builderHtml(): string {
   }
   header.hero a.back:hover { color: var(--ink); }
 
+  .modes { display: flex; gap: 6px; margin-top: 20px; }
+  .modes a { border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 16px; color: var(--muted); text-decoration: none; }
+  .modes [aria-current] { color: var(--accent); border-color: var(--accent); background: #241b30; }
+  .builder[hidden], .jobs[hidden] { display: none; }
+
+  .jobs { margin: 28px 0 64px; display: grid; grid-template-columns: minmax(0, 1fr) 1.25fr; align-items: center; gap: 48px; }
+  .jobs h2 { margin: 0 0 18px; font-size: 20px; }
+  .jobs form { display: flex; gap: 8px; }
+  .jobs input, .jobs button { font: inherit; border-radius: 10px; }
+  .jobs input { flex: 1; width: 0; color: var(--ink); background: var(--bg-2); border: 1px solid #414148; padding: 10px 14px; }
+  .jobs button { cursor: pointer; border: 0; }
+  .jobs form button { background: var(--accent); font-weight: 600; color: #190d24; padding: 8px 16px; }
+  .jobs a { color: var(--accent); font-size: 14px; }
+  .job-result { min-height: 86px; display: flex; align-items: center; gap: 14px; margin: 18px 0; }
+  .job-result > div { min-width: 0; }
+  .job-result img { width: 86px; height: 86px; }
+  .job-result code { display: block; color: var(--muted); overflow-wrap: anywhere; }
+  .job-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  .job-grid button { background: transparent; padding: 3px; }
+  .job-grid img { display: block; width: 100%; aspect-ratio: 1; }
+  .job-grid button:hover { background: var(--bg-3); }
+  .job-grid button[aria-pressed=true] { outline: 2px solid var(--accent); background: #241b30; }
+  .jobs :focus-visible { outline: 2px solid white; outline-offset: 3px; }
+  @media (max-width: 800px) {
+    .jobs { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+    .job-grid { grid-template-columns: repeat(auto-fit, minmax(50px, 1fr)); }
+  }
   /* layout */
   .builder {
     display: grid;
@@ -335,8 +369,29 @@ export function builderHtml(): string {
   <header class="hero">
     <a class="back" href="/">← back</a>
     <h1>Builder — <em>mix any mascot.</em></h1>
-    <p>Pick parts directly. No seed needed. Copy the URL or the React snippet to ship a specific mascot — brand logo, fixed avatar, hero illustration.</p>
+    <p>Choose the parts yourself or match a job title to one of ${PROFESSION_IDS.length} professions.</p>
   </header>
+
+  <nav class="modes" aria-label="Builder mode">
+    <a href="#parts" aria-current="true">Parts</a>
+    <a href="#professions">Professions</a>
+  </nav>
+
+  <section class="jobs" id="job-panel" hidden aria-labelledby="job-heading">
+    <div>
+      <h2 id="job-heading">Find an avatar by job title</h2>
+      <form id="job-form">
+        <input id="job-title" aria-label="Job title" value="Senior Frontend Engineer" maxlength="120" required />
+        <button type="submit">Match</button>
+      </form>
+      <div class="job-result">
+        <img id="job-image" alt="" hidden />
+        <div aria-live="polite" aria-atomic="true"><strong id="job-name"></strong><code id="job-code"></code></div>
+      </div>
+      <a href="/docs/professions">Use the Professions pack →</a>
+    </div>
+    <div class="job-grid" role="group" aria-label="Choose a profession">${jobSamples}</div>
+  </section>
 
   <div class="builder">
 
@@ -428,6 +483,67 @@ export function builderHtml(): string {
 (function () {
   const API_BASE = ${JSON.stringify(API_BASE)};
   const SITE_BASE = ${JSON.stringify(SITE_BASE)};
+
+  function updateMode() {
+    const [mode, role] = location.hash.split('/');
+    const jobs = mode === '#professions';
+    if (jobs && role) samples.find(button => button.dataset.job === role)?.click();
+    document.querySelector('.builder').hidden = jobs;
+    document.getElementById('job-panel').hidden = !jobs;
+    document.querySelectorAll('.modes a').forEach(link => {
+      if (link.hash === (jobs ? '#professions' : '#parts')) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('hashchange', updateMode);
+
+  const jobInput = document.getElementById('job-title');
+  const jobImage = document.getElementById('job-image');
+  const jobName = document.getElementById('job-name');
+  const jobCode = document.getElementById('job-code');
+  const samples = Array.from(document.querySelectorAll('[data-job]'));
+  let pendingMatch;
+
+  function showJob(role) {
+    pendingMatch?.abort();
+    const sample = samples.find(button => button.dataset.job === role);
+    samples.forEach(button => button.setAttribute('aria-pressed', String(button === sample)));
+    jobImage.src = sample ? sample.querySelector('img').src : 'data:image/svg+xml,${neutralSample}';
+    jobImage.hidden = false;
+    jobName.textContent = sample ? sample.title : 'No clear match · neutral avatar';
+    jobCode.textContent = 'createAvatar(id, { job: ' + JSON.stringify(jobInput.value.trim()) + ' })';
+  }
+  samples.forEach(button => button.addEventListener('click', () => {
+    jobInput.setCustomValidity('');
+    jobInput.value = button.dataset.job;
+    showJob(button.dataset.job);
+  }));
+  showJob('developer');
+  updateMode();
+  jobInput.addEventListener('input', () => {
+    pendingMatch?.abort();
+    jobInput.setCustomValidity(jobInput.value.trim() ? '' : 'Enter a job title.');
+    samples.forEach(button => button.setAttribute('aria-pressed', 'false'));
+    jobImage.hidden = true;
+    jobName.textContent = '';
+    jobCode.textContent = '';
+  });
+  document.getElementById('job-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    pendingMatch?.abort();
+    const request = pendingMatch = new AbortController();
+    jobName.textContent = 'Matching…';
+    try {
+      const response = await fetch('/professions/match', {
+        method: 'POST', body: jobInput.value.trim(), signal: request.signal
+      });
+      if (!response.ok) throw new Error();
+      const result = await response.json();
+      if (!request.signal.aborted) showJob(result.profession);
+    } catch {
+      if (!request.signal.aborted) jobName.textContent = 'Could not match this title. Try again.';
+    }
+  });
 
   const FIELDS = {
     select: ['body','palette','background','eyes','mouth','accessory','topper','antenna','outfit'],
