@@ -38,13 +38,21 @@ describe('api', () => {
 
   it('shows the 22 profession samples and links the usage guide', async () => {
     const home = await (await get('/')).text();
-    expect(home.match(/data-job="/g)).toHaveLength(22);
-    expect(home).toContain('href="/docs/professions"');
+    expect(home).not.toContain('id="job-form"');
+    expect(home.match(/class="tile"/g)).toHaveLength(24);
+    for (const path of ['builder#professions/chef', 'accra-packs', 'lagos-packs', 'nairobi-packs', 'command-center-packs']) {
+      expect(home).toContain(`class="tile" href="/${path}"`);
+    }
+    const builder = await (await get('/builder')).text();
+    expect(builder.match(/data-job="/g)).toHaveLength(22);
+    expect(builder).toContain('href="/docs/professions"');
+    expect(builder).toContain('id="btn-random"');
     const guide = await (await get('/docs/professions')).text();
     expect(guide).toContain('ICU Nurse');
     expect(guide).toContain('PROFESSION_IDS');
     expect(guide).toContain('Authorization: Bearer');
-    expect(guide).toContain('href="/#professions"');
+    expect(guide).toContain('href="/builder#professions"');
+    expect(guide.match(/class="role-preview"/g)).toHaveLength(22);
     expect(await (await get('/blog/v0.30.0')).text()).toContain('Professions');
   });
 

@@ -9,6 +9,7 @@
  */
 
 import {
+  createAvatar,
   PROFESSION_IDS,
   type Profession,
   selectAvatar,
@@ -1086,7 +1087,7 @@ function pageProfessions(): string {
   return `
     <header class="page-head">
       <h1>Professions</h1>
-      <p class="lede">Give a profile a job title and Navii picks the tools and outfit. <a href="/#professions">Try all ${PROFESSION_IDS.length} designs</a>.</p>
+      <p class="lede">Give a profile a job title and Navii picks the tools and outfit. <a href="/builder#professions">Try all ${PROFESSION_IDS.length} designs</a>.</p>
     </header>
     <section>
       <h2 id="choose">Choose a role</h2>
@@ -1114,7 +1115,7 @@ selectAvatar('42', { job: 'ICU Nurse' }).profession // 'nurse'</code></pre>
 const roles = new Map&lt;string, Profession&gt;([['Experience Architect', 'designer']])
 createAvatar(user.id, { job: roles.get(user.jobTitle) ?? user.jobTitle })</code></pre>
       <table><thead><tr><th>Role ID</th><th>Example titles</th></tr></thead><tbody>
-        ${PROFESSION_IDS.map(id => `<tr><td><code>${id}</code></td><td>${examples[id]}</td></tr>`).join('')}
+        ${PROFESSION_IDS.map(id => `<tr><td><img class="role-preview" width="56" height="56" alt="" src="data:image/svg+xml,${encodeURIComponent(createAvatar('demo-' + id, { job: id, size: 112 }))}" /><code>${id}</code></td><td>${examples[id]}</td></tr>`).join('')}
       </tbody></table>
     </section>
     <section>
@@ -2090,6 +2091,7 @@ pre.code .tk-type    { color: #93c5fd; }
 .content table.rules .bad { color: var(--bad); font-weight: 600; }
 
 /* parts grid */
+.role-preview { display: block; margin-bottom: 4px; }
 .pgrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
