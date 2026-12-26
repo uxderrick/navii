@@ -9,6 +9,8 @@
  */
 
 import {
+  PROFESSION_IDS,
+  type Profession,
   selectAvatar,
   renderAvatar,
   type AvatarSpec,
@@ -55,6 +57,7 @@ const PAGES: DocPage[] = [
   { slug: 'quickstart',  section: 'Start',     title: 'Quickstart',          summary: 'Install and render your first avatar in 60 seconds.', body: pageQuickstart },
   { slug: 'concepts',    section: 'Start',     title: 'Concepts',            summary: 'Determinism, seeds, and the rules that make Navii work.', body: pageConcepts },
   { slug: 'recipes',     section: 'Start',     title: 'Recipes',             summary: 'Battle-tested patterns: SSR, fallbacks, galleries, React Native.', body: pageRecipes },
+  { slug: 'professions', section: 'Reference', title: 'Professions', summary: 'Choose an avatar by job title or role ID.', body: pageProfessions },
   { slug: 'parts',       section: 'Reference', title: 'Parts catalog',       summary: 'Every variant value, rendered.', body: pageParts },
   { slug: 'http-api',    section: 'Reference', title: 'HTTP API',            summary: 'Full endpoint reference for the hosted service.', body: pageHttpApi },
   { slug: 'pro',         section: 'Reference', title: 'Navii Pro',           summary: 'License keys, Pro-only API options, and upgrade errors.', body: pagePro },
@@ -901,6 +904,7 @@ function pageHttpApi(): string {
           <tr><td><code>background</code></td><td>enum</td><td>seeded</td><td><code>none</code> · <code>solid</code> · <code>ring</code>.</td></tr>
           <tr><td><code>tileBg</code></td><td>color</td><td>none</td><td>Opaque circular fill behind avatar. Any CSS color (URL-encoded, e.g. <code>%23ffffff</code>) or <code>auto</code> to use the palette accent.</td></tr>
           <tr><td><code>mood</code></td><td>enum</td><td>seeded</td><td><code>neutral</code> · <code>happy</code> · <code>serious</code> · <code>sleepy</code> · <code>wink</code>. Overrides seed-derived eyes + mouth with a curated pair. Same seed + mood = byte-identical render.</td></tr>
+          <tr><td><code>job</code></td><td>string</td><td>none</td><td><a href="/docs/professions">Professions</a> (Pro). A title such as <code>Senior Frontend Engineer</code> selects the developer avatar. Unknown titles get a neutral tie. Use <code>packs=professions</code> alone to choose a role by seed.</td></tr>
           <tr><td><code>packs</code></td><td>csv</td><td>none</td><td>Comma-separated pack ids — e.g. <code>halloween</code>, <code>office,mono</code>. Themed bodies, palettes, accessories. Unknown ids are silently skipped. Order doesn't affect cached output.</td></tr>
           <tr><td><code>style</code></td><td>enum</td><td>seeded</td><td><code>masc</code> · <code>femme</code> · <code>neutral</code>. Style-hint bias on seeded picks. Only meaningful alongside <code>packs</code>; harmless otherwise.</td></tr>
           <tr><td><code>title</code></td><td>string</td><td>none</td><td>Accessible label. Adds <code>role="img"</code> + <code>aria-label</code> to the SVG root.</td></tr>
@@ -923,7 +927,7 @@ ${API_BASE}/avatar/alice.png?size=512&amp;tileBg=auto</code></pre>
       <p>Returns a fresh avatar inline — same URL, different avatar every refresh. Internally picks a new UUID seed per request and renders directly. <strong>No redirect.</strong> Point an <code>&lt;img src="/random"&gt;</code> at it and every page refresh swaps the avatar.</p>
 
       <h4 id="random-query">Query</h4>
-      <p>All <code>/avatar/:seed</code> params apply (<code>size</code>, <code>palette</code>, <code>background</code>, <code>tileBg</code>, <code>mood</code>, <code>packs</code>, <code>style</code>, <code>title</code>, <code>animated</code>) — same semantics, same clamps, same enums.</p>
+      <p>Use <code>size</code>, <code>palette</code>, <code>background</code>, <code>tileBg</code>, <code>title</code> and <code>animated</code> (SVG only). For Professions, use <code>/avatar/:seed?job=chef</code> with Pro authentication.</p>
 
       <h4 id="random-headers">Response headers</h4>
       <ul>
@@ -1054,6 +1058,74 @@ encoded: alice%40example.com</code></pre>
   `;
 }
 
+function pageProfessions(): string {
+  const examples: Record<Profession, string> = {
+    'developer': 'Android Developer, iOS Developer, DevOps Engineer',
+    'chef': 'Line Cook, Executive Chef',
+    'construction-worker': 'Bricklayer, Site Foreman',
+    'doctor': 'Cardiologist, Pediatrician, Family Physician',
+    'customer-support': 'Customer Care Agent, Call Center Representative, Customer Service Advisor',
+    'photographer': 'Photojournalist, Portrait Photographer',
+    'data-analyst': 'BI Analyst, Analytics Engineer, Reporting Analyst',
+    'it-technician': 'Desktop Support Technician, Systems Administrator, Network Administrator',
+    'product-manager': 'Product Lead, Product Director',
+    'cybersecurity-analyst': 'SOC Analyst, Information Security Specialist, Penetration Tester',
+    'nurse': 'ICU Nurse, Licensed Practical Nurse',
+    'dentist': 'Endodontist, Periodontist',
+    'pharmacist': 'Hospital Pharmacist, Community Pharmacist',
+    'surgeon': 'Orthopedic Surgeon, Cardiac Surgeon',
+    'electrician': 'Electrical Installer, Electrical Technician',
+    'mechanic': 'Diesel Mechanic, Vehicle Technician',
+    'plumber': 'Pipefitter, Drainage Technician',
+    'carpenter': 'Joiner, Cabinetmaker',
+    'designer': 'Visual Designer, Interaction Designer',
+    'artist': 'Animator, Sculptor',
+    'filmmaker': 'Cinematographer, Video Editor',
+    'musician': 'Pianist, Drummer',
+  };
+  return `
+    <header class="page-head">
+      <h1>Professions</h1>
+      <p class="lede">Give a profile a job title and Navii picks the tools and outfit. <a href="/#professions">Try all ${PROFESSION_IDS.length} designs</a>.</p>
+    </header>
+    <section>
+      <h2 id="choose">Choose a role</h2>
+      <p>Keep the user ID as the seed. Set <code>job</code> to a job title or a role ID. For demo data, use the pack alone to pick a repeatable role for each seed.</p>
+      <pre class="code"><code>import { createAvatar, selectAvatar } from '@usenavii/core'
+
+createAvatar('42', { job: 'ICU Nurse' })
+createAvatar('42', { job: 'nurse' })
+createAvatar('42', { packs: ['professions'] })
+selectAvatar('42', { job: 'ICU Nurse' }).profession // 'nurse'</code></pre>
+      <p>In React, use <code>title</code> for the accessible label and <code>job</code> for the illustration.</p>
+      <pre class="code"><code>import { Navii } from '@usenavii/react'
+
+&lt;Navii seed={user.id} job={user.jobTitle} title={user.name} /&gt;</code></pre>
+      <p>React Native, Vue, Svelte, Solid and Astro also accept <code>job</code>. In Angular, pass <code>[options]="{ job: user.jobTitle }"</code>. Flutter has a separate engine and does not include this pack.</p>
+      <p>Professions takes priority over other packs. You can still set a palette or mood. A group shares one job across its members. Render individual avatars to show different jobs on one team.</p>
+    </section>
+    <section>
+      <h2 id="matching">How titles match</h2>
+      <p>Navii checks 22 role names and 99 aliases before looking for whole words and phrases. It ignores case, punctuation and common seniority markers. For example, “Sr. Front-End Engineer II” matches <code>developer</code> and “Regional Customer Care Officer” matches <code>customer-support</code>.</p>
+      <p>Broad terms like “manager” or “engineer” alone give a neutral avatar with a tie. So do unknown titles and matches that point to two different roles. A blank job behaves like an omitted job. For an exact result, pass a role ID.</p>
+      <p>Use <code>PROFESSION_IDS</code> for a picker. Map local job titles with the <code>Profession</code> type.</p>
+      <pre class="code"><code>import { createAvatar, type Profession } from '@usenavii/core'
+
+const roles = new Map&lt;string, Profession&gt;([['Experience Architect', 'designer']])
+createAvatar(user.id, { job: roles.get(user.jobTitle) ?? user.jobTitle })</code></pre>
+      <table><thead><tr><th>Role ID</th><th>Example titles</th></tr></thead><tbody>
+        ${PROFESSION_IDS.map(id => `<tr><td><code>${id}</code></td><td>${examples[id]}</td></tr>`).join('')}
+      </tbody></table>
+    </section>
+    <section>
+      <h2 id="hosted">Hosted SVG and PNG</h2>
+      <p>Use <code>/avatar/:seed</code> with <code>job</code> or <code>packs=professions</code>. Both require <a href="/docs/pro#auth">Pro authentication</a>. Keep the key on your server. URL-encode the title or send a role ID to keep the original title out of logs.</p>
+      <pre class="code"><code>curl -H "Authorization: Bearer $NAVII_PRO_KEY" "${API_BASE}/avatar/42.svg?job=ICU%20Nurse"
+curl -H "Authorization: Bearer $NAVII_PRO_KEY" "${API_BASE}/avatar/42.png?job=nurse"</code></pre>
+      <p>The website demo uses <code>POST /professions/match</code> with a plain text title of up to 120 characters. It returns only a role ID or <code>null</code> in the <code>profession</code> field.</p>
+    </section>`;
+}
+
 async function pagePro(): Promise<string> {
   const [
     authCurl,
@@ -1106,6 +1178,7 @@ async function pagePro(): Promise<string> {
       <table>
         <thead><tr><th>Option</th><th>Auth required?</th><th>Notes</th></tr></thead>
         <tbody>
+          <tr><td><code>job=...</code></td><td>Yes</td><td>A nonblank job enables <a href="/docs/professions">Professions</a> automatically.</td></tr>
           <tr><td><code>packs=...</code></td><td>Yes</td><td>Premium themed packs such as <code>halloween</code>, <code>office</code>, and future pack drops.</td></tr>
           <tr><td><code>pro=1</code></td><td>Yes</td><td>Auth probe for testing whether a license key is accepted. Renders the same avatar after auth succeeds.</td></tr>
           <tr><td>Base avatar params</td><td>No</td><td><code>size</code>, <code>palette</code>, <code>background</code>, <code>mood</code>, <code>animated</code>, <code>tileBg</code>, and <code>title</code> stay anonymous.</td></tr>
@@ -1288,6 +1361,7 @@ const hashed = seedFromEmail('alice@example.com');
           <tr><td><code>size</code></td><td>number (px)</td><td>96</td><td>Output canvas size. SVG viewBox is fixed at 100×100; size scales it.</td></tr>
           <tr><td><code>paletteId</code></td><td>string</td><td>seeded</td><td>Force a specific palette. Pass any palette id.</td></tr>
           <tr><td><code>palette</code></td><td><code>Palette</code> object</td><td>—</td><td>Runtime/brand palette object (e.g. pulled from Figma variables). Wins over <code>paletteId</code>. No registration in <code>PALETTES</code> required.</td></tr>
+          <tr><td><code>job</code></td><td><code>string</code></td><td>—</td><td><a href="/docs/professions">Job title or role slug</a>, such as <code>product-manager</code>. Professions takes priority over other packs.</td></tr>
           <tr><td><code>packs</code></td><td><code>readonly string[]</code></td><td>—</td><td>Enable themed packs (premium content). Pack ids resolve against the built-in registry; unknown ids are silently skipped. Their palettes + parts merge into the selection pool, so the same seed renders differently from the base pool. Empty/undefined → base pool only.</td></tr>
           <tr><td><code>style</code></td><td><code>StyleHint</code></td><td>—</td><td><code>'masc' | 'femme' | 'neutral'</code>. Biases seeded picks toward a gender expression. Only takes effect when an enabled pack defines <code>styleHints</code>. Determinism preserved: same seed + same style = same output.</td></tr>
           <tr><td><code>background</code></td><td>enum or <code>{ color: string }</code></td><td>seeded</td><td>Override scene fill. Enum form picks from <code>'none' | 'solid' | 'ring'</code>; object form supplies an exact color (SDK-only — URL form accepts enum only).</td></tr>
@@ -1396,6 +1470,7 @@ export function UserChip({ user }) {
       <table>
         <thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead>
         <tbody>
+          <tr><td><code>job</code></td><td>string</td><td>Job title or <a href="/docs/professions">profession ID</a>.</td></tr>
           <tr><td><code>seed</code></td><td>string</td><td><strong>Required.</strong> See <a href="/docs/concepts#seeds">the seed rule</a>.</td></tr>
           <tr><td><code>className</code></td><td>string</td><td>Class applied to the <code>&lt;img&gt;</code> element.</td></tr>
           <tr><td><code>style</code></td><td>CSSProperties</td><td>Standard React inline style on the <code>&lt;img&gt;</code>. <strong>Note:</strong> this is the React DOM <code>style</code>, not the engine's <code>StyleHint</code> — use <code>styleHint</code> below for engine-level bias.</td></tr>
@@ -1429,7 +1504,7 @@ export function UserChip({ user }) {
           <tr><td><code>tileBg</code></td><td>string</td><td><code>#ffffff</code></td><td>Fill behind each tile (use <code>'transparent'</code> to skip).</td></tr>
           <tr><td><code>counterFill</code></td><td>string</td><td><code>#E5E7EB</code></td><td>Background of the <code>+N</code> tile.</td></tr>
           <tr><td><code>counterInk</code></td><td>string</td><td><code>#374151</code></td><td>Text color of the <code>+N</code> tile.</td></tr>
-          <tr><td><code>paletteId</code> / <code>palette</code> / <code>mood</code> / <code>background</code> / <code>animated</code> / <code>packs</code> / <code>styleHint</code></td><td colspan="2">—</td><td>Forwarded to every tile. Same semantics as <code>&lt;Navii&gt;</code>.</td></tr>
+          <tr><td><code>paletteId</code> / <code>palette</code> / <code>mood</code> / <code>background</code> / <code>animated</code> / <code>packs</code> / <code>job</code> / <code>styleHint</code></td><td colspan="2">—</td><td>Forwarded to every tile. Same semantics as <code>&lt;Navii&gt;</code>.</td></tr>
         </tbody>
       </table>
     </section>
@@ -1688,6 +1763,11 @@ function pageChangelog(): string {
       <h1>Changelog</h1>
       <p class="lede">Notable user-facing changes. For ops-relevant work (deploy, env vars, rate-limit defaults) see <a href="/docs/deployment">Self-hosting</a> + <a href="/docs/rate-limits">Rate limits</a>. For new endpoints see <a href="/docs/http-api">HTTP API</a>.</p>
     </header>
+
+    <section>
+      <h2 id="professions">v0.30.0</h2>
+      <p><a href="/docs/professions">Professions</a> adds 22 designs, 99 job title aliases and keyword matching to the JavaScript SDKs and hosted API. <a href="/blog/v0.30.0">Release notes</a></p>
+    </section>
 
     <section>
       <h2 id="unreleased">Unreleased</h2>

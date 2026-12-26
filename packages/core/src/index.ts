@@ -1,4 +1,5 @@
 export * from './types.js';
+export { PROFESSION_IDS, type Profession } from './packs/professions.js';
 export { createRng, cyrb53 } from './prng.js';
 export { selectAvatar } from './select.js';
 export { renderAvatar, renderAvatarInner } from './render.js';

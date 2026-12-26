@@ -36,6 +36,28 @@ describe('api', () => {
     expect(body).not.toContain('<a href="/blog">blog</a>\n      <a href="https://github.com/uxderrick/navii">github</a>');
   });
 
+  it('shows the 22 profession samples and links the usage guide', async () => {
+    const home = await (await get('/')).text();
+    expect(home.match(/data-job="/g)).toHaveLength(22);
+    expect(home).toContain('href="/docs/professions"');
+    const guide = await (await get('/docs/professions')).text();
+    expect(guide).toContain('ICU Nurse');
+    expect(guide).toContain('PROFESSION_IDS');
+    expect(guide).toContain('Authorization: Bearer');
+    expect(guide).toContain('href="/#professions"');
+    expect(await (await get('/blog/v0.30.0')).text()).toContain('Professions');
+  });
+
+  it('matches demo titles without returning artwork, credentials or user input', async () => {
+    const match = (body: string) => app.request('/professions/match', { method: 'POST', body });
+    expect(await (await match('Regional Customer Care Officer')).json()).toEqual({ profession: 'customer-support' });
+    expect(await (await match('ICU Nurse')).json()).toEqual({ profession: 'nurse' });
+    expect(await (await match('<script>alert(1)</script>')).json()).toEqual({ profession: null });
+    expect((await match('  ')).status).toBe(400);
+    expect((await match('a'.repeat(121))).status).toBe(400);
+    expect((await match('a'.repeat(1025))).status).toBe(413);
+  });
+
   it('GET /api returns JSON metadata', async () => {
     const res = await get('/api');
     expect(res.status).toBe(200);
@@ -185,6 +207,29 @@ describe('api', () => {
       error: 'pro_auth_required',
       upgradeUrl: 'https://navii.dev/pro',
     });
+  });
+
+  it('protects job alone and keeps different professions separate in the PNG cache', async () => {
+    expect((await get('/avatar/alice?job=chef')).status).toBe(401);
+    expect((await get('/avatar/alice.png?job=nurse')).status).toBe(401);
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({
+      id: 'license-jobs', organization_id: POLAR_ORG, benefit_id: POLAR_BENEFIT,
+      status: 'granted', expires_at: null,
+    }));
+    const pro = createApp({ polarOrganizationId: POLAR_ORG, polarBenefitId: POLAR_BENEFIT });
+    const request = (path: string) => pro.fetch(new Request('http://test/avatar/' + path, {
+      headers: { authorization: 'Bearer KEY-JOBS' },
+    }));
+    const svg = await request('alice.svg?job=Senior%20Frontend%20Engineer');
+    expect(await svg.text()).toContain('data-profession="developer"');
+    const png = async (job: string) => {
+      const response = await request('alice.png?job=' + job);
+      expect(response.headers.get('content-type')).toBe('image/png');
+      return new Uint8Array(await response.arrayBuffer());
+    };
+    const chef = await png('chef');
+    expect(await png('nurse')).not.toEqual(chef);
+    expect(await png('chef')).toEqual(chef);
   });
 
   it('GET /avatar/:seed without pro query remains anonymous', async () => {

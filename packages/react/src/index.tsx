@@ -56,6 +56,7 @@ export function Navii({
   animated,
   mood,
   packs,
+  job,
   as = 'svg',
   className,
   style,
@@ -76,9 +77,10 @@ export function Navii({
     if (animated !== undefined) opts.animated = animated;
     if (mood !== undefined) opts.mood = mood;
     if (packs !== undefined) opts.packs = packs;
+    if (job !== undefined) opts.job = job;
     if (styleHint !== undefined) opts.style = styleHint;
     return createAvatar(seed, opts);
-  }, [seed, size, paletteId, palette, background, title, animated, mood, packs, styleHint]);
+  }, [seed, size, paletteId, palette, background, title, animated, mood, packs, job, styleHint]);
 
   if (as === 'img') {
     return (
@@ -158,6 +160,7 @@ export function NaviiGroup({
   mood,
   animated,
   packs,
+  job,
   as = 'svg',
   className,
   style,
@@ -184,9 +187,10 @@ export function NaviiGroup({
     if (mood !== undefined) opts.mood = mood;
     if (animated !== undefined) opts.animated = animated;
     if (packs !== undefined) opts.packs = packs;
+    if (job !== undefined) opts.job = job;
     if (styleHint !== undefined) opts.style = styleHint;
     return opts;
-  }, [size, overlap, max, ring, tileBg, counterFill, counterInk, paletteId, palette, background, mood, animated, packs, styleHint]);
+  }, [size, overlap, max, ring, tileBg, counterFill, counterInk, paletteId, palette, background, mood, animated, packs, job, styleHint]);
 
   const tiles = React.useMemo<GroupTiles | null>(() => {
     if (stableSeeds.length === 0) return null;

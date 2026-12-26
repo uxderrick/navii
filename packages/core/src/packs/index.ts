@@ -16,6 +16,7 @@ import { accraGalleryPack } from './accra-gallery.js';
 import { commandCenterPack } from './command-center.js';
 import { lagosDanfoPack } from './lagos-danfo.js';
 import { nairobiMatatuPack } from './nairobi-matatu.js';
+import { professionsPack } from './professions.js';
 import { officePack } from './office.js';
 import { officeBrightPack } from './office-bright.js';
 import { halloweenPack } from './halloween.js';
@@ -34,6 +35,7 @@ export const BUILT_IN_PACKS: Pack[] = [
   officePack,
   officeBrightPack,
   halloweenPack,
+  professionsPack,
   pastelPack,
   neonPack,
   monoPack,

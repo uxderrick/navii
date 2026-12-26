@@ -9,6 +9,7 @@ import {
   renderTopper,
   renderOutfit,
 } from './parts/index.js';
+import { professionArt } from './parts/professions.js';
 import { ANCHORS, type FaceAnchor } from './parts/anchor.js';
 import { renderAnimationStyle } from './animate.js';
 import { escapeXml } from './xml.js';
@@ -76,7 +77,9 @@ export function renderAvatarInner(spec: AvatarSpec, options: AvatarOptions = {})
   const effectiveBodyScale = flat ? 1 : (spec.bodyScale ?? 1);
   const bodyTransform = transformBody(effectiveBodyScale, anchor);
   const bodyFilter = spec.hueShift && spec.hueShift !== 0 ? ` filter="url(#${hueId})"` : '';
-  const bodyWrapped = `<g${bodyTransform}${bodyFilter}><g class="body">${bodyMarkup}</g></g>`;
+  // Float the face and equipment together so hats and masks stay aligned.
+  const floatTogether = animated && spec.profession;
+  const bodyWrapped = `<g${bodyTransform}${bodyFilter}>${floatTogether ? bodyMarkup : wrap('body', bodyMarkup)}</g>`;
 
   // Glow layer — duplicate body path, blurred + brightened, painted BEHIND the
   // sharp body. Creates the cyberpunk halo for Neon. Uses palette.bodyFrom as
@@ -108,6 +111,7 @@ export function renderAvatarInner(spec: AvatarSpec, options: AvatarOptions = {})
     packPlate,
     backgroundMarkup,
     glowLayer,
+    floatTogether ? '<g class="body">' : '',
     bodyWrapped,
     // outfit sits on the body but below the face, so face features stay readable
     outfitSvg,
@@ -118,6 +122,10 @@ export function renderAvatarInner(spec: AvatarSpec, options: AvatarOptions = {})
     accessorySvg && spec.accessory === 'sparkle'
       ? wrap('sparkle', accessorySvg)
       : accessorySvg,
+    spec.profession && Object.hasOwn(professionArt, spec.profession)
+      ? `<g data-profession="${spec.profession}" stroke-linejoin="round" stroke-linecap="round">${professionArt[spec.profession]}</g>`
+      : '',
+    floatTogether ? '</g>' : '',
   ].join('');
 
   const defs = [

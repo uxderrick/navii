@@ -18,6 +18,7 @@
     mood,
     animated,
     packs,
+    job,
     styleHint,
     sanitize = false,
     alt,
@@ -39,6 +40,7 @@
     mood?: GroupOptions['mood'];
     animated?: boolean;
     packs?: readonly string[];
+    job?: string;
     styleHint?: StyleHint;
     sanitize?: boolean;
     alt?: string;
@@ -59,6 +61,7 @@
     if (mood !== undefined) opts.mood = mood;
     if (animated !== undefined) opts.animated = animated;
     if (packs !== undefined) opts.packs = packs;
+    if (job !== undefined) opts.job = job;
     if (styleHint !== undefined) opts.style = styleHint;
     return opts;
   });

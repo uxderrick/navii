@@ -1,8 +1,9 @@
 import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
-import { createAvatar, renderGroup, type AvatarOptions, type GroupOptions } from '@usenavii/core';
+import { createAvatar, renderGroup, selectAvatar, type AvatarOptions, type GroupOptions } from '@usenavii/core';
 import { svgToPng } from './raster.js';
 import { rateLimit, type RateLimitOptions } from './middleware/rateLimit.js';
 import { LruCache } from './middleware/lruCache.js';
@@ -96,6 +97,7 @@ export function createApp(options: AppOptions = {}) {
     : undefined;
 
   if (options.rateLimit) {
+    app.use('/professions/match', rateLimit({ ...options.rateLimit, trustProxy: options.trustProxy === true }));
     app.use(
       '/avatar/*',
       rateLimit({ ...options.rateLimit, trustProxy: options.trustProxy === true }),
@@ -166,10 +168,17 @@ export function createApp(options: AppOptions = {}) {
     });
   });
 
+  // The public demo only selects a sample. Custom rendering still requires Pro.
+  app.post('/professions/match', bodyLimit({ maxSize: 1024 }), async (c) => {
+    const job = (await c.req.text()).trim();
+    if (!job || job.length > 120) return c.text('Enter a job title of up to 120 characters.', 400);
+    return c.json({ profession: selectAvatar('demo', { job }).profession ?? null });
+  });
+
   app.get('/api', (c) =>
     c.json({
       name: 'navii',
-      version: '0.2.0',
+      version: '0.30.0',
       site: 'https://navii.dev',
       packages: {
         core: '@usenavii/core',
@@ -177,6 +186,7 @@ export function createApp(options: AppOptions = {}) {
       },
       endpoints: {
         avatar: '/avatar/:seed',
+        professions: '/docs/professions',
         random: '/random',
         group: '/group?seeds=a,b,c',
         gallery: '/gallery',
@@ -675,7 +685,9 @@ export function createApp(options: AppOptions = {}) {
     const packs = packsRaw
       ? packsRaw.split(',').map((s) => s.trim()).filter(Boolean)
       : undefined;
+    const job = c.req.query('job')?.trim();
     const wantsPro =
+      Boolean(job) ||
       c.req.query('pro') === '1' ||
       c.req.query('pro') === 'true' ||
       (packs !== undefined && packs.length > 0);
@@ -723,12 +735,13 @@ export function createApp(options: AppOptions = {}) {
     if (tileBg) avatarOpts.tileBg = tileBg;
     if (mood) avatarOpts.mood = mood;
     if (packs && packs.length > 0) avatarOpts.packs = packs;
+    if (job) avatarOpts.job = job;
     if (style) avatarOpts.style = style;
 
     const svg = createAvatar(seed, avatarOpts);
 
     if (wantsPng) {
-      const cacheKey = canonicalKey(seed, size, paletteId, background, title, tileBg, mood, packs, style);
+      const cacheKey = canonicalKey(seed, size, paletteId, background, title, tileBg, mood, packs, style, job);
       let png = pngCache.get(cacheKey);
       if (!png) {
         try {
@@ -967,12 +980,13 @@ function canonicalKey(
   mood?: string | undefined,
   packs?: readonly string[] | undefined,
   style?: string | undefined,
+  job?: string,
 ): string {
   // Packs are normalized (sorted) so `?packs=halloween,office` and
   // `?packs=office,halloween` hash to the same cache entry — engine output is
   // order-insensitive across pack ids.
   const packKey = packs && packs.length > 0 ? [...packs].sort().join(',') : '';
-  return `${seed}|s=${size}|p=${palette ?? ''}|b=${background ?? ''}|t=${title ?? ''}|tb=${tileBg ?? ''}|m=${mood ?? ''}|pk=${packKey}|st=${style ?? ''}`;
+  return JSON.stringify([seed, size, palette, background, title, tileBg, mood, packKey, style, job]);
 }
 
 function renderGallery(seeds: string[], size: number, animated: boolean): string {
