@@ -85,6 +85,53 @@ import { Navii } from '@usenavii/react';
 <Navii seed={user.id} size={64} title={user.name} animated />
 ```
 
+### Professions
+
+[Try the pack](https://navii.dev/#professions) · [Professions guide](https://navii.dev/docs/professions)
+
+Keep the user ID as the seed. Pass a job title to choose the tools and uniform.
+Use the pack alone when you want a repeatable mix of roles for demo profiles.
+
+```tsx
+createAvatar(user.id, { packs: ['professions'] })
+createAvatar(user.id, { job: 'Senior Frontend Engineer' }) // developer
+<Navii seed={user.id} job="Registered Nurse" title={user.name} />
+```
+
+A nonblank `job` enables Professions automatically. It accepts a role slug or a
+title. Matching ignores case, punctuation and common seniority markers. Navii checks
+22 role names and 99 aliases before matching whole words and phrases.
+For example, `Regional Customer Care Officer` maps to `customer-support`.
+Use `PROFESSION_IDS` from `@usenavii/core` to build a picker.
+Unmatched titles and conflicting matches get a neutral
+avatar with a tie. Blank titles behave like an omitted job. The pack takes
+priority over other packs so the equipment fits. Palette and mood overrides still work.
+
+For local titles or internal job names, map them to a role in your app.
+Keep the original title on the profile. Use `title` for the accessible label.
+
+```ts
+import { createAvatar, type Profession } from '@usenavii/core'
+
+const roles = new Map<string, Profession>([
+  ['Experience Architect', 'designer'],
+  ['Ingeniera de software', 'developer'],
+])
+const avatar = createAvatar(user.id, { job: roles.get(user.jobTitle) ?? user.jobTitle })
+```
+
+| Field | Role slugs |
+| --- | --- |
+| Technology | `developer`, `data-analyst`, `it-technician`, `product-manager`, `cybersecurity-analyst` |
+| Healthcare | `doctor`, `nurse`, `dentist`, `pharmacist`, `surgeon` |
+| Trades | `construction-worker`, `electrician`, `mechanic`, `plumber`, `carpenter` |
+| Creative | `photographer`, `designer`, `artist`, `filmmaker`, `musician` |
+| Services | `chef`, `customer-support` |
+
+For the hosted API, request `/avatar/42.svg?job=product-manager` or
+`/avatar/42.png?job=Senior%20Frontend%20Engineer` from your server.
+Send the Pro key in the `Authorization: Bearer …` header. Keep it out of client code.
+
 ### Solid, Angular, and Astro
 
 Install `@usenavii/solid`, `@usenavii/angular`, or `@usenavii/astro`. Each package exports `Navii` and `NaviiGroup`. See the [Solid](./packages/solid/README.md), [Angular](./packages/angular/README.md), and [Astro](./packages/astro/README.md) guides for framework setup and server rendering.
@@ -230,6 +277,7 @@ Any field left unspecified falls back to its first variant.
 | Option       | Type                                                  | Default      |
 | ------------ | ----------------------------------------------------- | ------------ |
 | `size`       | `number` (px)                                         | `96`         |
+| `job` | Job title or [profession slug](#professions) | none |
 | `paletteId`  | known palette id (e.g. `'mint'`)                      | seed-derived |
 | `palette`    | `Palette` object — runtime/brand palette, no registration needed. Wins over `paletteId`. | none |
 | `background` | `'none' \| 'solid' \| 'ring'` or `{ color }`          | seed-derived |
@@ -304,6 +352,7 @@ import { NaviiGroup } from '@usenavii/react';
 | `palette`    | `string` | seeded  | Palette id, e.g. `mint`, `indigo`.             |
 | `background` | `enum`   | seeded  | `none` \| `solid` \| `ring`.                   |
 | `mood`       | `enum`   | seeded  | `neutral` \| `happy` \| `serious` \| `sleepy` \| `wink`. Overrides seed-derived eyes + mouth. |
+| `job` | `string` | none | [Professions](#professions) title or slug. Requires Pro. |
 | `title`      | `string` | none    | Accessible label.                              |
 | `animated`   | `1` / `0`| `0`     | Idle animation (SVG only — ignored for PNG).   |
 | `tileBg`     | `string` | none    | Solid color behind avatar.                     |

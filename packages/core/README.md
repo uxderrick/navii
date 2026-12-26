@@ -94,6 +94,8 @@ Navii.{ create, random, render, select, group, seed, build }
 | Option       | Type                                                  | Default      |
 | ------------ | ----------------------------------------------------- | ------------ |
 | `size`       | `number` (px)                                         | `96`         |
+| `job` | Job title or profession ID | none |
+| `packs` | Array of pack IDs | none |
 | `paletteId`  | known palette id (e.g. `'mint'`)                      | seed-derived |
 | `palette`    | `Palette` object — runtime/brand palette, no registration in `PALETTES` needed. Wins over `paletteId`. | none |
 | `background` | `'none' \| 'solid' \| 'ring'` or `{ color }`          | seed-derived |
@@ -101,6 +103,18 @@ Navii.{ create, random, render, select, group, seed, build }
 | `tileBg`     | CSS color or `'auto'` (palette accent)                | none         |
 | `title`      | accessible label (sets `<title>` + `aria-label`)      | none         |
 | `animated`   | `boolean` — idle float / blink / sway / pulse / twinkle | `false`    |
+
+#### Professions
+
+Pass a job title or role ID to select one of 22 designs. Use the pack alone for a seeded role.
+
+```ts
+createAvatar('42', { job: 'ICU Nurse' })
+createAvatar('42', { packs: ['professions'] })
+```
+
+Import `PROFESSION_IDS` for the list of roles and `Profession` for the ID type.
+Unknown titles get a neutral avatar with a tie. [Matching rules and examples](https://navii.dev/docs/professions).
 
 #### Mood overlay
 

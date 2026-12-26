@@ -12,6 +12,18 @@ The Flutter SDK in [`packages/flutter`](./packages/flutter) versions **independe
 | -------------------- | --------------------------------------- |
 | `0.1.0-dev.1`        | `0.9.x` – `0.10.0`                      |
 
+## [0.30.0] - 2026-12-26
+
+### Added
+
+- **Professions** gives job boards and team profiles 22 illustrated roles. Pass a job title with `job`, or use `packs: ['professions']` to choose a role from a seed.
+- The JavaScript SDKs recognise 99 aliases and match whole words in longer titles. Unknown or conflicting matches get a neutral avatar. Use `PROFESSION_IDS` and the `Profession` type to build a picker.
+- The [interactive demo](https://navii.dev/#professions) and [Professions guide](https://navii.dev/docs/professions) show how to use the pack. Hosted SVG and PNG requests with a job or pack require Pro authentication.
+
+### Compatibility
+
+- Upgrade the eight JavaScript packages together from 0.10.0 to 0.30.0 to align with the project tag. Existing seeds keep their appearance unless you opt into Professions. The Flutter SDK remains on its own release cycle.
+
 ## [0.29.0] - 2026-10-22
 
 ### Added (`@usenavii/solid` 0.10.0, `@usenavii/angular` 0.10.0, `@usenavii/astro` 0.10.0)
@@ -401,7 +413,8 @@ Deployment-only release. No changes to `@usenavii/core` or `@usenavii/react` (bo
 - React binding: `<Navii seed="..." />`.
 - Dual ESM/CJS build via tsup. TypeScript types included.
 
-[Unreleased]: https://github.com/uxderrick/navii/compare/v0.29.0...HEAD
+[Unreleased]: https://github.com/uxderrick/navii/compare/v0.30.0...HEAD
+[0.30.0]: https://github.com/uxderrick/navii/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/uxderrick/navii/compare/v0.28.2...v0.29.0
 [0.28.2]: https://github.com/uxderrick/navii/compare/v0.28.1...v0.28.2
 [0.28.1]: https://github.com/uxderrick/navii/compare/v0.28.0...v0.28.1
