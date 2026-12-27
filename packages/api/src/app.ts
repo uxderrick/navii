@@ -874,11 +874,8 @@ function canonicalKey(
   job?: string,
   parts?: AvatarOptions['professionParts'],
 ): string {
-  // Packs are normalized (sorted) so `?packs=halloween,office` and
-  // `?packs=office,halloween` hash to the same cache entry — engine output is
-  // order-insensitive across pack ids.
-  const packKey = packs && packs.length > 0 ? [...packs].sort().join(',') : '';
-  return JSON.stringify([seed, size, palette, background, title, tileBg, mood, packKey, style, job, parts]);
+  // Palette pools follow the requested pack order.
+  return JSON.stringify([seed, size, palette, background, title, tileBg, mood, packs, style, job, parts]);
 }
 
 function renderGallery(seeds: string[], size: number, animated: boolean): string {

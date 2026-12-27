@@ -214,6 +214,19 @@ describe('api', () => {
     expect(network).not.toHaveBeenCalled();
   });
 
+  it('caches each pack order independently when palettes differ', async () => {
+    const png = async (server: typeof app, packs: string) => {
+      const res = await server.request('/avatar/ordered.png?packs=' + packs);
+      expect(res.headers.get('content-type')).toBe('image/png');
+      return Buffer.from(await res.arrayBuffer());
+    };
+    const first = await png(app, 'neon,mono');
+    const reversed = await png(createApp(), 'mono,neon');
+    expect(reversed.equals(first)).toBe(false);
+    expect((await png(app, 'mono,neon')).equals(reversed)).toBe(true);
+    expect((await png(app, 'neon,mono')).equals(first)).toBe(true);
+  });
+
   it('keeps professions and their custom parts separate in the public PNG cache', async () => {
     const request = (path: string) => get('/avatar/' + path);
     const svg = await request('alice.svg?job=Senior%20Frontend%20Engineer');
