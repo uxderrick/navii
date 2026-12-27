@@ -104,3 +104,24 @@ it.each([
 ])('keeps ambiguous or unrelated title %s neutral', job => {
   expect(selectAvatar('ama', { job }).outfit).toBe('tie');
 });
+
+it('fits every role to the eight base shapes without changing its default look', () => {
+  for (const job of roles) {
+    const original = createAvatar('demo', { job });
+    expect(createAvatar('demo', { job, professionParts: { body: 'orb' } })).toBe(original);
+    for (const body of ['tall', 'squat', 'pear', 'pebble', 'dumpling', 'taro', 'wisp'] as const) {
+      const svg = createAvatar('demo', { job, professionParts: { body } });
+      expect(svg).toContain(`data-profession="${job}" stroke-linejoin="round" stroke-linecap="round" transform=`);
+      expect(svg).not.toMatch(/NaN|undefined/);
+    }
+  }
+});
+
+it('keeps overrides scoped to professions and preserves unrelated seeded choices', () => {
+  const professionParts = { eyes: 'star', accessory: 'none', body: 'pear' } as const;
+  const opts = { job: 'doctor', mood: 'serious' } as const;
+  expect(selectAvatar('a', { ...opts, professionParts })).toEqual({ ...selectAvatar('a', opts), ...professionParts });
+  expect(selectAvatar('a', { packs: ['professions'], professionParts })).toMatchObject(professionParts);
+  expect(createAvatar('a', { professionParts })).toBe(createAvatar('a'));
+  expect(selectAvatar('a', { job: 'unknown', professionParts })).toMatchObject({ ...professionParts, outfit: 'tie' });
+});

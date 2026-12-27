@@ -1,4 +1,22 @@
+import type { BodyShapeId } from '../types.js';
+import { ANCHORS } from './anchor.js';
 import type { Profession } from '../packs/professions.js';
+
+// Fit gear around the eye line. Keep the original orb markup byte-identical.
+// Narrow shoulders need less width and low faces need room below the chin.
+const gearScale: Partial<Record<BodyShapeId, [number, number]>> = {
+  tall: [0.76, 0.96], squat: [1.06, 0.88], pear: [0.72, 0.97],
+  pebble: [1, 0.95], dumpling: [0.73, 0.85], taro: [0.64, 0.98], wisp: [0.58, 0.9],
+};
+
+export function renderProfession(job: Profession, body: BodyShapeId): string {
+  if (!Object.hasOwn(professionArt, job)) return '';
+  const scale = gearScale[body];
+  const transform = scale
+    ? ` transform="translate(50 ${ANCHORS[body].eyeY}) scale(${scale.join(' ')}) translate(-50 -52)"`
+    : '';
+  return `<g data-profession="${job}" stroke-linejoin="round" stroke-linecap="round"${transform}>${professionArt[job]}</g>`;
+}
 
 // Approved overlays in the orb's 100 × 100 coordinate space.
 export const professionArt: Record<Profession, string> = {

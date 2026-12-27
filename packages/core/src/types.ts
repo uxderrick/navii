@@ -14,9 +14,11 @@ export interface Palette {
   blush: string;
 }
 
-export type BodyShapeId =
+export type BaseBodyId =
   | 'orb' | 'tall' | 'squat' | 'pear' | 'pebble'
-  | 'dumpling' | 'taro' | 'wisp' | 'squircle'
+  | 'dumpling' | 'taro' | 'wisp';
+
+export type BodyShapeId = BaseBodyId | 'squircle'
   // Halloween pack-only bodies (kept out of base BODY_IDS to preserve seeds)
   | 'pumpkin' | 'ghost' | 'skullHead'
   // Accra Gallery pack-only bodies
@@ -174,6 +176,13 @@ export interface AvatarOptions {
   packs?: readonly string[];
   /** Job title or role slug. A nonblank title enables the professions pack. */
   job?: string;
+  /** Optional base parts for a job or the professions pack. Explicit eyes and mouth override mood. */
+  professionParts?: {
+    body?: BaseBodyId;
+    eyes?: EyeStyleId;
+    mouth?: Exclude<MouthStyleId, 'jagged' | 'fangs'>;
+    accessory?: 'none' | 'blush' | 'freckles' | 'sparkle' | 'glasses' | 'eyepatch' | 'mole';
+  };
   /**
    * Bias seeded picks toward a gender expression (`masc` | `femme` | `neutral`).
    * Only takes effect when an enabled pack defines `styleHints` for the value.

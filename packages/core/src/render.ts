@@ -9,7 +9,7 @@ import {
   renderTopper,
   renderOutfit,
 } from './parts/index.js';
-import { professionArt } from './parts/professions.js';
+import { renderProfession } from './parts/professions.js';
 import { ANCHORS, type FaceAnchor } from './parts/anchor.js';
 import { renderAnimationStyle } from './animate.js';
 import { escapeXml } from './xml.js';
@@ -71,7 +71,10 @@ export function renderAvatarInner(spec: AvatarSpec, options: AvatarOptions = {})
   const flat = spec.flat === true;
   const glow = spec.glow === true;
   const glowId = `navii-glow-${id}`;
-  const bodyMarkup = renderBody(spec.body, spec.palette, gradId, { flat });
+  // The narrow silhouettes need a smaller highlight and room for glasses.
+  const narrow = spec.profession && ['taro', 'wisp', 'pear', 'dumpling'].includes(spec.body);
+  const faceScale = !narrow ? 1 : spec.body === 'taro' ? 0.66 : 0.88;
+  const bodyMarkup = renderBody(spec.body, spec.palette, gradId, { flat, sheenScale: narrow ? 0.5 : 1 });
   // Flat-mode bodies (e.g. full-bleed Office squircle) ignore the seeded
   // bodyScale so they don't clip out of the viewport or pull in from edges.
   const effectiveBodyScale = flat ? 1 : (spec.bodyScale ?? 1);
@@ -116,15 +119,15 @@ export function renderAvatarInner(spec: AvatarSpec, options: AvatarOptions = {})
     // outfit sits on the body but below the face, so face features stay readable
     outfitSvg,
     renderTopper(spec.topper, anchor, spec.palette),
+    narrow ? `<g transform="translate(50 0) scale(${faceScale} 1) translate(-50 0)">` : '',
     wrap('eyes', renderEyes(spec.eyes, spec.palette, anchor, { strokeMul })),
     renderMouth(spec.mouth, spec.palette, anchor, spec.mouthCurveScale ?? 1, { strokeMul }),
     antennaWrapped,
     accessorySvg && spec.accessory === 'sparkle'
       ? wrap('sparkle', accessorySvg)
       : accessorySvg,
-    spec.profession && Object.hasOwn(professionArt, spec.profession)
-      ? `<g data-profession="${spec.profession}" stroke-linejoin="round" stroke-linecap="round">${professionArt[spec.profession]}</g>`
-      : '',
+    narrow ? '</g>' : '',
+    spec.profession ? renderProfession(spec.profession, spec.body) : '',
     floatTogether ? '</g>' : '',
   ].join('');
 

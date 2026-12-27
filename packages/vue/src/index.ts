@@ -24,6 +24,7 @@ export const Navii = defineComponent({
     mood: { type: String as PropType<AvatarOptions['mood']>, default: undefined },
     packs: { type: Array as PropType<readonly string[]>, default: undefined },
     job: { type: String, default: undefined },
+    professionParts: { type: Object as PropType<AvatarOptions['professionParts']>, default: undefined },
     styleHint: { type: String as PropType<StyleHint>, default: undefined },
     sanitize: { type: Boolean, default: false },
     alt: { type: String, default: undefined },
@@ -41,6 +42,7 @@ export const Navii = defineComponent({
       if (props.mood !== undefined) opts.mood = props.mood;
       if (props.packs !== undefined) opts.packs = props.packs;
       if (props.job !== undefined) opts.job = props.job;
+      if (props.professionParts !== undefined) opts.professionParts = props.professionParts;
       if (props.styleHint !== undefined) opts.style = props.styleHint;
       return createAvatar(props.seed, opts);
     });
@@ -97,6 +99,7 @@ export const NaviiGroup = defineComponent({
     animated: { type: Boolean, default: undefined },
     packs: { type: Array as PropType<readonly string[]>, default: undefined },
     job: { type: String, default: undefined },
+    professionParts: { type: Object as PropType<AvatarOptions['professionParts']>, default: undefined },
     styleHint: { type: String as PropType<StyleHint>, default: undefined },
     sanitize: { type: Boolean, default: false },
     alt: { type: String, default: undefined },
@@ -118,6 +121,7 @@ export const NaviiGroup = defineComponent({
       if (props.animated !== undefined) opts.animated = props.animated;
       if (props.packs !== undefined) opts.packs = props.packs;
       if (props.job !== undefined) opts.job = props.job;
+      if (props.professionParts !== undefined) opts.professionParts = props.professionParts;
       if (props.styleHint !== undefined) opts.style = props.styleHint;
       return opts;
     });
