@@ -1,3 +1,4 @@
+import { BUILT_IN_PACKS, createAvatar } from '@usenavii/core';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { createApp } from '../src/app.js';
 import { docSlugs } from '../src/docs.js';
@@ -27,11 +28,12 @@ describe('api', () => {
     expect(body).toContain('<title>Navii');
   });
 
-  it('GET / landing links Pro in the top nav and Blog in the footer', async () => {
+  it('GET / landing omits Pro from navigation and keeps Blog in the footer', async () => {
     const res = await get('/');
     expect(res.status).toBe(200);
     const body = await res.text();
-    expect(body).toContain('<a href="/docs/pro">pro</a>');
+    expect(body).not.toContain('href="/docs/pro"');
+    expect(body).not.toContain('href="/pro"');
     expect(body).toContain('<a href="/blog">blog</a>');
     expect(body).not.toContain('<a href="/blog">blog</a>\n      <a href="https://github.com/uxderrick/navii">github</a>');
   });
@@ -50,10 +52,21 @@ describe('api', () => {
     const guide = await (await get('/docs/professions')).text();
     expect(guide).toContain('ICU Nurse');
     expect(guide).toContain('PROFESSION_IDS');
-    expect(guide).toContain('Authorization: Bearer');
+    expect(guide).toContain('All packs are free');
     expect(guide).toContain('href="/builder#professions"');
     expect(guide.match(/class="role-preview"/g)).toHaveLength(22);
     expect(await (await get('/blog/v0.30.0')).text()).toContain('Professions');
+  });
+
+  it('renders the same custom profession as the SDK without a license', async () => {
+    const path = '/avatar/demo.svg?job=ICU%20Nurse&body=pear&eyes=star&mouth=flat&accessory=glasses&palette=mint&mood=happy&background=ring&animated=1&size=192';
+    expect(await (await get(path)).text()).toBe(createAvatar('demo', {
+      job: 'ICU Nurse', size: 192, animated: true, paletteId: 'mint', mood: 'happy', background: 'ring',
+      professionParts: { body: 'pear', eyes: 'star', mouth: 'flat', accessory: 'glasses' },
+    }));
+    const invalid = await get('/avatar/demo.svg?job=nurse&body=constructor&eyes=unknown');
+    expect(await invalid.text()).toBe(createAvatar('demo', { job: 'nurse' }));
+    expect(await (await get('/avatar/demo.svg?body=tall')).text()).toBe(createAvatar('demo'));
   });
 
   it('matches demo titles without returning artwork, credentials or user input', async () => {
@@ -74,7 +87,7 @@ describe('api', () => {
       name: 'navii',
       compatibility: {
         freeApi: expect.stringContaining('documented endpoints'),
-        proFeatures: expect.stringContaining('additive'),
+        proFeatures: expect.stringContaining('free'),
       },
     });
   });
@@ -104,34 +117,20 @@ describe('api', () => {
     );
   });
 
-  it('GET /pro redirects to checkout', async () => {
-    const res = await get('/pro');
-    expect(res.status).toBe(302);
-    expect(res.headers.get('location')).toBe('/checkout');
-  });
-
-  it('GET /docs/pro documents Pro API auth', async () => {
-    const res = await get('/docs/pro');
-    expect(res.status).toBe(200);
-    const body = await res.text();
-    expect(body).toContain('Navii Pro');
-    expect(body).toContain('Authorization: Bearer');
-    expect(body).toContain('https://navii.dev/pro');
-  });
-
-  it('GET /docs/pro highlights the license URL callout', async () => {
-    const res = await get('/docs/pro');
-    expect(res.status).toBe(200);
-    const body = await res.text();
-    expect(body).toContain('<a class="license-url" href="https://navii.dev/pro">https://navii.dev/pro</a>');
-  });
-
-  it('GET /docs/pro renders Shiki-highlighted code blocks', async () => {
-    const res = await get('/docs/pro');
-    expect(res.status).toBe(200);
-    const body = await res.text();
-    expect(body).toContain('class="shiki');
-    expect(body).toContain('Authorization: Bearer');
+  it('retires purchase links even with a checkout token configured', async () => {
+    const configured = createApp({ polarAccessToken: 'test' });
+    const network = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Unexpected purchase'));
+    for (const path of ['/pro', '/docs/pro', '/checkout?products=old']) {
+      const res = await configured.request(path);
+      expect(res.status).toBe(302);
+      expect(res.headers.get('location')).toBe('/builder');
+    }
+    expect(network).not.toHaveBeenCalled();
+    expect(docSlugs()).not.toContain('pro');
+    const guide = await (await get('/docs/professions')).text();
+    expect(guide).toContain('professionParts');
+    expect(guide).not.toContain('Bearer');
+    expect(guide).toContain('class="shiki');
   });
 
   it('GET /docs/quickstart renders all static code blocks with Shiki', async () => {
@@ -196,38 +195,27 @@ describe('api', () => {
     expect(body.startsWith('<svg')).toBe(true);
   });
 
-  it('GET /avatar/:seed?pro=1 requires Pro auth', async () => {
-    const res = await get('/avatar/alice?pro=1');
-    expect(res.status).toBe(401);
-    const body = await res.json();
-    expect(body).toMatchObject({
-      error: 'pro_auth_required',
-      upgradeUrl: 'https://navii.dev/pro',
-    });
-    expect(body.message).toContain('https://navii.dev/pro');
+  it('renders every pack and legacy Pro request without contacting billing', async () => {
+    const network = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Unexpected billing request'));
+    const configured = createApp({ polarOrganizationId: POLAR_ORG, polarBenefitId: POLAR_BENEFIT });
+    for (const pack of BUILT_IN_PACKS) {
+      const res = await configured.request('/avatar/demo.svg?packs=' + pack.id);
+      expect(res.status).toBe(200);
+      expect(await res.text()).toBe(createAvatar('demo', { packs: [pack.id] }));
+    }
+    for (const flag of ['1','true']) {
+      const res = await configured.request('/avatar/demo.svg?pro=' + flag, { headers: { authorization: 'Bearer expired' } });
+      expect(await res.text()).toBe(createAvatar('demo'));
+    }
+    const existing = await configured.request('/avatar/demo.svg?job=chef&body=pear', { headers: { authorization: 'Bearer existing' } });
+    expect(await existing.text()).toBe(createAvatar('demo', { job: 'chef', professionParts: { body: 'pear' } }));
+    expect((await configured.request('/avatar/demo.png?packs=office,mono')).status).toBe(200);
+    expect((await configured.request('/avatar/demo.png?job=nurse&packs=office')).status).toBe(200);
+    expect(network).not.toHaveBeenCalled();
   });
 
-  it('GET /avatar/:seed with packs requires Pro auth', async () => {
-    const res = await get('/avatar/alice?packs=halloween');
-    expect(res.status).toBe(401);
-    const body = await res.json();
-    expect(body).toMatchObject({
-      error: 'pro_auth_required',
-      upgradeUrl: 'https://navii.dev/pro',
-    });
-  });
-
-  it('protects job alone and keeps different professions separate in the PNG cache', async () => {
-    expect((await get('/avatar/alice?job=chef')).status).toBe(401);
-    expect((await get('/avatar/alice.png?job=nurse')).status).toBe(401);
-    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({
-      id: 'license-jobs', organization_id: POLAR_ORG, benefit_id: POLAR_BENEFIT,
-      status: 'granted', expires_at: null,
-    }));
-    const pro = createApp({ polarOrganizationId: POLAR_ORG, polarBenefitId: POLAR_BENEFIT });
-    const request = (path: string) => pro.fetch(new Request('http://test/avatar/' + path, {
-      headers: { authorization: 'Bearer KEY-JOBS' },
-    }));
+  it('keeps professions and their custom parts separate in the public PNG cache', async () => {
+    const request = (path: string) => get('/avatar/' + path);
     const svg = await request('alice.svg?job=Senior%20Frontend%20Engineer');
     expect(await svg.text()).toContain('data-profession="developer"');
     const png = async (job: string) => {
@@ -236,6 +224,13 @@ describe('api', () => {
       return new Uint8Array(await response.arrayBuffer());
     };
     const chef = await png('chef');
+    for (const change of ['body=tall', 'eyes=star', 'mouth=flat', 'accessory=glasses']) {
+      expect(await png('chef&' + change)).not.toEqual(chef);
+    }
+    const custom = await request('alice.svg?job=chef&body=wisp&eyes=star&mouth=grin&accessory=none');
+    expect(await custom.text()).toBe(createAvatar('alice', { job: 'chef',
+      professionParts: { body: 'wisp', eyes: 'star', mouth: 'grin', accessory: 'none' },
+    }));
     expect(await png('nurse')).not.toEqual(chef);
     expect(await png('chef')).toEqual(chef);
   });
@@ -244,52 +239,6 @@ describe('api', () => {
     const res = await get('/avatar/alice');
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toContain('image/svg+xml');
-  });
-
-  it('GET /avatar/:seed?pro=1 rejects invalid Pro auth', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      new Response(JSON.stringify({ detail: 'License key not found' }), {
-        status: 404,
-        headers: { 'content-type': 'application/json' },
-      }),
-    );
-    const proApp = createApp({ polarOrganizationId: POLAR_ORG, polarBenefitId: POLAR_BENEFIT });
-
-    const res = await proApp.fetch(new Request('http://test/avatar/alice?pro=1', {
-      headers: { authorization: 'Bearer KEY-NOPE' },
-    }));
-
-    expect(res.status).toBe(401);
-    const body = await res.json();
-    expect(body).toMatchObject({
-      error: 'invalid_license',
-      upgradeUrl: 'https://navii.dev/pro',
-    });
-  });
-
-  it('GET /avatar/:seed?pro=1 renders with valid Pro auth', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      new Response(JSON.stringify({
-        id: 'license-pro',
-        organization_id: POLAR_ORG,
-        benefit_id: POLAR_BENEFIT,
-        status: 'granted',
-        expires_at: null,
-      }), {
-        status: 200,
-        headers: { 'content-type': 'application/json' },
-      }),
-    );
-    const proApp = createApp({ polarOrganizationId: POLAR_ORG, polarBenefitId: POLAR_BENEFIT });
-
-    const res = await proApp.fetch(new Request('http://test/avatar/alice?pro=1', {
-      headers: { authorization: 'Bearer KEY-OK' },
-    }));
-
-    expect(res.status).toBe(200);
-    expect(res.headers.get('content-type')).toContain('image/svg+xml');
-    const body = await res.text();
-    expect(body.startsWith('<svg')).toBe(true);
   });
 
   it('sets x-navii-warning when seed looks like an email', async () => {

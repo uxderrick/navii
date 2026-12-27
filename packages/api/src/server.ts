@@ -9,8 +9,6 @@ const polarOrganizationId = process.env['POLAR_ORGANIZATION_ID'];
 const polarBenefitId = process.env['POLAR_BENEFIT_ID'];
 const polarApiBase = process.env['POLAR_API_BASE'];
 const polarAccessToken = process.env['POLAR_ACCESS_TOKEN'];
-const polarProductId = process.env['POLAR_PRODUCT_ID'];
-const polarSuccessUrl = process.env['POLAR_SUCCESS_URL'];
 const polarWebhookSecret = process.env['POLAR_WEBHOOK_SECRET'];
 const polarServerEnv = process.env['POLAR_SERVER'];
 const polarServer: 'production' | 'sandbox' | undefined =
@@ -29,8 +27,6 @@ const app = createApp({
   ...(polarBenefitId ? { polarBenefitId } : {}),
   ...(polarApiBase ? { polarApiBase } : {}),
   ...(polarAccessToken ? { polarAccessToken } : {}),
-  ...(polarProductId ? { polarProductId } : {}),
-  ...(polarSuccessUrl ? { polarSuccessUrl } : {}),
   ...(polarWebhookSecret ? { polarWebhookSecret } : {}),
   ...(polarServer ? { polarServer } : {}),
 });

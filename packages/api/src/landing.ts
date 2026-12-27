@@ -32,7 +32,7 @@ const featuredPacks: Record<string, [string, string]> = {
   cass: ['command-center', '/command-center-packs'],
 };
 
-// Render curated previews locally. Hosted pack URLs require a Pro key.
+// Keep the curated cast available even when the API is offline.
 const tiles = CAST_SEEDS.map(seed => {
   const job = featuredJobs[seed];
   const pack = featuredPacks[seed];
@@ -754,7 +754,6 @@ export function landingHtml(): string {
     </div>
     <div class="links">
       <a href="/docs/quickstart">docs</a>
-      <a href="/docs/pro">pro</a>
       <a href="https://github.com/uxderrick/navii">github</a>
     </div>
   </nav>
