@@ -57,7 +57,7 @@ const tiles = cast.map(([seed, x, y, width, angle]) => {
 
 const pluginLink = '<a class="secondary" href="/figma" target="_blank" rel="noopener">Get Figma Plugin ↗</a>';
 const actions = `<div class="hero-ctas">
-  <a class="primary" href="#install">Install Navii →</a>
+  <a class="primary" href="/docs/quickstart">Install Navii →</a>
   <a class="secondary" href="/builder" data-builder>Try the Builder →</a>
   ${pluginLink}
 </div>`;
