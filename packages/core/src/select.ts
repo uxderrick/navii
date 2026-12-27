@@ -254,8 +254,14 @@ export function selectAvatar(seed: string, options: AvatarOptions = {}): AvatarS
     if (pack.renderMode) renderMode = pack.renderMode;
   }
 
+  // Apply after selection so changing one feature never re-rolls the others.
+  const parts = professional ? options.professionParts : undefined;
   return {
-    seed, palette, body, eyes, mouth, antenna, accessory, background, topper,
+    seed, palette, antenna, background, topper,
+    body: parts?.body && BODY_IDS.includes(parts.body) ? parts.body : body,
+    eyes: parts?.eyes && EYE_IDS.includes(parts.eyes) ? parts.eyes : eyes,
+    mouth: parts?.mouth && MOUTH_IDS.includes(parts.mouth) ? parts.mouth : mouth,
+    accessory: parts?.accessory && ACCESSORY_IDS.includes(parts.accessory) ? parts.accessory : accessory,
     outfit: professional && !look ? 'tie' : outfit,
     ...(profession ? { profession } : {}),
     hueShift: look ? Math.round(hueShift / 3) : hueShift,

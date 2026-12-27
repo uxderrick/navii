@@ -9,7 +9,7 @@ import { rateLimit, type RateLimitOptions } from './middleware/rateLimit.js';
 import { LruCache } from './middleware/lruCache.js';
 import { log } from './log.js';
 import { landingHtml } from './landing.js';
-import { builderHtml, parseBuildQuery, buildSpecToSvg } from './builder.js';
+import { builderHtml, parseBuildQuery, parseProfessionParts, parseMood, buildSpecToSvg } from './builder.js';
 import { renderCast, DEFAULT_CAST_SEEDS } from './cast.js';
 import { docSlugs } from './docs.js';
 import { ogPng, ogSvg } from './og.js';
@@ -17,10 +17,9 @@ import { docsHtml, isDocSlug, defaultDocSlug } from './docs.js';
 import { blogIndexHtml, blogReleaseHtml, blogReleaseVersions, blogReleaseOgPng } from './blog.js';
 import { privacyHtml, supportHtml } from './legal.js';
 import { createLicenseRoutes, createLicenseValidator, type LicenseValidator } from './license.js';
-import { Checkout, CustomerPortal, Webhooks } from '@polar-sh/hono';
+import { CustomerPortal, Webhooks } from '@polar-sh/hono';
 
 const FIGMA_PLUGIN_URL = 'https://www.figma.com/community/plugin/1640037999835658823';
-const PRO_UPGRADE_URL = 'https://navii.dev/pro';
 
 export interface AppOptions {
   rateLimit?: RateLimitOptions;
@@ -45,21 +44,10 @@ export interface AppOptions {
   polarApiBase?: string;
   /**
    * Polar API access token (Organization Access Token from Polar dashboard).
-   * Required for /checkout and /portal routes which proxy to Polar's API.
+   * Required for /portal routes which proxy to Polar's API.
    * License-key validation does NOT need this token (public endpoint).
    */
   polarAccessToken?: string;
-  /**
-   * Polar product UUID — used as default product for /checkout when no
-   * `products` query param is supplied. Maps to the Navii Pro product.
-   */
-  polarProductId?: string;
-  /**
-   * Where Polar redirects after successful checkout. Should include
-   * `{CHECKOUT_ID}` placeholder if you want to capture the checkout id.
-   * Example: https://navii.dev/thanks?checkout_id={CHECKOUT_ID}
-   */
-  polarSuccessUrl?: string;
   /**
    * Polar webhook signing secret — verifies inbound webhook payloads.
    * Required to mount /polar/webhooks route.
@@ -114,25 +102,11 @@ export function createApp(options: AppOptions = {}) {
     }));
   }
 
-  // Polar-hosted checkout — redirects to Polar's checkout page with the
-  // configured product preselected. Mounted only when an access token is set.
+  // Old purchase links must never initiate checkout, even with Polar configured.
+  for (const path of ['/pro', '/checkout', '/docs/pro']) {
+    app.get(path, (c) => c.redirect('/builder', 302));
+  }
   if (options.polarAccessToken) {
-    const checkoutOpts: Parameters<typeof Checkout>[0] = {
-      accessToken: options.polarAccessToken,
-      ...(options.polarSuccessUrl ? { successUrl: options.polarSuccessUrl } : {}),
-      ...(options.polarServer ? { server: options.polarServer } : {}),
-    };
-    app.get('/checkout', async (c) => {
-      // If caller didn't specify ?products=, fall back to configured productId.
-      const hasProduct = c.req.query('products') || c.req.query('productId');
-      if (!hasProduct && options.polarProductId) {
-        const url = new URL(c.req.url);
-        url.searchParams.set('products', options.polarProductId);
-        return c.redirect(url.pathname + url.search, 302);
-      }
-      return Checkout(checkoutOpts)(c);
-    });
-
     // Customer Portal — buyers manage orders, re-fetch their license key,
     // request refunds. Customer ID must be supplied via signed token /
     // header / cookie. For Navii we keep it simple: redirect with
@@ -168,7 +142,7 @@ export function createApp(options: AppOptions = {}) {
     });
   });
 
-  // The public demo only selects a sample. Custom rendering still requires Pro.
+  // Match a title without including the original text in image URLs.
   app.post('/professions/match', bodyLimit({ maxSize: 1024 }), async (c) => {
     const job = (await c.req.text()).trim();
     if (!job || job.length > 120) return c.text('Enter a job title of up to 120 characters.', 400);
@@ -178,7 +152,7 @@ export function createApp(options: AppOptions = {}) {
   app.get('/api', (c) =>
     c.json({
       name: 'navii',
-      version: '0.30.0',
+      version: '0.31.0',
       site: 'https://navii.dev',
       packages: {
         core: '@usenavii/core',
@@ -202,7 +176,7 @@ export function createApp(options: AppOptions = {}) {
       determinism: 'Same seed + same query → byte-identical response, forever. Safe to cache, safe to mirror.',
       compatibility: {
         freeApi: 'All documented endpoints and query params as of v0.24.x stay available, unauthenticated, with the same response formats.',
-        proFeatures: 'Future Pro features are additive and use Authorization: Bearer <polar_license_key> only when a Pro-only capability is requested.',
+        proFeatures: 'All packs and avatar options are free. Legacy pro flags are ignored.',
         rateLimits: 'Free-tier rate limits will not tighten beyond the currently published hosted limits.',
         immutableUrls: 'Existing avatar URLs keep working; immutable cache headers mean old URLs remain valid for cached clients.',
       },
@@ -210,7 +184,6 @@ export function createApp(options: AppOptions = {}) {
   );
 
   app.get('/figma', (c) => c.redirect(FIGMA_PLUGIN_URL, 302));
-  app.get('/pro', (c) => c.redirect('/checkout', 302));
 
   app.get('/thanks', (c) => {
     const checkoutId = c.req.query('checkout_id') ?? c.req.query('checkoutId') ?? '';
@@ -686,16 +659,6 @@ export function createApp(options: AppOptions = {}) {
       ? packsRaw.split(',').map((s) => s.trim()).filter(Boolean)
       : undefined;
     const job = c.req.query('job')?.trim();
-    const wantsPro =
-      Boolean(job) ||
-      c.req.query('pro') === '1' ||
-      c.req.query('pro') === 'true' ||
-      (packs !== undefined && packs.length > 0);
-    if (wantsPro) {
-      const authFailure = await requireProAuth(c.req.header('authorization'), validateLicense);
-      if (authFailure) return authFailure;
-    }
-
     // Email-shaped seed = plaintext PII on the wire (URL, logs, Referer,
     // CDN cache keys). Honor the request but flag it. Clients should hash
     // with `seedFromEmail()` from @usenavii/core instead.
@@ -710,12 +673,7 @@ export function createApp(options: AppOptions = {}) {
     const title = c.req.query('title');
     const animated = c.req.query('animated') === '1' || c.req.query('animated') === 'true';
     const tileBg = c.req.query('tileBg');
-    const moodRaw = c.req.query('mood');
-    const mood =
-      moodRaw === 'happy' || moodRaw === 'serious' || moodRaw === 'sleepy' ||
-      moodRaw === 'wink' || moodRaw === 'neutral'
-        ? moodRaw
-        : undefined;
+    const mood = parseMood(c.req.query('mood'));
     // style= biases seeded picks via masc/femme/neutral. Only meaningful
     // alongside packs but harmless otherwise — engine treats undefined style
     // as "no bias".
@@ -736,12 +694,13 @@ export function createApp(options: AppOptions = {}) {
     if (mood) avatarOpts.mood = mood;
     if (packs && packs.length > 0) avatarOpts.packs = packs;
     if (job) avatarOpts.job = job;
+    if (job || packs?.includes('professions')) avatarOpts.professionParts = parseProfessionParts(c.req.query());
     if (style) avatarOpts.style = style;
 
     const svg = createAvatar(seed, avatarOpts);
 
     if (wantsPng) {
-      const cacheKey = canonicalKey(seed, size, paletteId, background, title, tileBg, mood, packs, style, job);
+      const cacheKey = canonicalKey(seed, size, paletteId, background, title, tileBg, mood, packs, style, job, avatarOpts.professionParts);
       let png = pngCache.get(cacheKey);
       if (!png) {
         try {
@@ -870,16 +829,8 @@ function thanksHtml(checkoutId: string, customerSessionToken: string): string {
 <body>
   <div class="card">
     <div class="check">✓</div>
-    <h1>Payment received.</h1>
-    <p class="sub">Welcome to Navii Pro — lifetime access, all packs, all SDKs as they ship.</p>
-
-    <h2>Next steps</h2>
-    <ol>
-      <li>Check your email — Polar just sent a message with your <strong>license key</strong> (subject: "Your Navii Pro license").</li>
-      <li>Open Figma → run the <strong>Navii</strong> plugin.</li>
-      <li>Click <strong>Upgrade</strong> → paste the license key into the modal.</li>
-      <li>All premium packs unlock instantly.</li>
-    </ol>
+    <h1>Thank you for supporting Navii.</h1>
+    <p class="sub">All features are now free. You can use Navii without a license key.</p>
 
     <div class="row">
       <a class="btn primary" href="https://www.figma.com/community/plugin/1640037999835658823">Open plugin in Figma</a>
@@ -910,66 +861,6 @@ function clampFloat(raw: string | undefined, min: number, max: number, fallback:
   return Math.max(min, Math.min(max, n));
 }
 
-function proAuthRequired(): Response {
-  return Response.json(
-    {
-      error: 'pro_auth_required',
-      message: `This option requires Navii Pro. Get a license at ${PRO_UPGRADE_URL}.`,
-      upgradeUrl: PRO_UPGRADE_URL,
-    },
-    {
-      status: 401,
-      headers: { 'access-control-allow-origin': '*' },
-    },
-  );
-}
-
-function invalidLicense(): Response {
-  return Response.json(
-    {
-      error: 'invalid_license',
-      message: `The Navii Pro license key is invalid or inactive. Get a license at ${PRO_UPGRADE_URL}.`,
-      upgradeUrl: PRO_UPGRADE_URL,
-    },
-    {
-      status: 401,
-      headers: { 'access-control-allow-origin': '*' },
-    },
-  );
-}
-
-function bearerToken(header: string | undefined): string | undefined {
-  const match = /^Bearer\s+(.+)$/i.exec(header ?? '');
-  return match?.[1]?.trim() || undefined;
-}
-
-async function requireProAuth(
-  authorization: string | undefined,
-  validateLicense: LicenseValidator | undefined,
-): Promise<Response | undefined> {
-  const token = bearerToken(authorization);
-  if (!token || !validateLicense) return proAuthRequired();
-
-  const result = await validateLicense(token);
-  if (!result.ok) {
-    if (result.reason === 'upstream_unreachable' || result.reason === 'upstream_invalid') {
-      return Response.json(
-        {
-          error: 'license_check_unavailable',
-          message: 'License verification is temporarily unavailable.',
-        },
-        {
-          status: 502,
-          headers: { 'access-control-allow-origin': '*' },
-        },
-      );
-    }
-    return invalidLicense();
-  }
-
-  return undefined;
-}
-
 function canonicalKey(
   seed: string,
   size: number,
@@ -981,12 +872,10 @@ function canonicalKey(
   packs?: readonly string[] | undefined,
   style?: string | undefined,
   job?: string,
+  parts?: AvatarOptions['professionParts'],
 ): string {
-  // Packs are normalized (sorted) so `?packs=halloween,office` and
-  // `?packs=office,halloween` hash to the same cache entry — engine output is
-  // order-insensitive across pack ids.
-  const packKey = packs && packs.length > 0 ? [...packs].sort().join(',') : '';
-  return JSON.stringify([seed, size, palette, background, title, tileBg, mood, packKey, style, job]);
+  // Palette pools follow the requested pack order.
+  return JSON.stringify([seed, size, palette, background, title, tileBg, mood, packs, style, job, parts]);
 }
 
 function renderGallery(seeds: string[], size: number, animated: boolean): string {
@@ -1191,7 +1080,7 @@ function renderAccraPacksDemo(count: number, size: number, animated: boolean): s
     <header>
       <div>
         <h1>Accra Gallery</h1>
-        <p class="meta">${count} generated avatars using the Accra Gallery pack. Demo page only, rendered directly from core so you can scan the pack without Pro API auth.</p>
+        <p class="meta">${count} generated avatars using the Accra Gallery pack.</p>
       </div>
       <nav class="controls" aria-label="Demo controls">
         <a href="/accra-packs?count=72&size=96${animated ? '&animated=1' : ''}">72</a>

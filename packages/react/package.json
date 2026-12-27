@@ -1,6 +1,6 @@
 {
   "name": "@usenavii/react",
-  "version": "0.30.0",
+  "version": "0.31.0",
   "description": "React binding for Navii deterministic avatars — <Navii seed=\"...\" />.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -51,7 +51,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@usenavii/core": "workspace:^0.30.0",
+    "@usenavii/core": "workspace:^0.31.0",
     "@mhaadi/svg": "^0.4.0"
   },
   "peerDependencies": {

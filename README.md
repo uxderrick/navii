@@ -95,6 +95,11 @@ Use the pack alone when you want a repeatable mix of roles for demo profiles.
 ```tsx
 createAvatar(user.id, { packs: ['professions'] })
 createAvatar(user.id, { job: 'Senior Frontend Engineer' }) // developer
+createAvatar(user.id, {
+  job: 'ICU Nurse', paletteId: 'mint', background: 'ring', mood: 'happy',
+  professionParts: { body: 'pear', eyes: 'star', mouth: 'smile', accessory: 'glasses' },
+  size: 192, animated: true
+})
 <Navii seed={user.id} job="Registered Nurse" title={user.name} />
 ```
 
@@ -105,7 +110,13 @@ For example, `Regional Customer Care Officer` maps to `customer-support`.
 Use `PROFESSION_IDS` from `@usenavii/core` to build a picker.
 Unmatched titles and conflicting matches get a neutral
 avatar with a tie. Blank titles behave like an omitted job. The pack takes
-priority over other packs so the equipment fits. Palette and mood overrides still work.
+priority over other packs so the equipment fits. Use `professionParts` to change the body, eyes, mouth or accessory.
+An explicit eye or mouth choice overrides that part of the mood. Leave a field
+out to keep its default. Tools and uniforms stay in place.
+
+`professionParts.body` accepts the eight shapes in `BaseBodyId` — `orb`, `tall`,
+`squat`, `pear`, `pebble`, `dumpling`, `taro` and `wisp`. The broader
+`BodyShapeId` type also includes shapes reserved for other packs.
 
 For local titles or internal job names, map them to a role in your app.
 Keep the original title on the profile. Use `title` for the accessible label.
@@ -128,9 +139,9 @@ const avatar = createAvatar(user.id, { job: roles.get(user.jobTitle) ?? user.job
 | Creative | `photographer`, `designer`, `artist`, `filmmaker`, `musician` |
 | Services | `chef`, `customer-support` |
 
-For the hosted API, request `/avatar/42.svg?job=product-manager` or
+For the hosted API, request `/avatar/42.svg?job=product-manager&body=tall&palette=mint` or
 `/avatar/42.png?job=Senior%20Frontend%20Engineer` from your server.
-Send the Pro key in the `Authorization: Bearer …` header. Keep it out of client code.
+All packs and avatar options are free. You can embed these URLs without a license key.
 
 ### Solid, Angular, and Astro
 
@@ -278,6 +289,7 @@ Any field left unspecified falls back to its first variant.
 | ------------ | ----------------------------------------------------- | ------------ |
 | `size`       | `number` (px)                                         | `96`         |
 | `job` | Job title or [profession slug](#professions) | none |
+| `professionParts` | Optional body, eyes, mouth and accessory for a profession | role defaults |
 | `paletteId`  | known palette id (e.g. `'mint'`)                      | seed-derived |
 | `palette`    | `Palette` object — runtime/brand palette, no registration needed. Wins over `paletteId`. | none |
 | `background` | `'none' \| 'solid' \| 'ring'` or `{ color }`          | seed-derived |
@@ -352,7 +364,8 @@ import { NaviiGroup } from '@usenavii/react';
 | `palette`    | `string` | seeded  | Palette id, e.g. `mint`, `indigo`.             |
 | `background` | `enum`   | seeded  | `none` \| `solid` \| `ring`.                   |
 | `mood`       | `enum`   | seeded  | `neutral` \| `happy` \| `serious` \| `sleepy` \| `wink`. Overrides seed-derived eyes + mouth. |
-| `job` | `string` | none | [Professions](#professions) title or slug. Requires Pro. |
+| `job` | `string` | none | [Professions](#professions) title or slug. Free. |
+| `body`, `eyes`, `mouth`, `accessory` | `string` | role defaults | One query parameter per profession feature. |
 | `title`      | `string` | none    | Accessible label.                              |
 | `animated`   | `1` / `0`| `0`     | Idle animation (SVG only — ignored for PNG).   |
 | `tileBg`     | `string` | none    | Solid color behind avatar.                     |

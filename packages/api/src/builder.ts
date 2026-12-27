@@ -31,14 +31,30 @@ const PALETTE = [
   'lavender', 'charcoal', 'butter', 'aqua',
 ] as const;
 
+const inEnum = <T extends readonly string[]>(v: string | undefined, allowed: T): T[number] | undefined =>
+  v && (allowed as readonly string[]).includes(v) ? (v as T[number]) : undefined;
+
+export function parseProfessionParts(q: Record<string, string | undefined>) {
+  const parts: NonNullable<AvatarOptions['professionParts']> = {};
+  const body = inEnum(q['body'], BODY);
+  const eyes = inEnum(q['eyes'], EYES);
+  const mouth = inEnum(q['mouth'], MOUTH);
+  const accessory = inEnum(q['accessory'], ACCESSORY);
+  if (body) parts.body = body;
+  if (eyes) parts.eyes = eyes;
+  if (mouth) parts.mouth = mouth;
+  if (accessory) parts.accessory = accessory;
+  return parts;
+}
+
+const MOODS = ['happy', 'serious', 'sleepy', 'wink', 'neutral'] as const;
+export const parseMood = (value: string | undefined) => inEnum(value, MOODS);
+
 /**
  * Validate + normalize a query map into a BuildSpec usable by `Navii.build`.
  * Unknown enum values fall back to undefined (which Navii.build defaults).
  */
 export function parseBuildQuery(q: Record<string, string | undefined>): BuildSpec {
-  const inEnum = <T extends readonly string[]>(v: string | undefined, allowed: T): T[number] | undefined =>
-    v && (allowed as readonly string[]).includes(v) ? (v as T[number]) : undefined;
-
   const num = (v: string | undefined, min: number, max: number): number | undefined => {
     if (!v) return undefined;
     const n = Number(v);
@@ -46,22 +62,14 @@ export function parseBuildQuery(q: Record<string, string | undefined>): BuildSpe
     return Math.max(min, Math.min(max, n));
   };
 
-  const spec: BuildSpec = {};
+  const spec: BuildSpec = parseProfessionParts(q);
   const palette = inEnum(q['palette'], PALETTE);
-  const body = inEnum(q['body'], BODY);
-  const eyes = inEnum(q['eyes'], EYES);
-  const mouth = inEnum(q['mouth'], MOUTH);
   const antenna = inEnum(q['antenna'], ANTENNA);
-  const accessory = inEnum(q['accessory'], ACCESSORY);
   const background = inEnum(q['background'], BACKGROUND);
   const topper = inEnum(q['topper'], TOPPER);
   const outfit = inEnum(q['outfit'], OUTFIT);
   if (palette) spec.palette = palette;
-  if (body) spec.body = body;
-  if (eyes) spec.eyes = eyes;
-  if (mouth) spec.mouth = mouth;
   if (antenna) spec.antenna = antenna;
-  if (accessory) spec.accessory = accessory;
   if (background) spec.background = background;
   if (topper) spec.topper = topper;
   if (outfit) spec.outfit = outfit;
@@ -90,7 +98,6 @@ const jobSamples = PROFESSION_IDS.map(job => {
   const svg = createAvatar('demo-' + job, { job, size: 160 });
   return `<button type="button" data-job="${job}" aria-label="${label}" title="${label}" aria-pressed="${job === 'developer'}"><img alt="" src="data:image/svg+xml,${encodeURIComponent(svg)}"></button>`;
 }).join('');
-const neutralSample = encodeURIComponent(createAvatar('demo', { job: 'unknown', size: 160 }));
 
 export function builderHtml(): string {
   const opts = (vals: readonly string[]) =>
@@ -167,29 +174,37 @@ export function builderHtml(): string {
   .modes { display: flex; gap: 6px; margin-top: 20px; }
   .modes a { border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 16px; color: var(--muted); text-decoration: none; }
   .modes [aria-current] { color: var(--accent); border-color: var(--accent); background: #241b30; }
-  .builder[hidden], .jobs[hidden] { display: none; }
+  [hidden], .professional .parts-only, body:not(.professional) .jobs-only { display: none !important; }
 
-  .jobs { margin: 28px 0 64px; display: grid; grid-template-columns: minmax(0, 1fr) 1.25fr; align-items: center; gap: 48px; }
-  .jobs h2 { margin: 0 0 18px; font-size: 20px; }
+  .jobs { display: grid; grid-template-columns: minmax(245px, 320px) 1fr; align-items: center; gap: 24px; margin-top: 22px; }
+  .jobs h2 { margin: 0 0 12px; font-size: 17px; }
   .jobs form { display: flex; gap: 8px; }
   .jobs input, .jobs button { font: inherit; border-radius: 10px; }
   .jobs input { flex: 1; width: 0; color: var(--ink); background: var(--bg-2); border: 1px solid #414148; padding: 10px 14px; }
   .jobs button { cursor: pointer; border: 0; }
   .jobs form button { background: var(--accent); font-weight: 600; color: #190d24; padding: 8px 16px; }
   .jobs a { color: var(--accent); font-size: 14px; }
-  .job-result { min-height: 86px; display: flex; align-items: center; gap: 14px; margin: 18px 0; }
-  .job-result > div { min-width: 0; }
-  .job-result img { width: 86px; height: 86px; }
-  .job-result code { display: block; color: var(--muted); overflow-wrap: anywhere; }
-  .job-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  #job-name { display: block; margin: 10px 0 4px; font-size: 14px; }
+  .job-grid { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px; }
   .job-grid button { background: transparent; padding: 3px; }
   .job-grid img { display: block; width: 100%; aspect-ratio: 1; }
   .job-grid button:hover { background: var(--bg-3); }
   .job-grid button[aria-pressed=true] { outline: 2px solid var(--accent); background: #241b30; }
   .jobs :focus-visible { outline: 2px solid white; outline-offset: 3px; }
-  @media (max-width: 800px) {
-    .jobs { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-    .job-grid { grid-template-columns: repeat(auto-fit, minmax(50px, 1fr)); }
+  .professional .preview-wrap { position: sticky; top: 68px; min-width: 0; }
+  .professional .preview { min-height: 0; padding: 18px; }
+  .professional .preview img { width: min(32vh, 100%); }
+  .professional .out-body { word-break: normal; overflow-wrap: anywhere; }
+  @media (max-width: 820px) {
+    .jobs { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .job-grid { display: flex; overflow-x: auto; padding: 5px; }
+    .job-grid button { flex: 0 0 50px; }
+    .professional .builder { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .professional .preview-wrap { display: contents; }
+    .professional .preview { grid-row: 1; position: sticky; top: 60px; z-index: 1; padding: 8px; min-height: 0; }
+    .professional .preview img { width: min(44vw, 24vh); }
+    .professional .panel { min-width: 0; padding: 12px; }
+    .professional .out-tabs button { padding-inline: 8px; }
   }
   /* layout */
   .builder {
@@ -369,7 +384,7 @@ export function builderHtml(): string {
   <header class="hero">
     <a class="back" href="/">← back</a>
     <h1>Builder — <em>mix any mascot.</em></h1>
-    <p>Choose the parts yourself or match a job title to one of ${PROFESSION_IDS.length} professions.</p>
+    <p>Start with a profession or build from scratch.</p>
   </header>
 
   <nav class="modes" aria-label="Builder mode">
@@ -384,10 +399,7 @@ export function builderHtml(): string {
         <input id="job-title" aria-label="Job title" value="Senior Frontend Engineer" maxlength="120" required />
         <button type="submit">Match</button>
       </form>
-      <div class="job-result">
-        <img id="job-image" alt="" hidden />
-        <div aria-live="polite" aria-atomic="true"><strong id="job-name"></strong><code id="job-code"></code></div>
-      </div>
+      <strong id="job-name" role="status"></strong>
       <a href="/docs/professions">Use the Professions pack →</a>
     </div>
     <div class="job-grid" role="group" aria-label="Choose a profession">${jobSamples}</div>
@@ -409,6 +421,8 @@ export function builderHtml(): string {
 
       <div class="panel-group">
         <h2>Face</h2>
+        <div class="field jobs-only"><div class="field-row"><label for="f-mood">Mood</label>
+          <select id="f-mood"><option value="">Default</option>${opts(MOODS.slice(0, 4))}</select></div></div>
         <div class="field"><div class="field-row"><label for="f-eyes">Eyes</label>
           <select id="f-eyes"><option value="">— round —</option>${opts(EYES)}</select></div></div>
         <div class="field"><div class="field-row"><label for="f-mouth">Mouth</label>
@@ -417,7 +431,7 @@ export function builderHtml(): string {
           <select id="f-accessory"><option value="">— none —</option>${opts(ACCESSORY)}</select></div></div>
       </div>
 
-      <div class="panel-group">
+      <div class="panel-group parts-only">
         <h2>Toppers</h2>
         <div class="field"><div class="field-row"><label for="f-topper">Topper</label>
           <select id="f-topper"><option value="">— none —</option>${opts(TOPPER)}</select></div></div>
@@ -425,13 +439,13 @@ export function builderHtml(): string {
           <select id="f-antenna"><option value="">— none —</option>${opts(ANTENNA)}</select></div></div>
       </div>
 
-      <div class="panel-group">
+      <div class="panel-group parts-only">
         <h2>Outfit</h2>
         <div class="field"><div class="field-row"><label for="f-outfit">Outfit</label>
           <select id="f-outfit"><option value="">— none —</option>${opts(OUTFIT)}</select></div></div>
       </div>
 
-      <div class="panel-group">
+      <div class="panel-group parts-only">
         <h2>Continuous</h2>
         <div class="field"><div class="field-row"><label for="f-hueShift">Hue shift</label>
           <span class="val" id="v-hueShift">0°</span></div>
@@ -448,6 +462,13 @@ export function builderHtml(): string {
         <div class="field"><div class="field-row"><label for="f-antennaTilt">Antenna tilt</label>
           <span class="val" id="v-antennaTilt">0°</span></div>
           <input type="range" id="f-antennaTilt" min="-8" max="8" step="1" value="0" /></div>
+      </div>
+
+      <div class="panel-group jobs-only">
+        <h2>Output</h2>
+        <div class="field"><div class="field-row"><label for="f-size">Size (px)</label>
+          <select id="f-size">${opts(['32','48','64','96','128','192','256','480','512','1024'])}</select></div></div>
+        <div class="field-row"><label for="f-animated">Animation</label><input type="checkbox" id="f-animated" /></div>
       </div>
 
       <div class="panel-actions">
@@ -484,58 +505,71 @@ export function builderHtml(): string {
   const API_BASE = ${JSON.stringify(API_BASE)};
   const SITE_BASE = ${JSON.stringify(SITE_BASE)};
 
-  function updateMode() {
-    const [mode, role] = location.hash.split('/');
-    const jobs = mode === '#professions';
-    if (jobs && role) samples.find(button => button.dataset.job === role)?.click();
-    document.querySelector('.builder').hidden = jobs;
-    document.getElementById('job-panel').hidden = !jobs;
-    document.querySelectorAll('.modes a').forEach(link => {
-      if (link.hash === (jobs ? '#professions' : '#parts')) link.setAttribute('aria-current', 'true');
-      else link.removeAttribute('aria-current');
-    });
-  }
-  window.addEventListener('hashchange', updateMode);
-
   const jobInput = document.getElementById('job-title');
-  const jobImage = document.getElementById('job-image');
   const jobName = document.getElementById('job-name');
-  const jobCode = document.getElementById('job-code');
   const samples = Array.from(document.querySelectorAll('[data-job]'));
+  const size = document.getElementById('f-size');
+  const animated = document.getElementById('f-animated');
+  const mood = document.getElementById('f-mood');
+  size.value = '96';
+  let professional = false;
   let pendingMatch;
 
-  function showJob(role) {
-    pendingMatch?.abort();
-    const sample = samples.find(button => button.dataset.job === role);
-    samples.forEach(button => button.setAttribute('aria-pressed', String(button === sample)));
-    jobImage.src = sample ? sample.querySelector('img').src : 'data:image/svg+xml,${neutralSample}';
-    jobImage.hidden = false;
-    jobName.textContent = sample ? sample.title : 'No clear match · neutral avatar';
-    jobCode.textContent = 'createAvatar(id, { job: ' + JSON.stringify(jobInput.value.trim()) + ' })';
+  function updateMode() {
+    const [mode, requestedRole] = location.hash.split('/');
+    professional = mode === '#professions';
+    document.body.classList.toggle('professional', professional);
+    document.getElementById('job-panel').hidden = !professional;
+    document.querySelectorAll('.modes a').forEach(link => {
+      if (link.hash === (professional ? '#professions' : '#parts')) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+    for (const field of shared) {
+      const first = document.getElementById('f-' + field).options[0];
+      first.dataset.label ??= first.text;
+      first.text = professional ? 'Default' : first.dataset.label;
+    }
+    if (professional && samples.some(b => b.dataset.job === requestedRole)) {
+      jobInput.value = requestedRole;
+      jobInput.setCustomValidity('');
+    }
+    role = undefined;
+    document.querySelector(professional ? '[data-tab=ts]' : '[data-tab=url]').click();
+    if (professional) {
+      const sample = samples.find(button => button.dataset.job === jobInput.value);
+      if (sample) sample.click();
+      else matchJob();
+    }
   }
-  samples.forEach(button => button.addEventListener('click', () => {
-    jobInput.setCustomValidity('');
-    jobInput.value = button.dataset.job;
-    showJob(button.dataset.job);
-  }));
-  showJob('developer');
-  updateMode();
-  jobInput.addEventListener('input', () => {
+
+  function clearJob() {
     pendingMatch?.abort();
-    jobInput.setCustomValidity(jobInput.value.trim() ? '' : 'Enter a job title.');
+    role = undefined;
     samples.forEach(button => button.setAttribute('aria-pressed', 'false'));
-    jobImage.hidden = true;
     jobName.textContent = '';
-    jobCode.textContent = '';
-  });
-  document.getElementById('job-form').addEventListener('submit', async event => {
-    event.preventDefault();
-    pendingMatch?.abort();
+    live.hidden = true;
+    outBody.textContent = '';
+    copyBtn.disabled = true;
+  }
+
+  let role;
+  function showJob(id) {
+    role = id;
+    const sample = samples.find(b => b.dataset.job === id);
+    samples.forEach(b => b.setAttribute('aria-pressed', String(b === sample)));
+    jobName.textContent = sample ? sample.title : 'No clear match · neutral avatar';
+    refresh();
+  }
+
+  async function matchJob() {
+    clearJob();
+    const job = jobInput.value.trim();
+    if (!job) return;
     const request = pendingMatch = new AbortController();
     jobName.textContent = 'Matching…';
     try {
       const response = await fetch('/professions/match', {
-        method: 'POST', body: jobInput.value.trim(), signal: request.signal
+        method: 'POST', body: job, signal: request.signal
       });
       if (!response.ok) throw new Error();
       const result = await response.json();
@@ -543,10 +577,63 @@ export function builderHtml(): string {
     } catch {
       if (!request.signal.aborted) jobName.textContent = 'Could not match this title. Try again.';
     }
+  }
+
+  function previewJob() {
+    if (role === undefined) return;
+    const job = jobInput.value.trim();
+    const params = new URLSearchParams({ job: role || 'unknown', size: size.value });
+    const options = { job, size: Number(size.value) };
+    const parts = {};
+    for (const key of [...shared, 'mood']) {
+      const value = document.getElementById('f-' + key).value;
+      if (!value) continue;
+      params.set(key, value);
+      if (key === 'palette') options.paletteId = value;
+      else if (key === 'background' || key === 'mood') options[key] = value;
+      else parts[key] = value;
+    }
+    if (Object.keys(parts).length) options.professionParts = parts;
+    if (animated.checked) {
+      params.set('animated', '1');
+      options.animated = true;
+    }
+    const path = '/avatar/demo.svg?' + params;
+    if (live.getAttribute('src') !== path) live.src = path;
+    live.hidden = false;
+    live.alt = jobName.textContent;
+    const json = JSON.stringify(options, null, 2);
+    if (activeTab === 'url') outBody.textContent = API_BASE + path;
+    else if (activeTab === 'html') paintHtml((API_BASE + path).replaceAll('&', '&amp;'));
+    else if (activeTab === 'react') outBody.textContent = "import { Navii } from '@usenavii/react'\\n\\n<Navii seed='demo' {..." + json + "} />";
+    else outBody.textContent = "import { createAvatar } from '@usenavii/core'\\n\\ncreateAvatar('demo', " + json + ")";
+    copyBtn.disabled = false;
+  }
+
+  samples.forEach(button => button.addEventListener('click', () => {
+    pendingMatch?.abort();
+    jobInput.value = button.dataset.job;
+    jobInput.setCustomValidity('');
+    showJob(button.dataset.job);
+  }));
+  jobInput.addEventListener('input', () => {
+    jobInput.setCustomValidity(jobInput.value.trim() ? '' : 'Enter a job title.');
+    clearJob();
+  });
+  document.getElementById('job-form').addEventListener('submit', event => {
+    event.preventDefault();
+    matchJob();
+  });
+  for (const control of [size, animated]) control.addEventListener('change', refresh);
+  mood.addEventListener('change', () => {
+    document.getElementById('f-eyes').value = '';
+    document.getElementById('f-mouth').value = '';
+    refresh();
   });
 
+  const shared = ['body','palette','background','eyes','mouth','accessory'];
   const FIELDS = {
-    select: ['body','palette','background','eyes','mouth','accessory','topper','antenna','outfit'],
+    select: [...shared,'topper','antenna','outfit'],
     range:  ['hueShift','bodyScale','eyeGapShift','mouthCurveScale','antennaTilt'],
   };
 
@@ -646,6 +733,11 @@ export function builderHtml(): string {
   }
 
   function refresh() {
+    if (professional) return previewJob();
+    pendingMatch?.abort();
+    live.hidden = false;
+    live.alt = '';
+    copyBtn.disabled = false;
     const state = getState();
     const url = urlFor(state);
     live.src = imgSrcFor(state);
@@ -691,8 +783,8 @@ export function builderHtml(): string {
     sel.value = opts[Math.floor(Math.random() * opts.length)].value;
   }
   document.getElementById('btn-random').addEventListener('click', () => {
-    for (const k of FIELDS.select) pickRandom(document.getElementById('f-' + k));
-    for (const k of FIELDS.range) {
+    for (const k of professional ? shared : FIELDS.select) pickRandom(document.getElementById('f-' + k));
+    if (!professional) for (const k of FIELDS.range) {
       const el = document.getElementById('f-' + k);
       const min = parseFloat(el.min), max = parseFloat(el.max), step = parseFloat(el.step);
       const range = Math.round((max - min) / step);
@@ -702,8 +794,13 @@ export function builderHtml(): string {
     refresh();
   });
   document.getElementById('btn-reset').addEventListener('click', () => {
-    for (const k of FIELDS.select) document.getElementById('f-' + k).value = '';
-    for (const k of FIELDS.range) {
+    if (professional) {
+      size.value = '96';
+      animated.checked = false;
+      mood.value = '';
+    }
+    for (const k of professional ? shared : FIELDS.select) document.getElementById('f-' + k).value = '';
+    if (!professional) for (const k of FIELDS.range) {
       const el = document.getElementById('f-' + k);
       el.value = (k === 'bodyScale' || k === 'mouthCurveScale') ? '1' : '0';
       refreshRangeLabel(k);
@@ -721,7 +818,8 @@ export function builderHtml(): string {
     } catch {}
   });
 
-  refresh();
+  window.addEventListener('hashchange', updateMode);
+  updateMode();
 })();
 </script>
 

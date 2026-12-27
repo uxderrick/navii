@@ -61,7 +61,6 @@ const PAGES: DocPage[] = [
   { slug: 'professions', section: 'Reference', title: 'Professions', summary: 'Choose an avatar by job title or role ID.', body: pageProfessions },
   { slug: 'parts',       section: 'Reference', title: 'Parts catalog',       summary: 'Every variant value, rendered.', body: pageParts },
   { slug: 'http-api',    section: 'Reference', title: 'HTTP API',            summary: 'Full endpoint reference for the hosted service.', body: pageHttpApi },
-  { slug: 'pro',         section: 'Reference', title: 'Navii Pro',           summary: 'License keys, Pro-only API options, and upgrade errors.', body: pagePro },
   { slug: 'rate-limits', section: 'Reference', title: 'Rate limits',         summary: 'Per-route quotas, why immutable caching makes Navii cheap to host.', body: pageRateLimits },
   { slug: 'sdk-core',    section: 'SDK',       title: '@usenavii/core',         summary: 'Engine functions, types, and advanced composition.', body: pageSdkCore },
   { slug: 'sdk-react',   section: 'SDK',       title: '@usenavii/react',        summary: 'React component with memoized rendering.', body: pageSdkReact },
@@ -880,7 +879,7 @@ function pageHttpApi(): string {
     <section>
       <h2 id="compatibility">Compatibility promise</h2>
       <p>Every endpoint, query param, response format, and response header documented as of v0.24.x stays available on the hosted API. Existing URLs such as <code>${API_BASE}/avatar/alice</code> keep working unauthenticated.</p>
-      <p>Future Pro features are additive: they use <code>Authorization: Bearer &lt;polar_license_key&gt;</code> only when you request a Pro-only capability. Get a license at <a href="${SITE_BASE}/pro">${SITE_BASE}/pro</a>. The free API remains anonymous, and hosted free-tier rate limits will not tighten beyond the currently published limits.</p>
+      <p>All packs and avatar options are free. The published rate limits still apply.</p>
       <p class="note">Why so strict? Avatar responses use <code>cache-control: public, max-age=31536000, immutable</code>. Once a URL is in customer HTML, browsers and CDNs may hold it for a year. Navii treats those URLs as a public contract.</p>
     </section>
 
@@ -905,8 +904,9 @@ function pageHttpApi(): string {
           <tr><td><code>background</code></td><td>enum</td><td>seeded</td><td><code>none</code> · <code>solid</code> · <code>ring</code>.</td></tr>
           <tr><td><code>tileBg</code></td><td>color</td><td>none</td><td>Opaque circular fill behind avatar. Any CSS color (URL-encoded, e.g. <code>%23ffffff</code>) or <code>auto</code> to use the palette accent.</td></tr>
           <tr><td><code>mood</code></td><td>enum</td><td>seeded</td><td><code>neutral</code> · <code>happy</code> · <code>serious</code> · <code>sleepy</code> · <code>wink</code>. Overrides seed-derived eyes + mouth with a curated pair. Same seed + mood = byte-identical render.</td></tr>
-          <tr><td><code>job</code></td><td>string</td><td>none</td><td><a href="/docs/professions">Professions</a> (Pro). A title such as <code>Senior Frontend Engineer</code> selects the developer avatar. Unknown titles get a neutral tie. Use <code>packs=professions</code> alone to choose a role by seed.</td></tr>
-          <tr><td><code>packs</code></td><td>csv</td><td>none</td><td>Comma-separated pack ids — e.g. <code>halloween</code>, <code>office,mono</code>. Themed bodies, palettes, accessories. Unknown ids are silently skipped. Order doesn't affect cached output.</td></tr>
+          <tr><td><code>job</code></td><td>string</td><td>none</td><td><a href="/docs/professions">Professions</a> (free). A title such as <code>Senior Frontend Engineer</code> selects the developer avatar. Unknown titles get a neutral tie. Use <code>packs=professions</code> alone to choose a role by seed.</td></tr>
+          <tr><td><code>body</code>, <code>eyes</code>, <code>mouth</code>, <code>accessory</code></td><td>string</td><td>role defaults</td><td>Optional <a href="/docs/professions#customize">profession parts</a>. Use one query parameter per feature.</td></tr>
+          <tr><td><code>packs</code></td><td>csv</td><td>none</td><td>Comma-separated pack ids — e.g. <code>halloween</code>, <code>office,mono</code>. Themed bodies, palettes, accessories. Unknown ids are silently skipped. Pack order can affect the palette.</td></tr>
           <tr><td><code>style</code></td><td>enum</td><td>seeded</td><td><code>masc</code> · <code>femme</code> · <code>neutral</code>. Style-hint bias on seeded picks. Only meaningful alongside <code>packs</code>; harmless otherwise.</td></tr>
           <tr><td><code>title</code></td><td>string</td><td>none</td><td>Accessible label. Adds <code>role="img"</code> + <code>aria-label</code> to the SVG root.</td></tr>
           <tr><td><code>animated</code></td><td>0 / 1</td><td>0</td><td>Idle motion (float, blink, antenna sway, spark pulse, twinkle). SVG only — ignored for PNG. Honors <code>prefers-reduced-motion</code>.</td></tr>
@@ -928,7 +928,7 @@ ${API_BASE}/avatar/alice.png?size=512&amp;tileBg=auto</code></pre>
       <p>Returns a fresh avatar inline — same URL, different avatar every refresh. Internally picks a new UUID seed per request and renders directly. <strong>No redirect.</strong> Point an <code>&lt;img src="/random"&gt;</code> at it and every page refresh swaps the avatar.</p>
 
       <h4 id="random-query">Query</h4>
-      <p>Use <code>size</code>, <code>palette</code>, <code>background</code>, <code>tileBg</code>, <code>title</code> and <code>animated</code> (SVG only). For Professions, use <code>/avatar/:seed?job=chef</code> with Pro authentication.</p>
+      <p>Use <code>size</code>, <code>palette</code>, <code>background</code>, <code>tileBg</code>, <code>title</code> and <code>animated</code> (SVG only). For Professions, use <code>/avatar/:seed?job=chef</code>.</p>
 
       <h4 id="random-headers">Response headers</h4>
       <ul>
@@ -978,7 +978,6 @@ await db.users.update(user.id, { naviiSeed: seed });</code></pre>
           <tr><td><code>GET /api</code></td><td>Service metadata as JSON. Returns <code>{ "name": "navii", "version": "...", "endpoints": {...} }</code>.</td></tr>
           <tr><td><code>GET /healthz</code></td><td>Liveness probe. Returns <code>{ "ok": true, "pngCacheSize": N }</code>.</td></tr>
           <tr><td><code>GET /gallery</code></td><td>HTML grid of N seeded avatars (visual debug).</td></tr>
-          <tr><td><code>GET /checkout</code></td><td>Redirects to the Polar checkout for Navii Pro. Available when the server has a Polar access token configured.</td></tr>
           <tr><td><code>GET /favicon.svg</code></td><td>Brand favicon. SVG.</td></tr>
           <tr><td><code>GET /apple-touch-icon.png</code></td><td>180×180 dark-tile icon for iOS home-screen.</td></tr>
           <tr><td><code>GET /og.png</code></td><td>1200×630 Open Graph image. No params.</td></tr>
@@ -1041,7 +1040,7 @@ encoded: alice%40example.com</code></pre>
       <p>What we promise to keep stable in patch + minor releases:</p>
       <ul>
         <li>Existing seeds' part selections don't shift when new variants are added (new parts append to the PRNG stream, never insert).</li>
-        <li>Endpoint URLs, query params, response formats, and response headers stay backwards-compatible; Pro-only features are additive and gated only when requested.</li>
+        <li>Endpoint URLs, query params, response formats, and response headers stay backwards-compatible.</li>
         <li>SVG markup may change in tiny non-visible ways (formatting, attribute order) — treat as text-content stable, not byte-stable across upgrades.</li>
       </ul>
       <p>What can change in a major release:</p>
@@ -1054,7 +1053,7 @@ encoded: alice%40example.com</code></pre>
 
     <section>
       <h2 id="auth">Authentication</h2>
-      <p>None for the documented free API. CORS is wide open (<code>access-control-allow-origin: *</code>) — embed from anywhere, no token, no signup. Future Pro-only capabilities may accept <code>Authorization: Bearer &lt;polar_license_key&gt;</code>, but that auth requirement applies only to the Pro-only capability being requested. Get a license at <a href="${SITE_BASE}/pro">${SITE_BASE}/pro</a>. If you need to lock down a self-hosted deployment, put it behind your own auth layer (Cloudflare Access, BasicAuth via Caddy, etc.).</p>
+      <p>No license key or sign-up is required for avatars. Public CORS lets you embed them directly.</p>
     </section>
   `;
 }
@@ -1106,6 +1105,17 @@ selectAvatar('42', { job: 'ICU Nurse' }).profession // 'nurse'</code></pre>
       <p>Professions takes priority over other packs. You can still set a palette or mood. A group shares one job across its members. Render individual avatars to show different jobs on one team.</p>
     </section>
     <section>
+      <h2 id="customize">Customize a profession</h2>
+      <p>Choose a job in the <a href="/builder#professions">Builder</a>. Change the shape, color or expression and copy the TypeScript, React, HTML or URL example. Replace the demo seed with your user ID.</p>
+      <pre class="code"><code>createAvatar(user.id, {
+  job: 'ICU Nurse', paletteId: 'mint', mood: 'happy',
+  professionParts: { body: 'pear', eyes: 'star', accessory: 'glasses' },
+  background: 'ring', size: 192, animated: true
+})</code></pre>
+      <p>Choose <code>orb</code>, <code>tall</code>, <code>squat</code>, <code>pear</code>, <code>pebble</code>, <code>dumpling</code>, <code>taro</code> or <code>wisp</code>. The same options work with <code>packs: ['professions']</code>.</p>
+      <p>Each explicit choice overrides only that feature. Here, star eyes replace the happy eyes and the smile stays. Set <code>accessory: 'none'</code> to remove a default accessory. The uniform and tools stay in place, so a surgeon’s mask still covers the mouth.</p>
+    </section>
+    <section>
       <h2 id="matching">How titles match</h2>
       <p>Navii checks 22 role names and 99 aliases before looking for whole words and phrases. It ignores case, punctuation and common seniority markers. For example, “Sr. Front-End Engineer II” matches <code>developer</code> and “Regional Customer Care Officer” matches <code>customer-support</code>.</p>
       <p>Broad terms like “manager” or “engineer” alone give a neutral avatar with a tie. So do unknown titles and matches that point to two different roles. A blank job behaves like an omitted job. For an exact result, pass a role ID.</p>
@@ -1120,92 +1130,11 @@ createAvatar(user.id, { job: roles.get(user.jobTitle) ?? user.jobTitle })</code>
     </section>
     <section>
       <h2 id="hosted">Hosted SVG and PNG</h2>
-      <p>Use <code>/avatar/:seed</code> with <code>job</code> or <code>packs=professions</code>. Both require <a href="/docs/pro#auth">Pro authentication</a>. Keep the key on your server. URL-encode the title or send a role ID to keep the original title out of logs.</p>
-      <pre class="code"><code>curl -H "Authorization: Bearer $NAVII_PRO_KEY" "${API_BASE}/avatar/42.svg?job=ICU%20Nurse"
-curl -H "Authorization: Bearer $NAVII_PRO_KEY" "${API_BASE}/avatar/42.png?job=nurse"</code></pre>
-      <p>The website demo uses <code>POST /professions/match</code> with a plain text title of up to 120 characters. It returns only a role ID or <code>null</code> in the <code>profession</code> field.</p>
+      <p>Use <code>/avatar/:seed</code> with <code>job</code> or <code>packs=professions</code>. All packs are free. No key is required. URL-encode the title or send a role ID to keep the original title out of logs.</p>
+      <pre class="code"><code>curl "${API_BASE}/avatar/42.svg?job=ICU%20Nurse&amp;body=pear&amp;palette=mint&amp;eyes=star"
+curl "${API_BASE}/avatar/42.png?job=nurse"</code></pre>
+      <p>The Builder uses <code>POST /professions/match</code> with a plain text title of up to 120 characters. It returns only a role ID or <code>null</code> in the <code>profession</code> field.</p>
     </section>`;
-}
-
-async function pagePro(): Promise<string> {
-  const [
-    authCurl,
-    freeUrl,
-    missingAuthError,
-    invalidLicenseError,
-    unavailableError,
-  ] = await Promise.all([
-    codeBlock(`curl -H "Authorization: Bearer <license_key>" \\
-  "${API_BASE}/avatar/alice?packs=halloween"`, 'bash'),
-    codeBlock(`${API_BASE}/avatar/alice?size=128`, 'text'),
-    codeBlock(`{
-  "error": "pro_auth_required",
-  "message": "This option requires Navii Pro. Get a license at https://navii.dev/pro.",
-  "upgradeUrl": "https://navii.dev/pro"
-}`, 'json'),
-    codeBlock(`{
-  "error": "invalid_license",
-  "message": "The Navii Pro license key is invalid or inactive. Get a license at https://navii.dev/pro.",
-  "upgradeUrl": "https://navii.dev/pro"
-}`, 'json'),
-    codeBlock(`{
-  "error": "license_check_unavailable",
-  "message": "License verification is temporarily unavailable."
-}`, 'json'),
-  ]);
-
-  return `
-    <header class="page-head">
-      <h1>Navii Pro</h1>
-      <p class="lede">Use your Navii Pro license key to unlock premium API options such as themed packs while the free API stays anonymous and backwards-compatible.</p>
-    </header>
-
-    <section>
-      <h2 id="buy">Get a license</h2>
-      <p>Buy Navii Pro at <a class="license-url" href="${SITE_BASE}/pro">${SITE_BASE}/pro</a>. Today that URL sends you straight to checkout; later it may become a pricing page. API clients should keep linking to it either way.</p>
-      <p>After purchase, Polar emails your license key. The same key unlocks the Figma plugin and Pro-only hosted API options.</p>
-    </section>
-
-    <section>
-      <h2 id="auth">API auth</h2>
-      <p>Pass the license key as a bearer token when you request a Pro-only option:</p>
-      ${authCurl}
-      <p>Keep using ordinary unauthenticated URLs for free options:</p>
-      ${freeUrl}
-    </section>
-
-    <section>
-      <h2 id="requires-pro">What requires Pro</h2>
-      <table>
-        <thead><tr><th>Option</th><th>Auth required?</th><th>Notes</th></tr></thead>
-        <tbody>
-          <tr><td><code>job=...</code></td><td>Yes</td><td>A nonblank job enables <a href="/docs/professions">Professions</a> automatically.</td></tr>
-          <tr><td><code>packs=...</code></td><td>Yes</td><td>Premium themed packs such as <code>halloween</code>, <code>office</code>, and future pack drops.</td></tr>
-          <tr><td><code>pro=1</code></td><td>Yes</td><td>Auth probe for testing whether a license key is accepted. Renders the same avatar after auth succeeds.</td></tr>
-          <tr><td>Base avatar params</td><td>No</td><td><code>size</code>, <code>palette</code>, <code>background</code>, <code>mood</code>, <code>animated</code>, <code>tileBg</code>, and <code>title</code> stay anonymous.</td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <section>
-      <h2 id="errors">Error responses</h2>
-      <p>Missing Pro auth returns <code>401</code> with an upgrade URL:</p>
-      ${missingAuthError}
-      <p>Invalid, revoked, expired, or wrong-product keys return <code>401</code>:</p>
-      ${invalidLicenseError}
-      <p>If Polar cannot be reached or returns an invalid response, Navii returns <code>502</code>:</p>
-      ${unavailableError}
-    </section>
-
-    <section>
-      <h2 id="security">Security notes</h2>
-      <ul>
-        <li>Do not put a license key in public frontend code unless you are comfortable with users seeing it.</li>
-        <li>Prefer server-side calls, CLI usage, build scripts, or backend SDK helpers for Pro API requests.</li>
-        <li>License checks are cached in-process for 24 hours to keep rendering fast and avoid hitting Polar on every avatar request.</li>
-      </ul>
-    </section>
-  `;
 }
 
 function pageRateLimits(): string {
@@ -1363,7 +1292,8 @@ const hashed = seedFromEmail('alice@example.com');
           <tr><td><code>paletteId</code></td><td>string</td><td>seeded</td><td>Force a specific palette. Pass any palette id.</td></tr>
           <tr><td><code>palette</code></td><td><code>Palette</code> object</td><td>—</td><td>Runtime/brand palette object (e.g. pulled from Figma variables). Wins over <code>paletteId</code>. No registration in <code>PALETTES</code> required.</td></tr>
           <tr><td><code>job</code></td><td><code>string</code></td><td>—</td><td><a href="/docs/professions">Job title or role slug</a>, such as <code>product-manager</code>. Professions takes priority over other packs.</td></tr>
-          <tr><td><code>packs</code></td><td><code>readonly string[]</code></td><td>—</td><td>Enable themed packs (premium content). Pack ids resolve against the built-in registry; unknown ids are silently skipped. Their palettes + parts merge into the selection pool, so the same seed renders differently from the base pool. Empty/undefined → base pool only.</td></tr>
+          <tr><td><code>professionParts</code></td><td>object</td><td>—</td><td>Optional <a href="/docs/professions#customize">body, eyes, mouth and accessory</a> for a profession. Choose one of the eight <code>BaseBodyId</code> shapes for <code>body</code>. The broader <code>BodyShapeId</code> type also includes shapes from other packs.</td></tr>
+          <tr><td><code>packs</code></td><td><code>readonly string[]</code></td><td>—</td><td>Enable themed packs for free. Pack ids resolve against the built-in registry; unknown ids are silently skipped. Their palettes + parts merge into the selection pool, so the same seed renders differently from the base pool. Empty/undefined → base pool only.</td></tr>
           <tr><td><code>style</code></td><td><code>StyleHint</code></td><td>—</td><td><code>'masc' | 'femme' | 'neutral'</code>. Biases seeded picks toward a gender expression. Only takes effect when an enabled pack defines <code>styleHints</code>. Determinism preserved: same seed + same style = same output.</td></tr>
           <tr><td><code>background</code></td><td>enum or <code>{ color: string }</code></td><td>seeded</td><td>Override scene fill. Enum form picks from <code>'none' | 'solid' | 'ring'</code>; object form supplies an exact color (SDK-only — URL form accepts enum only).</td></tr>
           <tr><td><code>mood</code></td><td>enum</td><td>seeded</td><td><code>'neutral' | 'happy' | 'serious' | 'sleepy' | 'wink'</code>. Overrides seed-derived eyes + mouth with a curated pair. Same seed + mood = byte-identical. Bypasses pack eye/mouth constraints by design.</td></tr>
@@ -1472,6 +1402,7 @@ export function UserChip({ user }) {
         <thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead>
         <tbody>
           <tr><td><code>job</code></td><td>string</td><td>Job title or <a href="/docs/professions">profession ID</a>.</td></tr>
+          <tr><td><code>professionParts</code></td><td>object</td><td>Optional <a href="/docs/professions#customize">body, eyes, mouth and accessory</a> for a profession.</td></tr>
           <tr><td><code>seed</code></td><td>string</td><td><strong>Required.</strong> See <a href="/docs/concepts#seeds">the seed rule</a>.</td></tr>
           <tr><td><code>className</code></td><td>string</td><td>Class applied to the <code>&lt;img&gt;</code> element.</td></tr>
           <tr><td><code>style</code></td><td>CSSProperties</td><td>Standard React inline style on the <code>&lt;img&gt;</code>. <strong>Note:</strong> this is the React DOM <code>style</code>, not the engine's <code>StyleHint</code> — use <code>styleHint</code> below for engine-level bias.</td></tr>
@@ -1766,6 +1697,11 @@ function pageChangelog(): string {
     </header>
 
     <section>
+      <h2 id="custom-professions">v0.31.0</h2>
+      <p>All avatar packs are free. <a href="/docs/professions#customize">Customize a profession</a> with eight shapes, colors and facial features. <a href="/blog/v0.31.0">Release notes</a></p>
+    </section>
+
+    <section>
       <h2 id="professions">v0.30.0</h2>
       <p><a href="/docs/professions">Professions</a> adds 22 designs, 99 job title aliases and keyword matching to the JavaScript SDKs and hosted API. <a href="/blog/v0.30.0">Release notes</a></p>
     </section>
@@ -1964,21 +1900,6 @@ a:focus-visible, button:focus-visible {
   color: var(--muted-2);
 }
 .content p { margin: 0 0 14px; color: var(--ink); }
-.content a.license-url {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border: 1px solid rgba(192, 132, 252, 0.42);
-  border-radius: 6px;
-  background: rgba(192, 132, 252, 0.12);
-  color: var(--ink);
-  font: 12.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-.content a.license-url:hover {
-  border-color: var(--accent);
-  background: rgba(192, 132, 252, 0.18);
-  color: var(--ink);
-}
 .content p.note {
   background: var(--bg-2);
   border: 1px solid var(--line);

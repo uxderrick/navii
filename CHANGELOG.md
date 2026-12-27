@@ -12,6 +12,18 @@ The Flutter SDK in [`packages/flutter`](./packages/flutter) versions **independe
 | -------------------- | --------------------------------------- |
 | `0.1.0-dev.1`        | `0.9.x` – `0.10.0`                      |
 
+## [0.31.0] - 2026-12-27
+
+### Added
+
+- Customize all 22 professions in the [Builder](https://navii.dev/builder#professions). Choose a body shape, palette, expression, accessory, background, size and animation. Copy a URL, HTML, React or TypeScript example.
+- Use `professionParts` in the JavaScript SDKs or pass `body`, `eyes`, `mouth` and `accessory` as hosted avatar parameters. Existing avatars keep their appearance unless you override a feature.
+
+### Changed
+
+- All hosted avatar packs and job titles are free. No license key is required. Existing traffic limits still apply.
+- Old Pro and checkout links open the Builder. Previous customers can still get [purchase support](https://navii.dev/support).
+
 ## [0.30.0] - 2026-12-26
 
 ### Added
@@ -413,7 +425,8 @@ Deployment-only release. No changes to `@usenavii/core` or `@usenavii/react` (bo
 - React binding: `<Navii seed="..." />`.
 - Dual ESM/CJS build via tsup. TypeScript types included.
 
-[Unreleased]: https://github.com/uxderrick/navii/compare/v0.30.0...HEAD
+[Unreleased]: https://github.com/uxderrick/navii/compare/v0.31.0...HEAD
+[0.31.0]: https://github.com/uxderrick/navii/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/uxderrick/navii/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/uxderrick/navii/compare/v0.28.2...v0.29.0
 [0.28.2]: https://github.com/uxderrick/navii/compare/v0.28.1...v0.28.2

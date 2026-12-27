@@ -14,6 +14,7 @@
     mood,
     packs,
     job,
+    professionParts,
     styleHint,
     sanitize = false,
     alt,
@@ -31,6 +32,7 @@
     mood?: AvatarOptions['mood'];
     packs?: readonly string[];
     job?: string;
+    professionParts?: AvatarOptions['professionParts'];
     styleHint?: StyleHint;
     sanitize?: boolean;
     alt?: string;
@@ -48,6 +50,7 @@
     if (mood !== undefined) opts.mood = mood;
     if (packs !== undefined) opts.packs = packs;
     if (job !== undefined) opts.job = job;
+    if (professionParts !== undefined) opts.professionParts = professionParts;
     if (styleHint !== undefined) opts.style = styleHint;
     return createAvatar(seed, opts);
   });

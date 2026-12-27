@@ -52,7 +52,7 @@ function privacyBody(): string {
   <ul>
     <li>Navii does not require an account. No sign-up, no tracking cookie, no analytics inside the Figma plugin.</li>
     <li>Seeds you type (names, emails, IDs) are sent to <code>api.navii.dev</code> only when you click <strong>Insert</strong> or <strong>Fill</strong>. They are used to render the avatar and are never stored, logged with PII, or shared with third parties.</li>
-    <li>If you buy Navii Pro, your purchase is handled by Polar.sh. Navii only receives a license key, used for verification.</li>
+    <li>All avatar features are free. Polar.sh handled previous Navii Pro purchases.</li>
   </ul>
 </section>
 
@@ -67,12 +67,12 @@ function privacyBody(): string {
   <p>Seeds are processed in-memory to generate the SVG/PNG response. The rendered image is cached at the CDN edge by URL hash. We do not log seeds together with IP addresses or any other identifier that would let us recover who requested what. Access logs are kept for up to 30 days for abuse detection and aggregate traffic counts, then rotated out.</p>
 
   <h3>Pro licenses</h3>
-  <p>If you upgrade, payment is processed by Polar.sh — see <a href="https://polar.sh/legal/privacy" rel="noopener">Polar's privacy policy</a>. Navii receives:</p>
+  <p>For previous purchases, payment was processed by Polar.sh — see <a href="https://polar.sh/legal/privacy" rel="noopener">Polar's privacy policy</a>. Older versions of the plugin may still send:</p>
   <ul>
     <li>The license key (returned by Polar).</li>
     <li>The email you optionally enter when verifying inside the plugin.</li>
   </ul>
-  <p>These are sent to <code>POST /license/verify</code>, forwarded to Polar's license-key validation API, and the result is cached for 24 hours in your local Figma <code>clientStorage</code>. We do not maintain a separate user database. To remove the cached license, click <em>Sign out</em> in the plugin's Pro modal.</p>
+  <p>These are sent to <code>POST /license/verify</code>, forwarded to Polar's license-key validation API, and the result is cached for 24 hours in your local Figma <code>clientStorage</code>. We do not maintain a separate user database. Older versions with a Pro modal let you remove the cached license with <em>Sign out</em>.</p>
 
   <h3>Website analytics</h3>
   <p>The public marketing site at <code>navii.dev</code> uses self-hosted Umami for aggregate page-view counts. No cross-site tracking, no fingerprinting, no third-party ad networks. The Figma plugin itself does not load any analytics.</p>
