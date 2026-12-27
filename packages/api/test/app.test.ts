@@ -258,6 +258,24 @@ describe('api', () => {
     expect(guide).toContain('class="shiki');
   });
 
+  it('takes Install Navii to Quickstart with a command and guide for every SDK', async () => {
+    const home = await (await get('/')).text();
+    expect(home).toContain('href="/docs/quickstart">Install Navii →</a>');
+    const html = await (await get('/docs/quickstart')).text();
+    const sdks = docSlugs().filter(slug => slug.startsWith('sdk-'));
+    expect(html.match(/<div data-sdk=/g)).toHaveLength(sdks.length);
+    expect(html.indexOf('id="sdk-picker"')).toBeLessThan(html.indexOf('id="hosted"'));
+    for (const slug of sdks) {
+      expect(html).toContain(`<option value="${slug}">`);
+      const panel = html.split(`<div data-sdk="${slug}">`)[1]?.split('</a>')[0] ?? '';
+      expect(panel).toContain(`href="/docs/${slug}"`);
+      const command = panel.match(/<pre[^>]*>([\s\S]*?)<\/pre>/)?.[1]?.replace(/<[^>]*>/g, '');
+      const name = slug.slice(4);
+      expect(command).toBe(name === 'flutter' ? 'flutter pub add usenavii'
+        : 'npm i @usenavii/' + name + (name === 'react-native' ? ' react-native-svg' : ''));
+    }
+  });
+
   it('GET /docs/quickstart renders all static code blocks with Shiki', async () => {
     const res = await get('/docs/quickstart');
     expect(res.status).toBe(200);

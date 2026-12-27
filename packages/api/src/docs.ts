@@ -144,7 +144,7 @@ function inferCodeLanguage(source: string): ShikiLang {
   if (!code) return 'text';
   if (/^[{\[]/.test(code)) return 'json';
   if (/^HTTP\/\d|^(GET|POST|PUT|PATCH|DELETE)\s/m.test(code)) return 'http';
-  if (/^(npm|pnpm|yarn|docker|curl)\s|^#\s/m.test(code)) return 'bash';
+  if (/^(npm|pnpm|yarn|docker|curl|flutter)\s|^#\s/m.test(code)) return 'bash';
   if (/^https?:\/\//.test(code)) return 'text';
   if (/^(raw:|encoded:|Cache-Control:|\d)/.test(code)) return 'text';
   if (/<\/?[A-Z][\w.:-]*|<\/?[a-z][\w.:-]*/.test(code)) return 'tsx';
@@ -244,6 +244,19 @@ ${copyScript}
   picker.addEventListener('change', () => location.assign(picker.value));
   window.addEventListener('pageshow', () => { picker.value = location.pathname; });
   picker.classList.add('ready');
+
+  const sdk = document.getElementById('sdk-picker');
+  if (sdk) {
+    function showPackage() {
+      for (const panel of document.querySelectorAll('[data-sdk]')) {
+        panel.hidden = panel.dataset.sdk !== sdk.value;
+      }
+    }
+    sdk.hidden = false;
+    sdk.addEventListener('change', showPackage);
+    window.addEventListener('pageshow', showPackage);
+    showPackage();
+  }
   ${content.includes(' data-plain') ? `
   ${highlightScript}
   document.querySelectorAll('[data-plain] pre code').forEach(code => highlightCode(code, code.textContent));
@@ -496,11 +509,30 @@ await fs.writeFile(\`avatars/\${userId}.svg\`, svg);</code></pre>
 }
 
 function pageQuickstart(): string {
+  const packages = PAGES.filter(page => page.section === 'SDK').map(({ slug, title }) => ({
+    slug,
+    label: slug === 'sdk-core' ? 'Core (JS / TS)' : slug.slice(4).split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' '),
+    command: slug === 'sdk-flutter' ? 'flutter pub add usenavii'
+      : slug === 'sdk-react-native' ? 'npm i @usenavii/react-native react-native-svg'
+      : 'npm i ' + title,
+  }));
   return `
     <header class="page-head">
       <h1>Quickstart</h1>
-      <p class="lede">Three ways to render a deterministic Navii avatar. Pick the one that fits your stack — they all use the same engine, all produce the same SVG for the same seed.</p>
+      <p class="lede">Install a package or <a href="#hosted">use a hosted image URL</a>.</p>
     </header>
+
+    <section>
+      <h2 id="install">Install Navii</h2>
+      <select id="sdk-picker" aria-label="Choose a package" hidden>
+        ${packages.map(({ slug, label }) => `<option value="${slug}">${label}</option>`).join('')}
+      </select>
+      ${packages.map(({ slug, label, command }) => `
+        <div data-sdk="${slug}">
+          <pre class="code"><code>${command}</code></pre>
+          <a href="/docs/${slug}">Open the ${label} guide →</a>
+        </div>`).join('')}
+    </section>
 
     <section>
       <h2 id="hosted">Hosted (zero install)</h2>
@@ -514,7 +546,6 @@ function pageQuickstart(): string {
 
     <section>
       <h2 id="core">@usenavii/core (any JS runtime)</h2>
-      <pre class="code"><code>npm i @usenavii/core</code></pre>
       <pre class="code"><code>import { createAvatar } from '@usenavii/core';
 
 const svg = createAvatar(user.id, { size: 96 });
@@ -524,7 +555,6 @@ document.body.insertAdjacentHTML('beforeend', svg);</code></pre>
 
     <section>
       <h2 id="react">@usenavii/react</h2>
-      <pre class="code"><code>npm i @usenavii/react</code></pre>
       <pre class="code"><code>import { Navii } from '@usenavii/react';
 
 &lt;Navii seed={user.id} size={64} title={user.name} animated /&gt;</code></pre>
@@ -1631,27 +1661,28 @@ nav.top { margin-bottom: 36px; }
 html { scroll-padding-top: 84px; }
 /* docs layout */
 .docs { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 56px; align-items: start; min-height: 60vh; }
+#doc-page.ready, #sdk-picker:not([hidden]) {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 72px;
+  padding: 0 42px 0 20px;
+  border: 2px solid var(--ink);
+  border-radius: 48px;
+  background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23211e29' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 18px center / 18px;
+  color: var(--ink);
+  font: 650 20px system-ui, sans-serif;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+#doc-page:focus-visible, #sdk-picker:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#sdk-picker { margin-bottom: 16px; }
 @media (max-width: 900px) {
   html { scroll-padding-top: 168px; }
+  #doc-page.ready { display: block; }
   nav.top { flex-wrap: wrap; row-gap: 12px; margin-bottom: 24px; padding-block: 12px; background: var(--bg); }
 
-  #doc-page.ready {
-    -webkit-appearance: none;
-    appearance: none;
-    display: block;
-    width: 100%;
-    min-width: 0;
-    height: 72px;
-    padding: 0 42px 0 20px;
-    border: 2px solid var(--ink);
-    border-radius: 48px;
-    background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23211e29' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 18px center / 18px;
-    color: var(--ink);
-    font: 650 20px system-ui, sans-serif;
-    text-overflow: ellipsis;
-    cursor: pointer;
-  }
-  #doc-page:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .docs { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .sidebar { position: static !important; max-height: none !important; }
   body:has(#doc-page.ready) .sidebar { display: none; }
