@@ -72,7 +72,7 @@ export function renderAvatarInner(spec: AvatarSpec, options: AvatarOptions = {})
   const glow = spec.glow === true;
   const glowId = `navii-glow-${id}`;
   // The narrow silhouettes need a smaller highlight and room for glasses.
-  const narrow = spec.profession && ['taro', 'wisp', 'pear', 'dumpling'].includes(spec.body);
+  const narrow = spec.profession && !spec.classicIdentity && ['taro', 'wisp', 'pear', 'dumpling'].includes(spec.body);
   const faceScale = !narrow ? 1 : spec.body === 'taro' ? 0.66 : 0.88;
   const bodyMarkup = renderBody(spec.body, spec.palette, gradId, { flat, sheenScale: narrow ? 0.5 : 1 });
   // Flat-mode bodies (e.g. full-bleed Office squircle) ignore the seeded

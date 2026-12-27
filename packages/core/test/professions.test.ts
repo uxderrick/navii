@@ -10,6 +10,21 @@ const roles = [
   'filmmaker', 'musician',
 ];
 
+it('adds job gear to the Classic identity without changing any seeded features', () => {
+  const professionParts = { classic: true };
+  for (const seed of ['Derrick', 'Aria', 'ama', 'kofi']) {
+    const classic = selectAvatar(seed);
+    for (const job of roles) {
+      expect(selectAvatar(seed, { job, professionParts })).toEqual({
+        ...classic, profession: job, classicIdentity: true,
+      });
+    }
+    expect(selectAvatar(seed, {
+      packs: ['professions'], professionParts: { ...professionParts, eyes: 'star' },
+    })).toMatchObject({ ...classic, eyes: 'star', classicIdentity: true });
+  }
+});
+
 it('renders all approved roles with distinct gear', () => {
   const art = roles.map(job => {
     const svg = createAvatar('ama', { job });

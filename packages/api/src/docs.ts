@@ -1,3 +1,7 @@
+import { codeStyles, copyButton, copyScript, highlightScript, syntaxColors } from './codeBlock.js';
+import { siteTheme } from './siteTheme.js';
+import { siteFooter, siteFooterStyles } from './siteFooter.js';
+import { siteNav, siteNavStyles } from './siteNav.js';
 /**
  * Documentation site served under /docs/*.
  *
@@ -41,7 +45,7 @@ const SITE_BASE = process.env['NAVII_SITE_BASE'] ?? 'https://navii.dev';
 type CodeToHtmlOptions = Parameters<typeof codeToHtml>[1];
 type ShikiLang = CodeToHtmlOptions['lang'];
 
-const SHIKI_THEME = 'vitesse-dark';
+const SHIKI_THEME = 'github-light';
 const highlightedCode = new Map<string, Promise<string>>();
 const STATIC_CODE_BLOCK_RE = /<pre(?:\s+class="code")?><code>([\s\S]*?)<\/code><\/pre>/g;
 
@@ -103,10 +107,13 @@ async function codeBlock(source: string, lang: ShikiLang): Promise<string> {
   const key = `${SHIKI_THEME}:${lang}:${code}`;
   let highlighted = highlightedCode.get(key);
   if (!highlighted) {
-    highlighted = codeToHtml(code, { lang, theme: SHIKI_THEME });
+    highlighted = codeToHtml(code, { lang, theme: SHIKI_THEME, colorReplacements: syntaxColors });
     highlightedCode.set(key, highlighted);
   }
-  return highlighted;
+  return `<div class="code-block"${lang === 'text' ? ' data-plain' : ''} data-code-block>
+    <div class="code-toolbar">${copyButton}</div>
+    ${await highlighted}
+  </div>`;
 }
 
 async function highlightStaticCodeBlocks(content: string): Promise<string> {
@@ -169,8 +176,8 @@ function shell(title: string, content: string, currentSlug: string, summary: str
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>${pageTitle}</title>
 <meta name="description" content="${desc}" />
-<meta name="theme-color" content="#0a0a0b" />
-<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#fffefb" />
+<meta name="color-scheme" content="light" />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="${url}" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -201,24 +208,10 @@ ${styleBlock()}
 <!-- analytics (umami, self-hosted) -->
 <script defer src="https://analytics.uxderrick.com/script.js" data-website-id="9adc73e7-ce4c-454c-bd2c-663eca5c9abe"></script>
 </head>
-<body>
+<body id="top">
 <a class="skip-link" href="#main-content">Skip to content</a>
+${siteNav(true)}
 <div class="layout">
-
-  <nav class="top">
-    <a class="brand" href="${SITE_BASE}/">
-      <img src="/favicon.svg" alt="navii" />
-      <span>navii</span>
-      <span class="sep">/</span>
-      <span class="sub">docs</span>
-    </a>
-    <div class="links">
-      <a href="${SITE_BASE}/">landing</a>
-      <a href="/blog">blog</a>
-      <a href="https://github.com/uxderrick/navii">github</a>
-    </div>
-  </nav>
-
   <div class="docs">
     <aside class="sidebar">
       ${renderSidebar(currentSlug)}
@@ -232,167 +225,29 @@ ${styleBlock()}
       </nav>
     </main>
   </div>
-
-  <footer class="bottom">
-    <div>navii · deterministic avatars · open source · MIT</div>
-    <div><a href="/privacy">privacy</a> · <a href="/support">support</a> · <a href="https://github.com/uxderrick/navii">github</a> · <a href="/api">/api</a></div>
-  </footer>
-
 </div>
+${siteFooter}
 
 <script>
+${copyScript}
 (function () {
-  const SVG_NS = 'http://www.w3.org/2000/svg';
-
-  function svgIcon(kind) {
-    const svg = document.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 16 16');
-    svg.setAttribute('fill', 'none');
-    svg.setAttribute('stroke', 'currentColor');
-    svg.setAttribute('stroke-linecap', 'round');
-    svg.setAttribute('stroke-linejoin', 'round');
-    if (kind === 'check') {
-      svg.setAttribute('stroke-width', '1.6');
-      const p = document.createElementNS(SVG_NS, 'path');
-      p.setAttribute('d', 'M3 8.5l3.5 3.5L13 5');
-      svg.appendChild(p);
-    } else {
-      svg.setAttribute('stroke-width', '1.4');
-      const r = document.createElementNS(SVG_NS, 'rect');
-      r.setAttribute('x', '4'); r.setAttribute('y', '4');
-      r.setAttribute('width', '9'); r.setAttribute('height', '9');
-      r.setAttribute('rx', '1.5');
-      svg.appendChild(r);
-      const p = document.createElementNS(SVG_NS, 'path');
-      p.setAttribute('d', 'M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11');
-      svg.appendChild(p);
-    }
-    return svg;
-  }
-
-  function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
-  function span(cls, text) { const s = document.createElement('span'); if (cls) s.className = cls; s.textContent = text; return s; }
-  function setButtonContent(btn, kind, label) {
-    clear(btn);
-    btn.appendChild(svgIcon(kind));
-    btn.appendChild(span('lbl', label));
-  }
-
-  function tokenize(src) {
-    const N = src.length;
-    const marks = new Array(N).fill(null);
-    const stamp = function (start, end, cls) {
-      for (let i = start; i < end; i++) if (marks[i] === null) marks[i] = cls;
-    };
-    const overwrite = function (start, end, cls) {
-      for (let i = start; i < end; i++) marks[i] = cls;
-    };
-
-    for (const m of src.matchAll(/'[^'\\n]*'|"[^"\\n]*"|\`[^\`]*\`/g)) {
-      stamp(m.index, m.index + m[0].length, 'tk-str');
-    }
-    for (const m of src.matchAll(/(\\/\\/[^\\n]*|#[^\\n]*)/g)) {
-      stamp(m.index, m.index + m[0].length, 'tk-comment');
-    }
-    for (const m of src.matchAll(/<\\/?[a-zA-Z][\\w-]*|\\/>/g)) {
-      stamp(m.index, m.index + m[0].length, 'tk-tag');
-    }
-    for (const m of src.matchAll(/\\b([a-zA-Z:][a-zA-Z\\d:_-]*)(?==)/g)) {
-      const prev = src[m.index - 1];
-      if (prev === '.' || prev === '\$') continue;
-      stamp(m.index, m.index + m[1].length, 'tk-attr');
-    }
-    for (const m of src.matchAll(/\\b(import|from|const|let|var|return|await|async|new|function|interface|type|export|default|extends|implements|of|in|true|false|null|undefined|class)\\b/g)) {
-      stamp(m.index, m.index + m[0].length, 'tk-keyword');
-    }
-    for (const m of src.matchAll(/(?:^|\\n)(GET|POST|PUT|PATCH|DELETE)\\b/g)) {
-      const off = m[0].length - m[1].length;
-      overwrite(m.index + off, m.index + off + m[1].length, 'tk-verb');
-    }
-    for (const m of src.matchAll(/\\b\\d+(?:\\.\\d+)?\\b/g)) {
-      stamp(m.index, m.index + m[0].length, 'tk-num');
-    }
-    for (const m of src.matchAll(/https?:\\/\\/[^\\s'"<>)]+/g)) {
-      const start = m.index;
-      const end = start + m[0].length;
-      const protoEnd = m[0].indexOf('//') + 2;
-      const slashAfter = m[0].indexOf('/', protoEnd);
-      const hostEnd = slashAfter < 0 ? end : start + slashAfter;
-      overwrite(start, hostEnd, 'tk-host');
-      const qIdx = m[0].indexOf('?');
-      const pathEndAbs = qIdx < 0 ? end : start + qIdx;
-      overwrite(hostEnd, pathEndAbs, 'tk-path');
-      if (qIdx >= 0) {
-        for (const q of m[0].slice(qIdx).matchAll(/([?&])([a-zA-Z][\\w-]*)(=)([^&\\s'"<>)]*)/g)) {
-          let cur = start + qIdx + q.index;
-          overwrite(cur, cur + q[1].length, 'tk-punct'); cur += q[1].length;
-          overwrite(cur, cur + q[2].length, 'tk-key');   cur += q[2].length;
-          overwrite(cur, cur + q[3].length, 'tk-punct'); cur += q[3].length;
-          const isNum = /^-?\\d+(\\.\\d+)?\$/.test(q[4]);
-          overwrite(cur, cur + q[4].length, isNum ? 'tk-num' : 'tk-val');
-        }
-      }
-    }
-
-    const out = [];
-    let i = 0;
-    while (i < N) {
-      const cls = marks[i];
-      let j = i + 1;
-      while (j < N && marks[j] === cls) j++;
-      out.push({ cls: cls, text: src.slice(i, j) });
-      i = j;
-    }
-    return out;
-  }
-
-  function paint(codeEl) {
-    const src = codeEl.textContent;
-    clear(codeEl);
-    for (const tok of tokenize(src)) {
-      if (tok.cls) codeEl.appendChild(span(tok.cls, tok.text));
-      else codeEl.appendChild(document.createTextNode(tok.text));
-    }
-  }
-
-  function makeButton(getText) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'copy-icon';
-    btn.setAttribute('aria-label', 'Copy code');
-    setButtonContent(btn, 'copy', 'copy');
-    btn.addEventListener('click', async function () {
-      try {
-        await navigator.clipboard.writeText(getText());
-        btn.classList.add('ok');
-        setButtonContent(btn, 'check', 'copied');
-        setTimeout(function () {
-          btn.classList.remove('ok');
-          setButtonContent(btn, 'copy', 'copy');
-        }, 1400);
-      } catch (e) {}
+  const picker = document.getElementById('doc-page');
+  document.querySelectorAll('.sb-section').forEach(section => {
+    const group = document.createElement('optgroup');
+    group.label = section.querySelector('h5').textContent;
+    section.querySelectorAll('a').forEach(link => {
+      const current = link.hasAttribute('aria-current');
+      group.append(new Option(link.textContent, link.pathname, current, current));
     });
-    return btn;
-  }
-
-  function enhance() {
-    document.querySelectorAll('pre.code, pre.shiki').forEach(function (pre) {
-      if (pre.parentElement && pre.parentElement.classList.contains('code-block')) return;
-      const wrap = document.createElement('div');
-      wrap.className = 'code-block';
-      pre.parentNode.insertBefore(wrap, pre);
-      wrap.appendChild(pre);
-      const codeEl = pre.querySelector('code') || pre;
-      if (!pre.classList.contains('shiki')) paint(codeEl);
-      wrap.appendChild(makeButton(function () { return codeEl.textContent; }));
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', enhance);
-  } else {
-    enhance();
-  }
+    picker.append(group);
+  });
+  picker.addEventListener('change', () => location.assign(picker.value));
+  window.addEventListener('pageshow', () => { picker.value = location.pathname; });
+  picker.classList.add('ready');
+  ${content.includes(' data-plain') ? `
+  ${highlightScript}
+  document.querySelectorAll('[data-plain] pre code').forEach(code => highlightCode(code, code.textContent));
+  ` : ''}
 })();
 </script>
 
@@ -1750,22 +1605,8 @@ function pageChangelog(): string {
 
 function styleBlock(): string {
   return `<style>
-:root {
-  --bg: #0a0a0b;
-  --bg-2: #131316;
-  --bg-3: #18181b;
-  --ink: #f5f5f5;
-  --muted: #a1a1aa;
-  --muted-2: #a1a1aa;
-  --line: #1f1f24;
-  --accent: #c084fc;
-  --accent-2: #a855f7;
-  --good: #86efac;
-  --warn: #fbbf24;
-  --bad: #f87171;
-  --radius: 12px;
-  color-scheme: dark;
-}
+${siteTheme}
+${codeStyles}
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
 body {
@@ -1780,40 +1621,47 @@ a:hover { color: var(--accent); }
 code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; }
 :not(pre) > code { background: var(--bg-2); border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; font-size: 12.5px; }
 
-.layout { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+.layout { max-width: 1280px; margin: 0 auto; padding: 0 var(--gutter); }
 
 /* top nav */
-nav.top {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 16px 24px;
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: rgba(10, 10, 11, 0.72);
-  backdrop-filter: saturate(140%) blur(10px);
-  -webkit-backdrop-filter: saturate(140%) blur(10px);
-  border-bottom: 1px solid var(--line);
-  margin: 0 -24px 36px;
-}
-nav.top .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.01em; }
-nav.top .brand img { width: 26px; height: 26px; border-radius: 50%; background: var(--bg-2); }
-nav.top .brand .sep { color: var(--line); margin: 0 2px; }
-nav.top .brand .sub { color: var(--muted-2); font-weight: 500; }
-nav.top .links { display: flex; gap: 20px; font-size: 14px; color: var(--muted-2); }
-nav.top .links a:hover { color: var(--ink); }
-
+${siteNavStyles}
+${siteFooterStyles}
+nav.top { margin-bottom: 36px; }
+#doc-page { display: none; }
+html { scroll-padding-top: 84px; }
 /* docs layout */
-.docs { display: grid; grid-template-columns: 220px 1fr; gap: 56px; align-items: start; min-height: 60vh; }
+.docs { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 56px; align-items: start; min-height: 60vh; }
 @media (max-width: 900px) {
-  .docs { grid-template-columns: 1fr; gap: 24px; }
-  .sidebar { position: static !important; max-height: none !important; padding-bottom: 0 !important; border-bottom: 1px solid var(--line); padding-bottom: 16px !important; }
+  html { scroll-padding-top: 168px; }
+  nav.top { flex-wrap: wrap; row-gap: 12px; margin-bottom: 24px; padding-block: 12px; background: var(--bg); }
+
+  #doc-page.ready {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 72px;
+    padding: 0 42px 0 20px;
+    border: 2px solid var(--ink);
+    border-radius: 48px;
+    background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23211e29' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 18px center / 18px;
+    color: var(--ink);
+    font: 650 20px system-ui, sans-serif;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  #doc-page:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .docs { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .sidebar { position: static !important; max-height: none !important; }
+  body:has(#doc-page.ready) .sidebar { display: none; }
 }
 
 /* sidebar */
 .sidebar {
   position: sticky;
-  top: 24px;
-  max-height: calc(100vh - 48px);
+  top: 84px;
+  max-height: calc(100vh - 108px);
   overflow-y: auto;
   padding-right: 8px;
   padding-bottom: 24px;
@@ -1862,7 +1710,7 @@ a:focus-visible, button:focus-visible {
 .skip-link:focus { transform: translateY(0); outline: none; }
 
 /* content */
-.content { max-width: 760px; min-width: 0; }
+.content { max-width: 760px; min-width: 0; overflow-wrap: anywhere; }
 .content .page-head { margin-bottom: 48px; }
 .content .page-head h1 {
   font-size: clamp(32px, 4vw, 44px);
@@ -1911,75 +1759,7 @@ a:focus-visible, button:focus-visible {
 .content ul { margin: 0 0 14px; padding-left: 22px; color: var(--ink); }
 .content ul li { margin-bottom: 6px; }
 
-/* code blocks */
-.code-block { position: relative; margin: 0 0 16px; }
-.code-block pre.code,
-.code-block pre.shiki { margin: 0; }
-pre.code {
-  background: var(--bg-2);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 14px 44px 14px 16px;
-  overflow-x: auto;
-  margin: 0 0 16px;
-  font-size: 13px;
-  line-height: 1.55;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-pre.code code { background: transparent; border: 0; padding: 0; font-size: inherit; font-family: inherit; color: var(--ink); }
-pre.shiki {
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 14px 44px 14px 16px;
-  overflow-x: auto;
-  margin: 0 0 16px;
-  font-size: 13px;
-  line-height: 1.55;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-pre.shiki code { background: transparent; border: 0; padding: 0; font-size: inherit; font-family: inherit; color: inherit; }
-
-.copy-icon {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  background: var(--bg-3);
-  border: 1px solid var(--line);
-  color: var(--muted);
-  padding: 4px 8px;
-  border-radius: 6px;
-  cursor: pointer;
-  opacity: 0.5;
-  transition: opacity .15s, color .15s, border-color .15s, background .15s;
-  font: 10.5px ui-monospace, SFMono-Regular, Menlo, monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  z-index: 2;
-}
-.code-block:hover .copy-icon,
-.code-block:focus-within .copy-icon,
-.copy-icon:focus-visible { opacity: 1; }
-.copy-icon:hover { color: var(--ink); border-color: var(--muted-2); background: var(--bg-2); }
-.copy-icon.ok { color: var(--good); border-color: var(--good); opacity: 1; }
-.copy-icon svg { width: 12px; height: 12px; flex-shrink: 0; }
-
-/* syntax tokens */
-pre.code .tk-tag     { color: #f472b6; }
-pre.code .tk-attr    { color: #93c5fd; }
-pre.code .tk-str     { color: #fbbf24; }
-pre.code .tk-keyword { color: var(--accent); }
-pre.code .tk-num     { color: var(--good); }
-pre.code .tk-comment { color: var(--muted-2); font-style: italic; }
-pre.code .tk-verb    { color: var(--accent); font-weight: 600; }
-pre.code .tk-host    { color: var(--muted-2); }
-pre.code .tk-path    { color: var(--ink); }
-pre.code .tk-punct   { color: var(--muted-2); }
-pre.code .tk-key     { color: #93c5fd; }
-pre.code .tk-val     { color: #fbbf24; }
-pre.code .tk-type    { color: #93c5fd; }
+.code-block { margin-bottom: 16px; }
 
 /* tables */
 .content table {
@@ -2032,7 +1812,7 @@ pre.code .tk-type    { color: #93c5fd; }
 }
 .ptile:hover { border-color: var(--accent); transform: translateY(-2px); }
 .ptile-art { width: 100px; height: 100px; display: grid; place-items: center; }
-.ptile-art svg { width: 100%; height: 100%; }
+.ptile-art img { width: 100%; height: 100%; }
 .ptile-label {
   font: 11.5px ui-monospace, SFMono-Regular, Menlo, monospace;
   color: var(--muted);
@@ -2065,19 +1845,11 @@ nav.pager {
 .pager-link .ttl { color: var(--ink); font-weight: 500; }
 .pager-link.next { align-items: flex-end; text-align: right; }
 
-/* footer */
-footer.bottom {
-  margin-top: 80px;
-  padding: 24px 0 48px;
-  border-top: 1px solid var(--line);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: var(--muted-2);
-  font-size: 13px;
+@media (max-width: 900px) {
+  .content table { display: block; overflow-x: auto; }
+  .content table td { min-width: 100px; }
+  .pager-link { min-width: 0; flex: 1; }
 }
-footer.bottom a { color: var(--muted-2); }
-footer.bottom a:hover { color: var(--ink); }
 </style>`;
 }
 

@@ -100,6 +100,7 @@ export type StyleHint = 'masc' | 'femme' | 'neutral';
 export type MoodId = 'neutral' | 'happy' | 'serious' | 'sleepy' | 'wink';
 
 export interface AvatarSpec {
+  classicIdentity?: boolean;
   /** Approved artwork key, never the raw job title. */
   profession?: import('./packs/professions.js').Profession;
   seed: string;
@@ -178,6 +179,8 @@ export interface AvatarOptions {
   job?: string;
   /** Optional base parts for a job or the professions pack. Explicit eyes and mouth override mood. */
   professionParts?: {
+    /** Keep the Classic seed's appearance underneath the job gear. */
+    classic?: boolean;
     body?: BaseBodyId;
     eyes?: EyeStyleId;
     mouth?: Exclude<MouthStyleId, 'jagged' | 'fangs'>;
