@@ -114,6 +114,10 @@ priority over other packs so the equipment fits. Use `professionParts` to change
 An explicit eye or mouth choice overrides that part of the mood. Leave a field
 out to keep its default. Tools and uniforms stay in place.
 
+`professionParts.body` accepts the eight shapes in `BaseBodyId` — `orb`, `tall`,
+`squat`, `pear`, `pebble`, `dumpling`, `taro` and `wisp`. The broader
+`BodyShapeId` type also includes shapes reserved for other packs.
+
 For local titles or internal job names, map them to a role in your app.
 Keep the original title on the profile. Use `title` for the accessible label.
 
