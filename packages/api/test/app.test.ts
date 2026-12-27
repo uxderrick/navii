@@ -1,6 +1,7 @@
-import { BUILT_IN_PACKS, createAvatar } from '@usenavii/core';
+import { BUILT_IN_PACKS, createAvatar, PROFESSION_IDS } from '@usenavii/core';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { createApp } from '../src/app.js';
+import { examples, exampleTemplates } from '../src/landingTemplates.js';
 import { docSlugs } from '../src/docs.js';
 
 const app = createApp();
@@ -20,6 +21,33 @@ afterEach(() => {
 });
 
 describe('api', () => {
+  it('keeps release headlines readable and the full Builder link in the article', async () => {
+    for (const path of ['/blog', '/blog/v0.31.0']) {
+      const html = await (await get(path)).text();
+      expect(html).toContain('<h2 class="bl-headline">Customize all 22 professions in the Builder.</h2>');
+      expect(html).toContain('<a href="https://navii.dev/builder#professions">Builder</a>');
+    }
+  });
+
+  it('shares the homepage navigation and footer across page templates', async () => {
+    const nav = /<nav class="top" aria-label="Main">[\s\S]*?<\/nav>/g;
+    const footer = /<footer class="bottom" id="footer">[\s\S]*?<\/footer>/g;
+    const html = await (await get('/')).text();
+    const home = html.match(nav);
+    const homeFooter = html.match(footer);
+    expect(homeFooter).toHaveLength(1);
+    expect(home).toHaveLength(1);
+    for (const path of [
+      '/builder', '/docs/professions', '/blog', '/blog/v0.30.0', '/privacy', '/support',
+      '/thanks', '/gallery', '/accra-packs', '/lagos-packs', '/nairobi-packs', '/command-center-packs',
+    ]) {
+      const body = await (await get(path)).text();
+      expect(body.match(footer), path).toEqual(homeFooter);
+      expect(body, path).toContain('id="top"');
+      expect(body.replace(/<select id="doc-page"[^>]*><\/select>/, '').match(nav), path).toEqual(home);
+    }
+  });
+
   it('GET / returns landing HTML', async () => {
     const res = await get('/');
     expect(res.status).toBe(200);
@@ -34,14 +62,104 @@ describe('api', () => {
     const body = await res.text();
     expect(body).not.toContain('href="/docs/pro"');
     expect(body).not.toContain('href="/pro"');
-    expect(body).toContain('<a href="/blog">blog</a>');
+    const footer = body.match(/<footer[^>]*>([\s\S]*?)<\/footer>/)?.[1] ?? '';
+    expect(footer).toContain('<a href="/blog">Blog</a>');
+    for (const href of ['/privacy', '/support', '/api', 'https://github.com/uxderrick/navii', '#top']) {
+      expect(footer).toContain(`href="${href}"`);
+    }
+    expect(footer).toContain('Open source · MIT');
+    expect(body).toContain('id="top"');
     expect(body).not.toContain('<a href="/blog">blog</a>\n      <a href="https://github.com/uxderrick/navii">github</a>');
+  });
+
+  it('uses the light palette and places all 36 mascots in three rows inside the hero', async () => {
+    for (const path of ['/', '/docs/professions', '/builder', '/blog', '/privacy', '/support']) {
+      const html = await (await get(path)).text();
+      expect(html, path).toContain('color-scheme: light');
+      expect(html, path).not.toContain('color-scheme: dark');
+      if (path === '/') {
+        expect(html.split('</header>')[0]!.match(/class="tile"/g)).toHaveLength(36);
+        expect(html.match(/viewBox%3D%22-8%20-8%20116%20116%22/g)).toHaveLength(36);
+        expect(html).toContain('left:54%;--center:22.5cqw;--size:15cqw;--lean:-5deg');
+        expect(html).toContain('left:67%;--center:13cqw;--size:14cqw;--lean:10deg');
+        expect(html).toContain('left:53%;--center:3.5cqw;--size:15cqw;--lean:-3deg');
+        expect(html).not.toContain('class="eyebrow"');
+      }
+    }
+  });
+
+  it('offers a free avatar preview, matching secondary actions and four documentation shortcuts', async () => {
+    const html = await (await get('/')).text();
+    expect(html).toContain('class="secondary" href="/builder"');
+    expect(html).toContain('class="secondary" href="/figma"');
+    expect(html.match(/class="doc-card"/g)).toHaveLength(4);
+    expect(html).toContain('id="copy-avatar" type="button" aria-label="Copy avatar URL"');
+    expect(html).toContain('id="copy-status" role="status"></span>');
+    expect(html).toContain('<path class="link"');
+    expect(html).not.toContain('Open Builder');
+    expect(html).toContain('data-builder>Try the Builder →');
+    expect(html).not.toContain('logo-motion');
+    expect(html).toMatch(/<\/header>\s*<section id="trusted" aria-labelledby="trusted-title">/);
+    expect(html).toContain('<h2 id="trusted-title">Built with Navii</h2>');
+    expect(html).toContain('class="logos-rows"');
+    expect(html).not.toContain('grayscale(');
+    expect(html.match(/class="logo"/g)).toHaveLength(14);
+    expect(html).toContain('<option value="developer">Developer</option>');
+    expect((await get('/logos/navii-figma-v5.png')).headers.get('content-type')).toBe('image/png');
+  });
+
+  it('keeps the same personal features across jobs and varies them by name', async () => {
+    const classic = await (await get('/avatar/Derrick.svg')).text();
+    expect(classic).not.toBe(createAvatar('Aria'));
+    for (const job of PROFESSION_IDS) {
+      const svg = await (await get('/avatar/Derrick.svg?identity=classic&job=' + job)).text();
+      expect(svg).toContain('data-profession="' + job + '"');
+      expect(svg.replace(/<g data-profession=[\s\S]*<\/g>/, '')).toBe(classic);
+    }
+  });
+
+  it('offers a five-avatar randomizer and a compact navigation menu', async () => {
+    const home = await (await get('/')).text();
+    expect(home.match(/data-look="/g)).toHaveLength(4);
+    expect(home).toContain('id="mascot"');
+    expect(home).toContain('id="shuffle" type="button">Randomize');
+    for (const html of [home, await (await get('/docs/overview')).text()]) {
+      expect(html).toContain('popovertarget="nav-menu"');
+      expect(html).toContain('id="nav-menu" popover');
+      expect(html).toContain('class="nav-builder" href="/builder"');
+    }
+  });
+
+  it('pairs each app example with the same profession images in every copy format', async () => {
+    const html = await (await get('/')).text();
+    expect(html).not.toContain('Meet the team');
+    expect(html.match(/id="usecases"/g)).toHaveLength(1);
+    expect(html).toContain('data-usecase="team" aria-pressed="true"');
+    expect(html.indexOf('id="preview-wrap"')).toBeLessThan(html.indexOf('class="editor-card"'));
+    expect(examples.map(e => e.label)).toEqual(['Team directory', 'Job board', 'Chat', 'Profile', 'Group']);
+    const templates = exampleTemplates('https://api.navii.dev');
+    for (const { id, people } of examples) {
+      expect(html).toContain(`data-pv="${id}"`);
+      const { urls, ...formats } = templates[id]!;
+      expect(urls).toHaveLength(people.length);
+      for (const [i, url] of urls.entries()) {
+        expect(url).toContain(`job=${people[i]!.job}&identity=classic`);
+        for (const snippet of Object.values(formats)) expect(snippet).toContain(url);
+      }
+    }
+  });
+
+  it('keeps desktop docs navigation as the source for the mobile picker', async () => {
+    const html = await (await get('/docs/professions')).text();
+    expect(html).toContain('id="doc-page" aria-label="Documentation page"');
+    expect(html).toContain('href="/docs/professions" aria-current="page"');
+    expect(html.match(/class="sb-item/g)).toHaveLength(docSlugs().length);
   });
 
   it('shows the 22 profession samples and links the usage guide', async () => {
     const home = await (await get('/')).text();
     expect(home).not.toContain('id="job-form"');
-    expect(home.match(/class="tile"/g)).toHaveLength(24);
+    expect(home.match(/class="tile"/g)).toHaveLength(36);
     for (const path of ['builder#professions/chef', 'accra-packs', 'lagos-packs', 'nairobi-packs', 'command-center-packs']) {
       expect(home).toContain(`class="tile" href="/${path}"`);
     }
@@ -90,6 +208,13 @@ describe('api', () => {
         proFeatures: expect.stringContaining('free'),
       },
     });
+  });
+
+  it('preserves gallery settings and safely displays the seed prefix', async () => {
+    const html = await (await get('/gallery?prefix=a%22%26b&count=12&size=72&animated=1')).text();
+    expect(html).toContain('alt="a&quot;&amp;b-0"');
+    expect(html).toContain('href="?count=12&amp;size=72&amp;prefix=a%22%26b">Static');
+    expect(html).toContain('href="?count=24&amp;size=192&amp;prefix=a%22%26b&amp;animated=1"');
   });
 
   it('GET /command-center-packs renders gallery and product use-case tabs', async () => {
@@ -141,12 +266,17 @@ describe('api', () => {
     expect(body).not.toContain('<pre class="code"><code>');
   });
 
-  it('GET /docs/* does not render legacy static code blocks', async () => {
-    for (const slug of docSlugs()) {
-      const res = await get(`/docs/${slug}`);
+  it('pairs every code block with one shared toolbar and Copy action', async () => {
+    for (const path of ['/', '/builder', ...docSlugs().map(slug => '/docs/' + slug)]) {
+      const res = await get(path);
       expect(res.status).toBe(200);
       const body = await res.text();
       expect(body).not.toContain('<pre class="code"><code>');
+      const count = body.match(/<pre\b/g)?.length ?? 0;
+      if (['/', '/builder', '/docs/quickstart'].includes(path)) expect(count).toBeGreaterThan(0);
+      expect(body.match(/<div [^>]*data-code-block>/g) ?? [], path).toHaveLength(count);
+      expect(body.match(/<div class="[^"]*code-toolbar"/g) ?? [], path).toHaveLength(count);
+      expect(body.match(/<button type="button" class="copy-icon" aria-label="Copy code">/g) ?? [], path).toHaveLength(count);
     }
   });
 
@@ -237,7 +367,7 @@ describe('api', () => {
       return new Uint8Array(await response.arrayBuffer());
     };
     const chef = await png('chef');
-    for (const change of ['body=tall', 'eyes=star', 'mouth=flat', 'accessory=glasses']) {
+    for (const change of ['identity=classic', 'body=tall', 'eyes=star', 'mouth=flat', 'accessory=glasses']) {
       expect(await png('chef&' + change)).not.toEqual(chef);
     }
     const custom = await request('alice.svg?job=chef&body=wisp&eyes=star&mouth=grin&accessory=none');

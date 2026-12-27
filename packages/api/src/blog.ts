@@ -1,3 +1,6 @@
+import { siteFooter, siteFooterStyles } from './siteFooter.js';
+import { siteNav, siteNavStyles } from './siteNav.js';
+import { siteTheme } from './siteTheme.js';
 /**
  * /blog — release timeline rendered from CHANGELOG.md.
  *
@@ -125,7 +128,8 @@ function finalize(r: Release): Release {
   // Fallback — first bullet plain text (first 80 chars).
   const firstBullet = r.groups[0]?.bullets[0];
   if (firstBullet) {
-    r.headline = firstBullet.length > 80 ? firstBullet.slice(0, 77) + '…' : firstBullet;
+    r.headline = stripInlineMd(firstBullet).split(/(?<=\.)\s+/, 1)[0] ?? '';
+    if (r.headline.length > 80) r.headline = r.headline.slice(0, 77) + '…';
   } else {
     r.headline = `Release ${r.version}`;
   }
@@ -234,8 +238,8 @@ function shell(opts: {
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>${pageTitle}</title>
 <meta name="description" content="${desc}" />
-<meta name="theme-color" content="#0a0a0b" />
-<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#fffefb" />
+<meta name="color-scheme" content="light" />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="${url}" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -259,20 +263,7 @@ function shell(opts: {
 <meta name="twitter:image" content="${ogImage}" />
 
 <style>
-:root {
-  --bg: #0a0a0b;
-  --bg-2: #131316;
-  --bg-3: #18181b;
-  --ink: #f5f5f5;
-  --muted: #a1a1aa;
-  --muted-2: #71717a;
-  --line: #1f1f24;
-  --accent: #c084fc;
-  --accent-2: #a855f7;
-  --warn: #fbbf24;
-  --radius: 14px;
-  color-scheme: dark;
-}
+${siteTheme}
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
 body {
@@ -285,32 +276,19 @@ a:hover { color: var(--accent); }
 code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; }
 :not(pre) > code { background: var(--bg-2); border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; font-size: 12.5px; }
 
-.layout { max-width: 920px; margin: 0 auto; padding: 0 24px 96px; }
+.layout { max-width: 920px; margin: 0 auto; padding: 0 var(--gutter); }
 
-nav.top {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 16px 24px;
-  position: sticky; top: 0; z-index: 50;
-  background: rgba(10, 10, 11, 0.72);
-  backdrop-filter: saturate(140%) blur(10px);
-  -webkit-backdrop-filter: saturate(140%) blur(10px);
-  border-bottom: 1px solid var(--line);
-}
-nav.top .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
-nav.top .brand img { width: 26px; height: 26px; border-radius: 50%; background: var(--bg-2); }
-nav.top .brand .sep { color: var(--muted-2); margin: 0 2px; }
-nav.top .brand .sub { color: var(--muted); font-weight: 500; }
-nav.top .links { display: flex; gap: 20px; font-size: 14px; color: var(--muted-2); }
-nav.top .links a:hover { color: var(--ink); }
+${siteNavStyles}
+${siteFooterStyles}
 
 header.bl-header {
-  padding: 56px 0 28px;
+  padding: 36px 0 24px;
   border-bottom: 1px solid var(--line);
-  margin-bottom: 40px;
+  margin-bottom: 24px;
 }
 header.bl-header h1 {
   margin: 0 0 8px;
-  font-size: 40px;
+  font-size: clamp(32px, 4vw, 44px);
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -321,11 +299,11 @@ header.bl-header p {
   max-width: 56ch;
 }
 
-.bl-list { display: flex; flex-direction: column; gap: 8px; }
+.bl-list { display: flex; flex-direction: column; gap: 16px; }
 
 .bl-entry {
   display: grid;
-  grid-template-columns: 28px 1fr 144px;
+  grid-template-columns: 28px minmax(0, 1fr) 144px;
   gap: 20px;
   position: relative;
   scroll-margin-top: 96px;
@@ -363,7 +341,8 @@ header.bl-header p {
   background: var(--bg-2);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 22px 24px 18px;
+  padding: var(--gutter);
+  overflow-wrap: anywhere;
   min-width: 0;
 }
 
@@ -470,33 +449,21 @@ header.bl-header p {
 }
 
 @media (max-width: 720px) {
-  .bl-entry { grid-template-columns: 20px 1fr; }
+  .bl-entry { grid-template-columns: minmax(0, 1fr); }
   .bl-hero { display: none; }
-  .bl-rail { width: 20px; }
+  .bl-rail { display: none; }
   header.bl-header h1 { font-size: 32px; }
 }
 </style>
 
 <script defer src="https://analytics.uxderrick.com/script.js" data-website-id="9adc73e7-ce4c-454c-bd2c-663eca5c9abe"></script>
 </head>
-<body>
+<body id="top">
+${siteNav()}
 <div class="layout">
-  <nav class="top">
-    <a class="brand" href="${SITE_BASE}/">
-      <img src="/favicon.svg" alt="navii" />
-      <span>navii</span>
-      <span class="sep">/</span>
-      <span class="sub">blog</span>
-    </a>
-    <div class="links">
-      <a href="${SITE_BASE}/">landing</a>
-      <a href="/docs/quickstart">docs</a>
-      <a href="https://github.com/uxderrick/navii">github</a>
-    </div>
-  </nav>
-
   ${opts.content}
 </div>
+${siteFooter}
 </body>
 </html>`;
 }

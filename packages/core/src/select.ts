@@ -115,12 +115,13 @@ export function selectAvatar(seed: string, options: AvatarOptions = {}): AvatarS
   const rng = createRng(seed);
 
   // Resolve enabled packs (silently skips unknown ids).
-  // The gear fits the orb only. Other packs may replace the entire face.
+  // Other packs may replace the entire face, so job gear uses only base shapes.
   const job = options.job?.trim() ?? '';
   const professional = Boolean(job) || options.packs?.includes(professionsPack.id);
-  const enabledPacks = professional ? [professionsPack] : resolvePacks(options.packs);
+  const classic = professional && options.professionParts?.classic;
+  const enabledPacks = classic ? [] : professional ? [professionsPack] : resolvePacks(options.packs);
   const profession = professional ? chooseProfession(seed, job) : undefined;
-  const look = profession && professions[profession];
+  const look = profession && !classic ? professions[profession] : undefined;
 
   // Build the palette pool: base palettes + any palettes contributed by
   // enabled packs. Stable ordering: base first, then packs in the order they
@@ -262,10 +263,11 @@ export function selectAvatar(seed: string, options: AvatarOptions = {}): AvatarS
     eyes: parts?.eyes && EYE_IDS.includes(parts.eyes) ? parts.eyes : eyes,
     mouth: parts?.mouth && MOUTH_IDS.includes(parts.mouth) ? parts.mouth : mouth,
     accessory: parts?.accessory && ACCESSORY_IDS.includes(parts.accessory) ? parts.accessory : accessory,
-    outfit: professional && !look ? 'tie' : outfit,
+    outfit: professional && !profession ? 'tie' : outfit,
     ...(profession ? { profession } : {}),
+    ...(classic ? { classicIdentity: true } : {}),
     hueShift: look ? Math.round(hueShift / 3) : hueShift,
-    bodyScale: professional ? 1 : bodyScale,
+    bodyScale: professional && !classic ? 1 : bodyScale,
     eyeGapShift, mouthCurveScale, antennaTilt,
     ...(flat ? { flat: true } : {}),
     ...(bgColor ? { bgColor } : {}),
