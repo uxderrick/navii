@@ -8,7 +8,7 @@
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs --watch",
     "typecheck": "tsc --noEmit",
-    "test": "echo \"no tests yet\""
+    "test": "node scripts/test-free.mjs"
   },
   "dependencies": {
     "@usenavii/core": "workspace:*"

@@ -295,37 +295,6 @@
     align-items: center;
     gap: 12px;
   }
-  .usage-chip {
-    margin-left: auto;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: var(--bg-secondary);
-    border: 1px solid var(--border);
-    color: var(--fg-secondary);
-    font-size: 10px;
-    font-weight: 500;
-    line-height: 1;
-    display: inline-flex; align-items: center;
-    gap: 4px;
-    cursor: default;
-    transition: background 0.12s, color 0.12s, border-color 0.12s;
-  }
-  .usage-chip.low {
-    color: #B45309;
-    background: #FEF3C7;
-    border-color: #FCD34D;
-  }
-  .usage-chip.out {
-    color: white;
-    background: var(--accent);
-    border-color: var(--accent);
-    cursor: pointer;
-  }
-  .usage-chip.pro {
-    color: #047857;
-    background: #D1FAE5;
-    border-color: #6EE7B7;
-  }
   .btn {
     padding: 8px 16px;
     border: none;
@@ -396,385 +365,6 @@
   }
   .url-copy:hover { background: var(--bg-hover); color: var(--fg); }
 
-  /* PRO BADGE / UPGRADE PILL (top-right) */
-  .pro-pill {
-    position: absolute;
-    top: 10px;
-    right: 14px;
-    z-index: 50;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 3px 8px;
-    border-radius: 999px;
-    font-size: 10px;
-    font-weight: 600;
-    cursor: pointer;
-    border: 1px solid #E0A800;
-    background: #FFD700;
-    color: #2A1F00;
-    letter-spacing: 0.04em;
-  }
-  .pro-pill.unlocked {
-    background: var(--bg-secondary);
-    color: var(--fg);
-    border-color: var(--border);
-    cursor: default;
-  }
-  .pro-pill .dot { width: 4px; height: 4px; border-radius: 50%; background: #2A1F00; }
-  .pro-pill.unlocked .dot { background: #16a34a; }
-
-  /* UPGRADE MODAL — redesigned, height-constrained */
-  .upgrade-modal {
-    max-width: 380px !important;
-    padding: 0 !important;
-    overflow: hidden;
-    max-height: calc(100vh - 48px); /* leaves overlay padding */
-    display: flex;
-    flex-direction: column;
-  }
-  .upgrade-cast {
-    background:
-      radial-gradient(circle at 20% 30%, rgba(99,102,241,0.18) 0%, transparent 55%),
-      radial-gradient(circle at 80% 70%, rgba(168,85,247,0.18) 0%, transparent 55%),
-      var(--bg-secondary);
-    padding: 24px 24px 16px;
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-  }
-  .upgrade-cast .cast-tile {
-    width: 44px; height: 44px;
-    border-radius: 14px;
-    background: var(--bg);
-    border: 1px solid var(--border);
-    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-    overflow: hidden;
-    display: flex; align-items: center; justify-content: center;
-    animation: cast-float 3.6s ease-in-out infinite;
-  }
-  .upgrade-cast .cast-tile svg { width: 100%; height: 100%; }
-  .upgrade-cast .cast-tile:nth-child(1) { animation-delay: 0s; }
-  .upgrade-cast .cast-tile:nth-child(2) { animation-delay: 0.2s; }
-  .upgrade-cast .cast-tile:nth-child(3) { animation-delay: 0.4s; }
-  .upgrade-cast .cast-tile:nth-child(4) { animation-delay: 0.6s; }
-  .upgrade-cast .cast-tile:nth-child(5) { animation-delay: 0.1s; }
-
-  /* Buy view layout: header + carousel body + pinned footer.
-     The wrapping .upgrade-modal carries the max-height + flex column. */
-  .modal-view-buy {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0;
-    overflow: hidden;
-  }
-  .upgrade-header {
-    flex-shrink: 0;
-    padding-bottom: 4px;
-  }
-  .upgrade-footer {
-    flex-shrink: 0;
-    padding-top: 10px;
-    border-top: 1px solid var(--bg-secondary);
-    background: var(--bg);
-  }
-  .upgrade-footer-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 6px 24px 18px;
-    gap: 12px;
-  }
-  .upgrade-footer-meta .link-btn { padding: 4px 0; }
-
-  /* Full-modal carousel — each slide is a complete page (hero+features OR
-     comparison+CTA), navigated via Next button + dots. */
-  .upgrade-slides {
-    display: flex;
-    flex: 1;
-    min-height: 0;
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    will-change: transform;
-  }
-  .upgrade-slide {
-    flex: 0 0 100%;
-    min-width: 0;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-  }
-  /* Page nav row — dots on the left, Next/Buy CTA on the right */
-  .upgrade-page-nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 8px 24px 8px;
-    margin-top: auto; /* push nav to the bottom of the slide */
-  }
-  .upgrade-page-nav .upgrade-cta {
-    margin: 0;
-    width: auto;
-    flex: 1;
-    padding: 12px 18px !important;
-  }
-  .upgrade-dots {
-    display: flex;
-    gap: 6px;
-    flex-shrink: 0;
-  }
-  .upgrade-dot {
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--border-strong);
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    transition: background 0.15s, transform 0.15s;
-  }
-  .upgrade-dot:hover { transform: scale(1.2); }
-  .upgrade-dot.active {
-    background: var(--accent);
-    transform: scale(1.4);
-  }
-
-  /* Back link on subsequent pages */
-  .upgrade-back {
-    display: inline-flex;
-    align-items: center;
-    background: none;
-    border: none;
-    color: var(--fg-secondary);
-    font: inherit;
-    font-size: 11px;
-    cursor: pointer;
-    padding: 14px 24px 4px;
-    margin-right: auto;
-    transition: color 0.12s;
-  }
-  .upgrade-back:hover { color: var(--fg); }
-
-  /* Tighter heading for inner pages */
-  .upgrade-title-sm { font-size: 16px !important; margin-bottom: 14px !important; }
-  .upgrade-eyebrow-tight { margin-top: 4px !important; }
-
-  .upgrade-eyebrow {
-    margin: 18px 24px 6px;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--fg-secondary);
-    text-align: center;
-  }
-  .upgrade-title {
-    margin: 0 24px 4px;
-    font-size: 18px;
-    font-weight: 800;
-    text-align: center;
-    letter-spacing: -0.02em;
-    line-height: 1.18;
-    color: var(--fg);
-  }
-  .upgrade-sub {
-    margin: 0 24px 12px;
-    font-size: 11px;
-    color: var(--fg-secondary);
-    text-align: center;
-    line-height: 1.4;
-  }
-  .upgrade-section-label {
-    margin: 0 24px 8px;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--fg-secondary);
-  }
-
-  /* Additive Free + Pro stack (replaces X/✓ table — converts better) */
-  .upgrade-stacks {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin: 4px 24px 0;
-  }
-  .upgrade-stack {
-    background: var(--bg-secondary);
-    border: none;
-    border-radius: 12px;
-    padding: 10px 14px;
-  }
-  .upgrade-stack-free {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    padding: 8px 14px;
-  }
-  .upgrade-stack-free .upgrade-stack-title { margin: 0; flex-shrink: 0; }
-  .upgrade-stack-summary {
-    font-size: 11px;
-    color: var(--fg-secondary);
-    line-height: 1.4;
-  }
-  .upgrade-stack-pro {
-    background: linear-gradient(135deg, rgba(99,102,241,0.09), rgba(168,85,247,0.06));
-  }
-  .upgrade-stack-title {
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--fg-secondary);
-    margin-bottom: 8px;
-  }
-  .upgrade-stack-pro .upgrade-stack-title { color: var(--accent); }
-  .upgrade-stack-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .upgrade-stack-list li {
-    font-size: 11px;
-    line-height: 1.45;
-    color: var(--fg);
-    padding-left: 16px;
-    position: relative;
-  }
-  .upgrade-stack-list li::before {
-    content: '';
-    position: absolute;
-    left: 2px; top: 5px;
-    width: 6px; height: 6px;
-    border-radius: 50%;
-    background: var(--border-strong);
-  }
-  .upgrade-stack-pro .upgrade-stack-list li::before {
-    background: var(--accent);
-  }
-  .upgrade-stack-list li strong { font-weight: 700; color: var(--fg); }
-
-  /* Free vs Pro mini comparison (kept for legacy, no longer rendered) */
-  .upgrade-compare {
-    margin: 0 24px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden;
-    background: var(--bg);
-  }
-  .upgrade-compare-head, .upgrade-compare-row {
-    display: grid;
-    grid-template-columns: 1.4fr 1fr 1fr;
-    align-items: center;
-    padding: 8px 12px;
-    font-size: 11px;
-    color: var(--fg);
-  }
-  .upgrade-compare-row + .upgrade-compare-row,
-  .upgrade-compare-head + .upgrade-compare-row {
-    border-top: 1px solid var(--bg-secondary);
-  }
-  .upgrade-compare-head {
-    background: var(--bg-secondary);
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--fg-secondary);
-    padding: 6px 12px;
-  }
-  .upgrade-compare-col {
-    text-align: center;
-    color: var(--fg-secondary);
-  }
-  .upgrade-compare-col.is-pro {
-    color: var(--accent);
-    font-weight: 600;
-  }
-  .upgrade-compare .upgrade-check { color: #16a34a; font-weight: 700; }
-  .upgrade-compare .upgrade-x { color: var(--fg-tertiary); }
-
-  .upgrade-trust {
-    font-size: 10px;
-    color: var(--fg-tertiary);
-  }
-  .upgrade-trust .dot { opacity: 0.6; }
-  .upgrade-price-amt {
-    font-size: 28px;
-    font-weight: 800;
-    color: var(--fg);
-  }
-  .upgrade-price-tag {
-    font-size: 11px;
-    color: var(--fg-secondary);
-  }
-
-  .upgrade-features {
-    list-style: none;
-    padding: 0 24px;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-  }
-  .upgrade-features li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 0;
-  }
-  .upgrade-features li + li { border-top: 1px solid var(--bg-secondary); }
-  .upgrade-feat-icon {
-    flex-shrink: 0;
-    width: 28px;
-    height: 28px;
-    border-radius: 10px;
-    background: var(--bg-secondary);
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .upgrade-feat-icon svg { display: block; width: 100%; height: 100%; }
-  .upgrade-feat-name {
-    font-weight: 600;
-    font-size: 12px;
-    margin-bottom: 1px;
-  }
-  .upgrade-feat-desc {
-    color: var(--fg-secondary);
-    line-height: 1.4;
-    font-size: 11px;
-  }
-
-  .upgrade-cta {
-    background: var(--fg) !important;
-    color: #FFFFFF !important;
-    font-weight: 700 !important;
-    padding: 12px !important;
-    width: calc(100% - 48px);
-    margin: 0 24px;
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.12s, transform 0.06s, box-shadow 0.12s !important;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.08);
-  }
-  .upgrade-cta:hover {
-    background: #000 !important;
-    transform: translateY(-0.5px);
-    box-shadow: 0 1px 2px rgba(0,0,0,0.1), 0 6px 18px rgba(0,0,0,0.12);
-  }
-  .upgrade-cta:active { transform: translateY(0); }
-
-  .upgrade-key-link {
-    text-align: center;
-    padding: 12px 24px 22px;
-  }
   .link-btn {
     background: none;
     border: none;
@@ -786,7 +376,6 @@
   }
   .link-btn:hover { color: var(--fg); }
 
-  /* OLD UPGRADE MODAL (kept for layout — superseded by upgrade-modal class) */
   .modal-overlay {
     display: none;
     position: absolute;
@@ -841,133 +430,6 @@
   }
   .modal-actions .btn { flex: 1; padding: 10px; }
 
-  /* Buy/key view swap: when modal has [data-view="key"], hide the buy panel
-     and show the focused key panel (and vice versa). */
-  .upgrade-modal[data-view="key"] .modal-view-buy { display: none; }
-  .upgrade-modal[data-view="buy"] .modal-view-key { display: none; }
-
-  /* Focused key-entry view */
-  .modal-view-key {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-    padding: 22px 28px 28px;
-    text-align: center;
-  }
-  .modal-key-eyebrow {
-    font-size: 10px;
-    font-weight: 600;
-    color: var(--fg-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-  .modal-key-title {
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    color: var(--fg);
-    margin: 0;
-  }
-  .modal-key-sub {
-    font-size: 12px;
-    color: var(--fg-secondary);
-    line-height: 1.4;
-    margin: 0 0 4px;
-    max-width: 320px;
-  }
-  .modal-key-input-big {
-    width: 100%;
-    max-width: 340px;
-    padding: 14px 16px;
-    border: 1.5px solid var(--border-strong);
-    border-radius: 12px;
-    background: var(--bg);
-    color: var(--fg);
-    font: inherit;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 14px;
-    text-align: center;
-    letter-spacing: 0.04em;
-    transition: border-color 0.15s, box-shadow 0.15s;
-  }
-  .modal-key-input-big::placeholder { color: var(--fg-tertiary); letter-spacing: 0.06em; }
-  .modal-key-input-big:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(99,102,241,0.18);
-  }
-  .modal-key-verify-big {
-    width: 100%;
-    max-width: 340px;
-    padding: 12px;
-    background: var(--fg);
-    color: var(--bg);
-    border: none;
-    border-radius: 12px;
-    font: inherit;
-    font-weight: 600;
-    font-size: 13px;
-    cursor: pointer;
-    transition: background 0.12s, transform 0.06s;
-  }
-  .modal-key-verify-big:hover { background: #000; transform: translateY(-0.5px); }
-  .modal-key-verify-big:disabled {
-    opacity: 0.5;
-    cursor: wait;
-  }
-  .modal-key-back {
-    background: none;
-    border: none;
-    color: var(--fg-secondary);
-    text-decoration: underline;
-    font: inherit;
-    font-size: 11px;
-    cursor: pointer;
-    padding: 4px 8px;
-    margin-top: 2px;
-  }
-  .modal-key-back:hover { color: var(--fg); }
-  .modal-view-key .modal-status { font-size: 11px; min-height: 14px; }
-  .modal-view-key .modal-status.err { color: #C0392B; }
-  .modal-view-key .modal-status.ok { color: #047857; }
-
-  /* Pro footer in upgrade modal — only renders when isPaid(). Lets the user
-     revoke their cached license to test the free-tier flow on the same box. */
-  .modal-pro-footer {
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 18px;
-    padding-top: 14px;
-    border-top: 1px solid var(--border);
-  }
-  .upgrade-modal.is-pro .modal-pro-footer { display: flex; }
-  .modal-pro-email {
-    font-size: 11px;
-    color: var(--fg-secondary);
-    font-family: ui-monospace, monospace;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .modal-sign-out {
-    background: transparent;
-    border: 1px solid var(--border-strong);
-    color: var(--fg-secondary);
-    padding: 5px 10px;
-    border-radius: 6px;
-    font: inherit;
-    font-size: 11px;
-    font-weight: 500;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  .modal-sign-out:hover {
-    color: #B91C1C;
-    border-color: #FCA5A5;
-  }
   .modal-close {
     position: absolute;
     top: 8px;
@@ -1191,18 +653,6 @@
   .swatch.brand-add:hover { border-color: var(--accent); color: var(--accent); }
   .swatch.brand-add svg { width: 14px; height: 14px; }
   .swatch.brand-set { border: 2px solid transparent; }
-  .swatch.brand-locked::after {
-    content: '🔒';
-    position: absolute;
-    font-size: 8px;
-    bottom: -2px;
-    right: -2px;
-    background: var(--bg);
-    border-radius: 50%;
-    padding: 1px 3px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.15);
-  }
-  .swatch.brand-locked,
   .swatch.brand-add {
     position: relative;
   }
@@ -1212,55 +662,6 @@
     text-transform: none;
     letter-spacing: 0;
     font-weight: 400;
-  }
-
-  /* Lock badge on premium swatches/buttons */
-  .lock-badge {
-    position: relative;
-  }
-  .lock-badge::after {
-    content: '🔒';
-    position: absolute;
-    top: -2px; right: -2px;
-    font-size: 9px;
-    background: var(--bg);
-    border-radius: 50%;
-    padding: 1px 3px;
-  }
-
-  /* "Brand" pill action in palette section */
-  .brand-action {
-    margin-top: 8px;
-    display: flex;
-    gap: 6px;
-    align-items: center;
-  }
-  .brand-action button {
-    flex: 1;
-    padding: 6px 10px;
-    border: 1px dashed var(--border-strong);
-    background: transparent;
-    color: var(--fg-secondary);
-    border-radius: var(--radius);
-    cursor: pointer;
-    font: inherit;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-  }
-  .brand-action button:hover {
-    border-color: var(--accent);
-    color: var(--fg);
-  }
-  .brand-action button.pro::after {
-    content: 'Pro';
-    font-size: 8px;
-    background: #FFD700;
-    color: #2A1F00;
-    padding: 1px 5px;
-    border-radius: 4px;
-    margin-left: 4px;
   }
 
   /* ONBOARDING — everything sits directly on a warm cream background.
@@ -1531,9 +932,6 @@
     box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.18);
     background: linear-gradient(135deg, rgba(16,185,129,0.06), rgba(16,185,129,0.02));
   }
-  /* Locked (Pro-only) packs render at FULL fidelity — free users see exactly
-     what they're missing. The paywall fires only on Enable click. */
-  .pack-tile.locked { cursor: pointer; }
   .pack-tile.coming { opacity: 0.55; cursor: not-allowed; }
   .pack-tile-thumb {
     width: 100%;
@@ -1707,17 +1105,6 @@
     color: #991B1B;
   }
   .pack-modal-toggle.disable:hover { background: #FECACA; }
-  /* Locked-Pro state — visually distinct from enable/disable, hints at upsell */
-  .pack-modal-toggle.locked {
-    background: var(--accent);
-    color: var(--accent-text);
-  }
-  .pack-modal-toggle.locked:hover { background: var(--accent-hover); }
-  .pack-modal-toggle.locked::before {
-    content: '✦';
-    margin-right: 6px;
-  }
-
   /* === Mascots panel === */
   /* Mascot action modal — clicked on a library card */
   .mascot-action-modal {
@@ -2073,22 +1460,6 @@
   .pack-card.active .pack-card-toggle::after {
     transform: translateX(14px);
   }
-  .pack-card.locked {
-    cursor: pointer;
-  }
-  .pack-card.locked .pack-card-toggle {
-    background: var(--bg-tertiary);
-    position: relative;
-  }
-  .pack-card.locked .pack-card-toggle::after {
-    content: '🔒';
-    background: transparent;
-    box-shadow: none;
-    font-size: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
   .pack-card.coming {
     opacity: 0.65;
     cursor: not-allowed;
@@ -2138,12 +1509,6 @@
     </div>
   </div>
 </div>
-
-<!-- PRO PILL -->
-<button class="pro-pill" id="pro-pill" title="Unlock Navii Pro">
-  <span class="dot"></span>
-  <span id="pro-pill-label">Upgrade</span>
-</button>
 
 <!-- TABS -->
 <div class="tabs">
@@ -2216,126 +1581,6 @@
   </div>
 </div>
 
-<!-- UPGRADE MODAL -->
-<div class="modal-overlay" id="upgrade-modal">
-  <div class="modal-wrap">
-    <div class="modal upgrade-modal" id="upgrade-modal-card" data-view="buy">
-      <button class="modal-close" id="modal-close" title="Close">×</button>
-
-      <!-- BUY VIEW — full-modal carousel (page 1 hero, page 2 comparison) -->
-      <div class="modal-view-buy">
-        <div class="upgrade-slides" id="upgrade-slides">
-
-          <!-- PAGE 1: hero + features + Next -->
-          <div class="upgrade-slide">
-            <div class="upgrade-cast" id="upgrade-cast"></div>
-            <div class="upgrade-eyebrow">Navii Pro · $10 one-time</div>
-            <h2 class="upgrade-title">The full cast.<br/>Yours forever.</h2>
-            <p class="upgrade-sub">One purchase. No subscription. For life.</p>
-
-            <div class="upgrade-section-label">What you unlock</div>
-            <ul class="upgrade-features">
-              <li data-seed="brand-aria">
-                <span class="upgrade-feat-icon"></span>
-                <div>
-                  <div class="upgrade-feat-name">Brand mode</div>
-                  <div class="upgrade-feat-desc">Pull Figma color variables → custom palette in one click.</div>
-                </div>
-              </li>
-              <li data-seed="pack-halloween">
-                <span class="upgrade-feat-icon"></span>
-                <div>
-                  <div class="upgrade-feat-name">All future packs, free</div>
-                  <div class="upgrade-feat-desc">11 themed bundles today (Command Center, Accra Gallery, Lagos Danfo, Nairobi Matatu, Office, Halloween, Pastel, Neon, Mono, Earth, Office Bright). Buy once — every new pack lands in your library.</div>
-                </div>
-              </li>
-              <li data-seed="mascot-acme">
-                <span class="upgrade-feat-icon"></span>
-                <div>
-                  <div class="upgrade-feat-name">Saved library</div>
-                  <div class="upgrade-feat-desc">Name + reuse any mascot build across every Figma file.</div>
-                </div>
-              </li>
-            </ul>
-
-            <div class="upgrade-page-nav">
-              <button class="btn primary upgrade-cta upgrade-next" data-target-slide="1">
-                Next
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="margin-left:6px"><polyline points="9 6 15 12 9 18"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <!-- PAGE 2: comparison + Buy CTA + key link + trust -->
-          <div class="upgrade-slide">
-            <button class="upgrade-back" data-target-slide="0" type="button">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="margin-right:4px"><polyline points="15 18 9 12 15 6"/></svg>
-              Back
-            </button>
-
-            <div class="upgrade-eyebrow upgrade-eyebrow-tight">What's in the box</div>
-            <h2 class="upgrade-title upgrade-title-sm">Free, plus a lot more.</h2>
-
-            <div class="upgrade-stacks">
-              <div class="upgrade-stack upgrade-stack-free">
-                <span class="upgrade-stack-title">Free</span>
-                <span class="upgrade-stack-summary">22 palettes · 8 bodies · builder · random/seed</span>
-              </div>
-              <div class="upgrade-stack upgrade-stack-pro">
-                <div class="upgrade-stack-title">Pro — everything in Free, plus</div>
-                <ul class="upgrade-stack-list">
-                  <li><strong>+11 themed packs today</strong>, plus every future pack — Command Center, Accra Gallery, Lagos Danfo, Nairobi Matatu, Office, Halloween, Pastel, Neon, Mono, Earth, Office Bright (96 palettes total)</li>
-                  <li><strong>Pack-only bodies</strong> — pumpkin, ghost, squircle, skull</li>
-                  <li><strong>Brand mode</strong> — pull Figma color variables → custom palette in one click</li>
-                  <li><strong>Unlimited saved library</strong> — name + reuse mascots across files</li>
-                  <li><strong>Premium packs everywhere</strong> — same license unlocks packs in the API + future iOS/Flutter/RN SDKs</li>
-                </ul>
-              </div>
-            </div>
-
-            <div class="upgrade-page-nav">
-              <button class="btn primary upgrade-cta" id="modal-buy">
-                Buy now — $10
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="margin-left:6px"><polyline points="9 6 15 12 9 18"/></svg>
-              </button>
-            </div>
-
-            <div class="upgrade-footer-meta">
-              <button class="link-btn" id="modal-have-key">Already have a key?</button>
-              <span class="upgrade-trust">14-day refund · Polar</span>
-            </div>
-          </div>
-
-        </div>
-      </div><!-- /modal-view-buy -->
-
-      <!-- KEY VIEW: focused input + verify + buy-instead link -->
-      <div class="modal-view-key">
-        <div class="modal-key-eyebrow">Activate Navii Pro</div>
-        <h2 class="modal-key-title">Paste your license key</h2>
-        <p class="modal-key-sub">From your purchase confirmation email. Verified once and cached on this device for 24 hours.</p>
-        <input
-          class="modal-key-input-big"
-          id="modal-key-input"
-          placeholder="NAVII-XXXX-XXXX-XXXX-XXXX-XXXX"
-          autocomplete="off"
-          spellcheck="false"
-        />
-        <button class="modal-key-verify-big" id="modal-key-verify">Verify key</button>
-        <div class="modal-status" id="modal-status" aria-live="polite"></div>
-        <button class="modal-key-back" id="modal-key-back" type="button">Don't have a key? Buy one →</button>
-      </div>
-
-      <!-- PRO FOOTER — visible only when isPaid(). Allows revoking the cached
-           license so the user can re-test in free-tier mode (or move device). -->
-      <div class="modal-pro-footer" id="modal-pro-footer">
-        <span class="modal-pro-email" id="modal-pro-email"></span>
-        <button class="modal-sign-out" id="modal-sign-out" type="button" title="Remove cached Pro license from this device. You can re-verify with your key any time.">Sign out of Pro</button>
-      </div>
-    </div>
-  </div>
-</div>
-
 <div class="body">
 
   <!-- SEED PANEL -->
@@ -2388,18 +1633,7 @@
         <div class="swatch-row" id="palette-swatches"></div>
       </div>
 
-      <!-- Free users: upgrade CTA -->
-      <div class="section" id="free-brand-section" style="display: none;">
-        <div class="brand-action">
-          <button id="brand-open-btn" class="pro" title="Pull team colors automatically (Pro)">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>
-            Brand palette
-          </button>
-        </div>
-      </div>
-
-      <!-- Pro users: auto-fetched team colors (grouped by collection) -->
-      <div class="section" id="pro-brand-section" style="display: none;">
+      <div class="section">
         <div class="section-label">
           Your brand palette
           <span id="brand-count-tag" style="margin-left:6px; color: var(--fg-tertiary); font-weight:400; text-transform:none; letter-spacing:0;"></span>
@@ -2410,8 +1644,7 @@
         </div>
       </div>
 
-      <!-- Pro users: custom palette via color picker / hex -->
-      <div class="section" id="pro-custom-section" style="display: none;">
+      <div class="section">
         <div class="section-label">Custom palette</div>
         <div class="brand-color-row">
           <input type="color" id="brand-color-picker" value="#6366F1" title="Pick a color" />
@@ -2469,7 +1702,7 @@
         <div class="preview" id="preview-packs"></div>
       </div>
       <div>
-        <div class="col-title">Premium packs</div>
+        <div class="col-title">Packs</div>
         <div class="col-subtitle">Themed bundles of palettes and parts. Toggle one or more on — your seeds will pull from the extended pool.</div>
       </div>
       <div>
@@ -2530,9 +1763,6 @@
 <div class="footer">
   <button class="btn primary" id="primary-btn" title="With selection → fill shapes. No selection → insert new avatar at viewport.">Insert avatar<span class="kbd">⌘↵</span></button>
   <button class="btn" id="fill-random-btn" title="Each selected shape gets a unique random avatar (seed = shape id)">Fill random</button>
-  <div class="usage-chip" id="usage-chip" title="Daily insert budget. Upgrade to Pro for unlimited.">
-    <span id="usage-chip-text">—</span>
-  </div>
 </div>
 
 <!-- script injected by build.mjs -->
