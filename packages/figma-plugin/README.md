@@ -37,11 +37,10 @@ packages/figma-plugin/
 └── dist/                      # build output (gitignored)
 ```
 
+All packs, brand colors and saved mascots are free. There is no daily insert limit.
+
 ## Roadmap
 
-See parent `docs/private/backlog.md` and `docs/private/monetization.md` for Pro features.
-
-- [ ] Pro license unlock flow (server-validated)
 - [ ] Copy snippet (React/Vue/Swift/HTML)
 - [ ] Replace placeholder shapes (`avatar`/`user`/`profile` named layers)
 - [ ] Fit-to-shape (size avatar to selected ellipse)
