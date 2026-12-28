@@ -7,7 +7,10 @@ const app = createApp();
 it('serves the flat registry with source only in installable items', async () => {
   const index = await app.request('/r/registry.json');
   expect(await index.json()).toEqual(registry);
-  expect(registry.items.map(i => i.name)).toEqual(['navii-avatar', 'navii-avatar-group', 'navii-team-directory']);
+  const legacyIndex = await app.request('/r/navii-registry.json?limit=100&offset=0');
+  expect(legacyIndex.status).toBe(200);
+  expect(await legacyIndex.json()).toEqual(registry);
+  expect(registry.items.map(i => i.name)).toEqual(['avatar', 'avatar-group', 'team-directory']);
   for (const item of registry.items) {
     expect(item.files[0]).not.toHaveProperty('content');
     const filename = item.name + '.json';
@@ -15,6 +18,9 @@ it('serves the flat registry with source only in installable items', async () =>
     expect(response.status).toBe(200);
     const file = registryFiles.get(filename)!;
     expect(await response.json()).toEqual(file);
+    const legacy = await app.request('/r/navii-' + filename);
+    expect(legacy.status).toBe(200);
+    expect(await legacy.json()).toEqual({ ...file, name: 'navii-' + item.name });
     expect(file.files[0]?.content).toContain('export function Navii');
     for (const dependency of item.registryDependencies) {
       if (dependency !== 'avatar') expect((await app.request(new URL(dependency).pathname)).status).toBe(200);
@@ -33,9 +39,9 @@ it('links the working install commands, docs, partner contact and sitemap', asyn
   expect(page.match(/data-code-block>/g)).toHaveLength(8);
   const plain = page.replace(/<[^>]*>/g, '');
   expect(plain).toContain('npx shadcn@latest add @navii/avatar');
-  expect(plain).toContain(registry.homepage + '/r/navii-{name}.json');
+  expect(plain).toContain(registry.homepage + '/r/{name}.json');
   for (const item of registry.items) {
-    expect(plain).toContain('npx shadcn@latest add ' + registry.homepage + '/r/' + item.name + '.json');
+    expect(plain).toContain('npx shadcn@latest add ' + registry.homepage + '/r/navii-' + item.name + '.json');
   }
   for (const path of ['/integrations','/partners']) {
     expect(sitemap).toContain('https://navii.dev' + path);
