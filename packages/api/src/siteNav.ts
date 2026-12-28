@@ -3,6 +3,8 @@ import { siteTheme } from './siteTheme.js';
 export function siteNav(docs = false): string {
   const links = `
     <a href="/docs/quickstart">Docs</a>
+    <a href="/integrations">Integrations</a>
+    <a href="/partners">Partners</a>
     <a href="/blog">Blog</a>
     <a href="https://github.com/uxderrick/navii">GitHub ↗</a>`;
   return `<nav class="top" aria-label="Main">
@@ -41,7 +43,7 @@ nav.top .nav-builder { background: var(--ink); color: white; border-radius: 30px
 nav.top .nav-builder:hover { background: var(--accent); color: white; }
 .menu-toggle, #nav-menu { display: none; }
 @media (max-width: 540px) { nav.top { padding-inline: 16px; } }
-@media (max-width: 700px) {
+@media (max-width: 820px) {
   nav.top { gap: 8px; }
   .nav-links { display: none; }
   .menu-toggle { display: grid; place-items: center; padding: 0; width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--bg-2); color: var(--ink); cursor: pointer; }

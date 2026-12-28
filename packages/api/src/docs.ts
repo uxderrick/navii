@@ -1,3 +1,4 @@
+import { contributorsPage } from './contributors.js';
 import { codeStyles, copyButton, copyScript, highlightScript, syntaxColors } from './codeBlock.js';
 import { siteTheme } from './siteTheme.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
@@ -77,6 +78,7 @@ const PAGES: DocPage[] = [
   { slug: 'sdk-flutter', section: 'SDK',       title: 'Flutter',                 summary: 'Flutter widgets and the Dart engine API.', body: pageSdkFlutter },
   { slug: 'deployment',  section: 'Operate',   title: 'Self-hosting',        summary: 'Docker, env vars, reverse proxy notes.', body: pageDeployment },
   { slug: 'changelog',   section: 'Operate',   title: 'Changelog',           summary: 'Version history and breaking changes.', body: pageChangelog },
+  { slug: 'contributors', section: 'Community', title: 'Contributors', summary: 'Meet the people behind Navii and learn how to contribute.', body: () => contributorsPage(API_BASE) },
 ];
 
 export function isDocSlug(slug: string): boolean {
@@ -102,7 +104,7 @@ export function docSlugs(): readonly string[] {
 // ────────────────────────────────────────────────────────────────────────────
 // shell
 
-async function codeBlock(source: string, lang: ShikiLang): Promise<string> {
+export async function codeBlock(source: string, lang: ShikiLang): Promise<string> {
   const code = source.trim();
   const key = `${SHIKI_THEME}:${lang}:${code}`;
   let highlighted = highlightedCode.get(key);
@@ -1822,6 +1824,27 @@ a:focus-visible, button:focus-visible {
 .content ul li { margin-bottom: 6px; }
 
 .code-block { margin-bottom: 16px; }
+
+.contributors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; margin-bottom: 20px; }
+.contributor {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 20px 12px; text-align: center; border: 1px solid var(--line); border-radius: 22px;
+  background: #fff; color: var(--ink); text-decoration: none;
+}
+.contributor:hover, .contributor:focus-within { border-color: var(--accent); }
+.contributor a { color: var(--ink); }
+.portrait { display: grid; padding: 0; border: 0; border-radius: 50%; margin: 0 0 8px; background: #eee9ff; cursor: pointer; }
+.portrait img { grid-area: 1 / 1; border-radius: 50%; }
+.portrait:disabled { cursor: default; }
+.portrait[aria-pressed="true"] .github-photo { opacity: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .portrait:hover .github-photo { opacity: 0; }
+}
+.contributor:nth-child(3n+2) .portrait { background: #d7f9ee; }
+.contributor:nth-child(3n) .portrait { background: #ffedce; }
+.contributor span { font-size: 14px; color: var(--muted); }
+.contributor small { color: var(--accent); margin-bottom: 8px; }
+.contributor span:last-child { margin-top: auto; padding-top: 8px; }
 
 /* tables */
 .content table {

@@ -11,6 +11,8 @@ import { svgToPng } from './raster.js';
 import { rateLimit, type RateLimitOptions } from './middleware/rateLimit.js';
 import { LruCache } from './middleware/lruCache.js';
 import { log } from './log.js';
+import { partnersHtml, integrationsHtml } from './ecosystem.js';
+import { registry, registryFiles } from './registry.js';
 import { landingHtml } from './landing.js';
 import { builderHtml, parseBuildQuery, parseProfessionParts, parseMood, buildSpecToSvg } from './builder.js';
 import { renderCast, DEFAULT_CAST_SEEDS } from './cast.js';
@@ -198,6 +200,15 @@ export function createApp(options: AppOptions = {}) {
         'cache-control': 'no-store',
       },
     });
+  });
+
+  app.get('/partners', c => c.html(partnersHtml()));
+  app.get('/integrations', async c => c.html(await integrationsHtml()));
+
+  app.get('/r/registry.json', c => c.json(registry));
+  app.get('/r/:file', c => {
+    const item = registryFiles.get(c.req.param('file'));
+    return item ? c.json(item) : c.json({ error: 'Unknown registry item' }, 404);
   });
 
   app.get('/privacy', (c) => {
@@ -479,6 +490,8 @@ export function createApp(options: AppOptions = {}) {
     const urls = [
       `${SITE}/`,
       `${SITE}/builder`,
+      `${SITE}/partners`,
+      `${SITE}/integrations`,
       `${SITE}/privacy`,
       `${SITE}/support`,
       `${SITE}/blog`,
