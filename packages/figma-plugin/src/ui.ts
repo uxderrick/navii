@@ -4,7 +4,7 @@
  * Posts messages to main thread (code.ts) to mutate the Figma document.
  */
 
-import { createAvatar, build as buildAvatar, BUILT_IN_PACKS, selectAvatar } from '@usenavii/core';
+import { createAvatar, build as buildAvatar, BUILT_IN_PACKS, PROFESSION_GROUPS, selectAvatar } from '@usenavii/core';
 import type { AvatarOptions, BuildSpec, Pack } from '@usenavii/core';
 
 // ---------- constants ----------
@@ -115,6 +115,7 @@ interface MascotPresetUI {
   seed?: string;
   buildSpec?: BuildSpec;
   packs?: string[];
+  job?: string;
   style?: 'masc' | 'femme' | 'neutral';
   mood?: 'happy' | 'serious' | 'sleepy' | 'wink';
   paletteId?: string;
@@ -197,6 +198,8 @@ function currentSeedOptions(): AvatarOptions {
     enabled.includes(seedState.packFocus)
   ) {
     opts.packs = [seedState.packFocus];
+    const job = $<HTMLSelectElement>('profession').value;
+    if (seedState.packFocus === 'professions' && job) opts.job = job;
     // Style hint only meaningful when a pack is active.
     if (seedState.style) opts.style = seedState.style;
   }
@@ -858,6 +861,10 @@ function currentPreviewUrl(): string {
   const seed = $<HTMLInputElement>('seed-input').value.trim() || 'alice';
   const opts = currentSeedOptions();
   const parts: string[] = [];
+  if (opts.job) parts.push('job=' + encodeURIComponent(opts.job));
+  if (opts.packs) parts.push('packs=' + opts.packs.map(encodeURIComponent).join(','));
+  if (opts.mood) parts.push('mood=' + opts.mood);
+  if (opts.style) parts.push('style=' + opts.style);
   if (opts.size) parts.push(`size=${opts.size}`);
   if (opts.paletteId) parts.push(`palette=${encodeURIComponent(opts.paletteId)}`);
   if (typeof opts.background === 'string' && opts.background) parts.push(`background=${opts.background}`);
@@ -871,7 +878,10 @@ function buildSnippet(format: string): string {
   switch (format) {
     case 'url':   return url;
     case 'html':  return `<img src="${url}" alt="Avatar" />`;
-    case 'react': return `import { Navii } from '@usenavii/react';\n\n<Navii seed="${seed}" size={${seedState.size}} />`;
+    case 'react': {
+      const job = currentSeedOptions().job;
+      return `import { Navii } from '@usenavii/react';\n\n<Navii seed="${seed}" size={${seedState.size}}${job ? ' job="' + job + '"' : ''} />`;
+    }
     case 'vue':   return `<img src="${url}" alt="Avatar" />`;
     case 'swift': return `let url = URL(string: "${url}")!`;
     case 'curl':  return `curl -o avatar.svg '${url}'`;
@@ -1264,6 +1274,7 @@ function renderPackFocusRow() {
       ? seedState.packFocus
       : DEFAULT_PACK_FOCUS;
   seedState.packFocus = focus;
+  $('profession').hidden = focus !== 'professions';
 
   const makePill = (value: string, label: string) => {
     const pill = document.createElement('div');
@@ -1372,11 +1383,13 @@ function captureCurrentAvatar(name: string): MascotPresetUI {
       createdAt,
     };
   }
+  const job = currentSeedOptions().job;
   // Default: seed mode capture (Seed / Packs / Mascots tabs all use seed input)
   const seed = $<HTMLInputElement>('seed-input').value.trim() || 'alice';
   return {
     id, name, mode: 'seed',
     seed,
+    ...(job ? { job } : {}),
     ...(effectivePacks.length > 0 ? { packs: effectivePacks } : {}),
     ...(seedState.style ? { style: seedState.style } : {}),
     ...(seedState.mood ? { mood: seedState.mood } : {}),
@@ -1394,6 +1407,7 @@ function renderMascotPreviewSvg(p: MascotPresetUI): string {
   const seed = p.seed || 'alice';
   const opts: AvatarOptions = { size: 96 };
   if (p.packs && p.packs.length > 0) opts.packs = p.packs;
+  if (p.job) opts.job = p.job;
   if (p.style) opts.style = p.style;
   if (p.mood) opts.mood = p.mood;
   if (p.paletteId) opts.paletteId = p.paletteId;
@@ -1506,6 +1520,7 @@ function insertMascot(p: MascotPresetUI, force: 'insert' | 'fill') {
   const seed = p.seed || 'alice';
   const opts: AvatarOptions = { size: 96 };
   if (p.packs && p.packs.length > 0) opts.packs = p.packs;
+  if (p.job) opts.job = p.job;
   if (p.style) opts.style = p.style;
   if (p.mood) opts.mood = p.mood;
   if (p.paletteId) opts.paletteId = p.paletteId;
@@ -1547,6 +1562,8 @@ function currentBuildOptionsFromSpec(_spec: BuildSpec, _preset: MascotPresetUI):
  * presets) and loads into Build tab's manual pickers.
  */
 function editMascot(p: MascotPresetUI) {
+  // The manual Build tab cannot represent a profession overlay.
+  if (p.mode === 'seed' && (p.job || p.packs?.includes('professions'))) return loadMascot(p);
   let spec: BuildSpec;
   if (p.mode === 'build' && p.buildSpec) {
     spec = { ...p.buildSpec };
@@ -1623,6 +1640,7 @@ function loadMascot(p: MascotPresetUI) {
     return;
   }
   // seed mode
+  $<HTMLSelectElement>('profession').value = p.job ?? '';
   if (p.seed) $<HTMLInputElement>('seed-input').value = p.seed;
   if (p.paletteId !== undefined) seedState.seedPaletteId = p.paletteId;
   else seedState.seedPaletteId = '';
@@ -1970,6 +1988,18 @@ function init() {
   }
 
   parent.postMessage({ pluginMessage: { type: 'onboarding-get' } }, '*');
+
+  const picker = $<HTMLSelectElement>('profession');
+  for (const [label, roles] of Object.entries(PROFESSION_GROUPS)) {
+    const group = document.createElement('optgroup');
+    group.label = label;
+    for (const role of roles) {
+      const title = role === 'dj' ? 'DJ' : role.replace(/-/g, ' ').replace(/^it /, 'IT ').replace(/^./, c => c.toUpperCase());
+      group.appendChild(new Option(title, role));
+    }
+    picker.appendChild(group);
+  }
+  picker.addEventListener('change', renderSeedPreview);
 
   // Initial render
   $<HTMLInputElement>('seed-input').value = 'alice';
