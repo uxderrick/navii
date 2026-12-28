@@ -67,6 +67,7 @@ export interface MascotPreset {
   buildSpec?: BuildSpec;
   /** shared — at-save snapshot of options */
   packs?: string[];
+  job?: string;
   style?: 'masc' | 'femme' | 'neutral';
   mood?: 'happy' | 'serious' | 'sleepy' | 'wink';
   paletteId?: string;
@@ -139,6 +140,7 @@ function buildUrl(seed: string, opts: AvatarOptions, ext = ''): string {
   if (opts.paletteId) parts.push(`palette=${encodeURIComponent(opts.paletteId)}`);
   if (typeof opts.background === 'string') parts.push(`background=${opts.background}`);
   if (opts.tileBg) parts.push(`tileBg=${encodeURIComponent(opts.tileBg)}`);
+  if (opts.job) parts.push('job=' + encodeURIComponent(opts.job));
   if (opts.mood) parts.push(`mood=${opts.mood}`);
   if (opts.packs && opts.packs.length > 0) {
     parts.push(`packs=${opts.packs.map(encodeURIComponent).join(',')}`);
