@@ -38,6 +38,8 @@ it('links the working install commands, docs, partner contact and sitemap', asyn
   expect(page).toContain('href="/r/registry.json"');
   expect(page.match(/data-code-block>/g)).toHaveLength(8);
   const plain = page.replace(/<[^>]*>/g, '');
+  expect(plain.match(/size=\{64\} animated/g)).toHaveLength(3);
+  expect(plain).toContain('member.avatar');
   expect(plain).toContain('npx shadcn@latest add @navii/avatar');
   expect(plain).toContain(registry.homepage + '/r/{name}.json');
   for (const item of registry.items) {

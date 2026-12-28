@@ -70,7 +70,7 @@ async function example(index: number) {
 const ${prop} = ${JSON.stringify(data, null, 2)}
 
 export default function Example() {
-  return <${name} ${prop}={${prop}} />
+  return <${name} ${prop}={${prop}} size={64} animated />
 }`;
   return `<div class="split showcase" data-demo ${index ? 'hidden' : ''}>
     <div class="preview">${demos[index]!()}</div>
@@ -92,6 +92,7 @@ export async function integrationsHtml() {
         ${components.map((item,i) => `<button type="button" aria-pressed="${i === 0}">${item.title}</button>`).join('')}
       </div>
       ${(await Promise.all(components.map((_,i) => example(i)))).join('')}
+      <p>All three components accept Navii React options such as <code>size</code>, <code>packs</code>, <code>paletteId</code>, <code>mood</code> and <code>professionParts</code>. Set <code>member.avatar</code> to override defaults for one person. A job selects Professions over other packs. A working photo always takes priority.</p>
       <details class="namespace"><summary>Set up the @navii shortcut</summary>
         <p>Add this entry to the registries in <code>components.json</code>.</p>
         ${await codeBlock(JSON.stringify({ registries: { '@navii': site + '/r/{name}.json' } }, null, 2), 'json')}
