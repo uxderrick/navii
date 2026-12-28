@@ -12,7 +12,17 @@ The Flutter SDK in [`packages/flutter`](./packages/flutter) versions **independe
 | -------------------- | --------------------------------------- |
 | `0.1.0-dev.1`        | `0.9.x` – `0.10.0`                      |
 
-## [Unreleased]
+## [0.33.0] - 2026-12-28
+
+### Upgrading React Native apps
+
+This is a breaking change, including for static avatars. Use React Native 0.87–0.89 with the New Architecture and React `^19.2.3`. If your app cannot migrate yet, keep `@usenavii/react-native@0.32.0` and your current SVG setup.
+
+```sh
+npm install @usenavii/react-native@0.33.0 react-native-svg@^15.16.1 react-native-reanimated@~4.8.0 react-native-worklets@~0.14.0
+```
+
+If you configure Babel yourself, put `react-native-worklets/plugin` last in the plugins list. Rebuild the native app. Add `animated` to `<Navii>` or `<NaviiGroup>` to enable motion. [React Native guide](https://github.com/uxderrick/navii/blob/v0.33.0/packages/react-native/README.md#install)
 
 ### Added
 
@@ -21,7 +31,6 @@ The Flutter SDK in [`packages/flutter`](./packages/flutter) versions **independe
 ### Changed
 
 - Framework SDKs now depend on `@mhaadi/svg` `^0.5.1`. React, Vue, Solid, and Angular load their installed SVG adapters, so compatible fixes can reach apps through dependency updates.
-- **Breaking change for React Native.** All avatars require React Native 0.87–0.89 with the New Architecture, React `^19.2.3`, React Native SVG `^15.16.1`, Reanimated 4.8.x and Worklets 0.14.x. Follow the [migration instructions](./packages/react-native/README.md#install) or stay on 0.32.0.
 
 ### Security
 
@@ -447,7 +456,8 @@ Deployment-only release. No changes to `@usenavii/core` or `@usenavii/react` (bo
 - React binding: `<Navii seed="..." />`.
 - Dual ESM/CJS build via tsup. TypeScript types included.
 
-[Unreleased]: https://github.com/uxderrick/navii/compare/v0.32.0...HEAD
+[Unreleased]: https://github.com/uxderrick/navii/compare/v0.33.0...HEAD
+[0.33.0]: https://github.com/uxderrick/navii/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/uxderrick/navii/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/uxderrick/navii/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/uxderrick/navii/compare/v0.29.0...v0.30.0

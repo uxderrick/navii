@@ -1618,6 +1618,8 @@ function pageChangelog(): string {
     </header>
 
     <section>
+      <h2 id="native-motion">v0.33.0</h2>
+      <p>React Native avatars and groups now support idle animation. Even static avatars need the new native dependencies. <a href="/docs/sdk-react-native#install">Check the upgrade steps</a> before updating from 0.32.0.</p>
       <h2 id="more-professions">v0.32.0</h2>
       <p>Choose from 50 <a href="/docs/professions">professions</a>, including teacher, lawyer, accountant and pilot. Browse by category or match a job title in the <a href="/builder#professions">Builder</a>.</p>
       <h2 id="custom-professions">v0.31.0</h2>
