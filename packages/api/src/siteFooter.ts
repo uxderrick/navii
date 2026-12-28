@@ -44,11 +44,13 @@ export const siteFooter = `<footer class="bottom" id="footer">
       <div>
         <strong>Develop</strong>
         <a href="/docs/overview">Docs</a>
+        <a href="/integrations">Integrations</a>
         <a href="/api">API</a>
         <a href="https://github.com/uxderrick/navii">GitHub ↗</a>
       </div>
       <div>
         <strong>Navii</strong>
+        <a href="/partners">Partners</a>
         <a href="/blog">Blog</a>
         <a href="/support">Support</a>
         <a href="/privacy">Privacy</a>

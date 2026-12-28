@@ -102,7 +102,7 @@ export function docSlugs(): readonly string[] {
 // ────────────────────────────────────────────────────────────────────────────
 // shell
 
-async function codeBlock(source: string, lang: ShikiLang): Promise<string> {
+export async function codeBlock(source: string, lang: ShikiLang): Promise<string> {
   const code = source.trim();
   const key = `${SHIKI_THEME}:${lang}:${code}`;
   let highlighted = highlightedCode.get(key);

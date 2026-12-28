@@ -1,0 +1,79 @@
+export const site = (process.env['NAVII_SITE_BASE'] ?? 'https://navii.dev').replace(/\/$/, '');
+const schema = 'https://ui.shadcn.com/schema';
+const avatar = `"use client"
+
+import { Navii } from "@usenavii/react"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+
+export type NaviiMember = {
+  id: string
+  name: string
+  photo?: string
+  job?: string
+}
+
+export function NaviiAvatar({ member, size = 48 }: { member: NaviiMember; size?: number }) {
+  return (
+    <Avatar style={{ width: size, height: size }}>
+      {member.photo && <AvatarImage src={member.photo} alt={member.name} />}
+      <AvatarFallback>
+        <Navii seed={member.id} size={size} alt={member.name} {...(member.job ? { job: member.job } : {})} />
+      </AvatarFallback>
+    </Avatar>
+  )
+}
+`;
+const group = `import { NaviiAvatar, type NaviiMember } from "./navii-avatar"
+
+export function NaviiAvatarGroup({ members }: { members: NaviiMember[] }) {
+  return (
+    <div className="flex flex-wrap -space-x-2" role="group" aria-label="Team members">
+      {members.map(member => (
+        <span key={member.id} className="rounded-full ring-2 ring-background">
+          <NaviiAvatar member={member} />
+        </span>
+      ))}
+    </div>
+  )
+}
+`;
+const directory = `import { NaviiAvatar, type NaviiMember } from "./navii-avatar"
+
+export function NaviiTeamDirectory({ members }: { members: NaviiMember[] }) {
+  return (
+    <ul className="divide-y rounded-xl border bg-card px-4 text-card-foreground">
+      {members.map(member => (
+        <li key={member.id} className="flex items-center gap-3 py-3">
+          <NaviiAvatar member={member} />
+          <div className="min-w-0">
+            <p className="truncate font-medium">{member.name}</p>
+            {member.job && <p className="truncate text-sm text-muted-foreground">{member.job}</p>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
+`;
+
+export const components = [
+  { name: 'avatar', title: 'Avatar', content: avatar, description: 'Show a Navii avatar until a profile photo loads.' },
+  { name: 'avatar-group', title: 'Avatar group', content: group, description: 'Stack member avatars in a shared workspace.' },
+  { name: 'team-directory', title: 'Team directory', content: directory, description: 'Pair names and job titles with profession avatars.' },
+].map(({ name, title, content, description }) => ({
+  name: 'navii-' + name, title, description, content,
+  url: site + '/r/navii-' + name + '.json',
+}));
+
+const items = components.map(({ name, title, description }) => ({
+  name, title, description, type: 'registry:component',
+  registryDependencies: name === 'navii-avatar' ? ['avatar'] : [site + '/r/navii-avatar.json'],
+  ...(name === 'navii-avatar' ? { dependencies: ['@usenavii/react@^0.32.0'] } : {}),
+  files: [{ path: 'components/' + name + '.tsx', type: 'registry:component' }],
+}));
+
+export const registry = { $schema: schema + '/registry.json', name: 'navii', homepage: site, items };
+export const registryFiles = new Map(items.map((item, i) => [item.name + '.json', {
+  $schema: schema + '/registry-item.json', ...item,
+  files: item.files.map(file => ({ ...file, content: components[i]!.content })),
+}]));
