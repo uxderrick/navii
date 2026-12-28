@@ -37,10 +37,8 @@ Navii(
 Renders engine SVG via [`flutter_svg`](https://pub.dev/packages/flutter_svg)
 (`SvgPicture.string`).
 
-> **Animation:** the `animated` flag is accepted but not yet supported in the
-> Flutter widget — the first frame is painted statically (same as
-> `@usenavii/react-native`). CSS keyframes from the engine do not run inside
-> `flutter_svg`.
+> **Animation:** The Flutter widget accepts `animated` and displays the first
+> frame. `flutter_svg` does not run the engine’s CSS keyframes.
 
 > **SVG filters:** `flutter_svg` does not support the engine's hue-rotation or
 > Gaussian-glow filters. Avatars still render, but affected pack effects can
