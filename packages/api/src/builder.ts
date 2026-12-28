@@ -14,7 +14,7 @@ import { siteTheme } from './siteTheme.js';
  * only the HTML.
  */
 
-import { build, createAvatar, PROFESSION_IDS, type BuildSpec, type AvatarOptions } from '@usenavii/core';
+import { build, createAvatar, PROFESSION_GROUPS, type BuildSpec, type AvatarOptions } from '@usenavii/core';
 
 const API_BASE = process.env['NAVII_API_BASE'] ?? 'https://api.navii.dev';
 const SITE_BASE = process.env['NAVII_SITE_BASE'] ?? 'https://navii.dev';
@@ -98,11 +98,11 @@ export function buildSpecToSvg(spec: BuildSpec, options: AvatarOptions = {}): st
   return build(spec, options);
 }
 
-const jobSamples = PROFESSION_IDS.map(job => {
-  const label = job.replaceAll('-', ' ').replace(/^it /, 'IT ').replace(/^./, c => c.toUpperCase());
+const jobSamples = Object.entries(PROFESSION_GROUPS).flatMap(([group, jobs]) => jobs.map(job => {
+  const label = job === 'dj' ? 'DJ' : job.replaceAll('-', ' ').replace(/^it /, 'IT ').replace(/^./, c => c.toUpperCase());
   const svg = createAvatar('demo-' + job, { job, size: 160 });
-  return `<button type="button" data-job="${job}" aria-label="${label}" title="${label}" aria-pressed="${job === 'developer'}"><img alt="" src="data:image/svg+xml,${encodeURIComponent(svg)}"></button>`;
-}).join('');
+  return `<button type="button" data-group="${group}" data-job="${job}" aria-label="${label}" title="${label}" aria-pressed="${job === 'developer'}"><img alt="" src="data:image/svg+xml,${encodeURIComponent(svg)}"></button>`;
+})).join('');
 
 export function builderHtml(): string {
   const opts = (vals: readonly string[]) =>
@@ -170,6 +170,8 @@ ${siteFooterStyles}
   .jobs form button { background: var(--accent); font-weight: 600; color: #fff; padding: 8px 16px; }
   .jobs a { color: var(--accent); font-size: 14px; }
   #job-name { display: block; margin: 10px 0 4px; font-size: 14px; }
+  #job-group { width: 100%; margin-bottom: 8px; }
+  .job-grid button[hidden] { display: none; }
   .job-grid { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px; }
   .job-grid button { background: transparent; padding: 3px; min-height: 44px; }
   @media (min-width: 821px) and (max-width: 960px) {
@@ -340,7 +342,13 @@ ${siteNav()}
       <strong id="job-name" role="status"></strong>
       <a href="/docs/professions">Use the Professions pack →</a>
     </div>
-    <div class="job-grid" role="group" aria-label="Choose a profession">${jobSamples}</div>
+    <div>
+      <select id="job-group" aria-label="Filter professions">
+        <option value="">All professions</option>
+        ${Object.keys(PROFESSION_GROUPS).map(group => `<option>${group}</option>`).join('')}
+      </select>
+      <div class="job-grid" role="group" aria-label="Choose a profession">${jobSamples}</div>
+    </div>
   </section>
 
   <div class="builder">
@@ -507,10 +515,22 @@ ${copyScript}
     copyBtn.disabled = true;
   }
 
+  const jobGroup = document.getElementById('job-group');
+  function filterJobs() {
+    samples.forEach(b => { b.hidden = !!jobGroup.value && b.dataset.group !== jobGroup.value; });
+    samples[0].parentElement.scrollLeft = 0;
+  }
+  jobGroup.addEventListener('change', filterJobs);
+
   let role;
   function showJob(id) {
     role = id;
     const sample = samples.find(b => b.dataset.job === id);
+    if (sample?.hidden) {
+      jobGroup.value = sample.dataset.group;
+      filterJobs();
+    }
+    if (sample) sample.parentElement.scrollLeft = sample.offsetLeft - samples.find(b => !b.hidden).offsetLeft;
     samples.forEach(b => b.setAttribute('aria-pressed', String(b === sample)));
     jobName.textContent = sample ? sample.title : 'No clear match · neutral avatar';
     refresh();

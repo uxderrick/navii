@@ -1,7 +1,9 @@
 import { expect, it } from 'vitest';
-import { createAvatar, renderGroup, selectAvatar } from '../src/index.js';
+import { additionalTitles, chooseProfession } from '../src/packs/professions.js';
+import { createRng } from '../src/prng.js';
+import { PROFESSION_GROUPS, PROFESSION_IDS as roles, createAvatar, renderGroup, selectAvatar } from '../src/index.js';
 
-const roles = [
+const legacyRoles = [
   'developer', 'chef', 'construction-worker', 'doctor',
   'customer-support', 'photographer', 'data-analyst', 'it-technician',
   'product-manager', 'cybersecurity-analyst', 'nurse', 'dentist',
@@ -31,7 +33,7 @@ it('renders all approved roles with distinct gear', () => {
     expect(svg).toContain(`data-profession="${job}"`);
     return svg.split(`data-profession="${job}"`)[1];
   });
-  expect(new Set(art).size).toBe(22);
+  expect(new Set(art).size).toBe(50);
 });
 
 it('keeps the pack deterministic and honors an explicit title over other packs', () => {
@@ -54,7 +56,7 @@ it('floats the face and uniform together without moving the background', () => {
 
 it('treats blank jobs as absent and never prints or guesses an unknown title', () => {
   expect(createAvatar('ama', { job: ' ' })).toBe(createAvatar('ama'));
-  for (const job of ['Business Developer', 'Teacher', 'constructor', '<script>alert(1)</script>']) {
+  for (const job of ['Business Developer', 'Software Architect', 'constructor', '<script>alert(1)</script>']) {
     const opts = { job, packs: ['professions'] };
     expect(selectAvatar('ama', opts).outfit).toBe('tie');
     expect(createAvatar('ama', opts)).not.toContain('data-profession=');
@@ -114,7 +116,7 @@ it.each([
 
 it.each([
   'Business Developer', 'Sales Engineer', 'Manager', 'Support', 'Analyst',
-  'Mechanical Engineer', 'Nursery Teacher', 'Chef / Photographer', 'Designer & Musician',
+  'Mechanical Engineer', 'Nursery Assistant', 'Chef / Photographer', 'Designer & Musician',
   'Website Builder', 'House Painter', 'Pianist and Photographer',
 ])('keeps ambiguous or unrelated title %s neutral', job => {
   expect(selectAvatar('ama', { job }).outfit).toBe('tie');
@@ -139,4 +141,22 @@ it('keeps overrides scoped to professions and preserves unrelated seeded choices
   expect(selectAvatar('a', { packs: ['professions'], professionParts })).toMatchObject(professionParts);
   expect(createAvatar('a', { professionParts })).toBe(createAvatar('a'));
   expect(selectAvatar('a', { job: 'unknown', professionParts })).toMatchObject({ ...professionParts, outfit: 'tie' });
+});
+
+it('lists each role once and resolves the new titles', () => {
+  expect(Object.values(PROFESSION_GROUPS).flat().sort()).toEqual([...roles].sort());
+  expect(new Set(Object.values(additionalTitles).flat()).size).toBe(168);
+  for (const [role, titles] of Object.entries(additionalTitles)) {
+    for (const title of titles) {
+      expect(chooseProfession('ama', title), title).toBe(role);
+      expect(chooseProfession('ama', 'Senior ' + title), title).toBe(role);
+    }
+  }
+  expect(chooseProfession('ama', 'Nursery Teacher')).toBe('teacher');
+});
+
+it('preserves automatic profession assignments from v0.31', () => {
+  for (let i = 0; i < 100; i++) {
+    expect(chooseProfession(String(i), '')).toBe(createRng('professions:' + i).pick(legacyRoles));
+  }
 });

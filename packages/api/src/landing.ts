@@ -2,7 +2,7 @@ import { codeStyles, copyButton, copyScript, highlightScript } from './codeBlock
 import { siteTheme } from './siteTheme.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
 import { siteNav, siteNavStyles } from './siteNav.js';
-import { renderAvatarInner, selectAvatar, PROFESSION_IDS, type Profession } from '@usenavii/core';
+import { renderAvatarInner, selectAvatar, PROFESSION_GROUPS, PROFESSION_IDS, type Profession } from '@usenavii/core';
 import { examples, exampleTemplates } from './landingTemplates.js';
 
 // Back row first. Positions are percentages of the whole illustration.
@@ -61,7 +61,7 @@ const actions = `<div class="hero-ctas">
   <a class="secondary" href="/builder" data-builder>Try the Builder →</a>
   ${pluginLink}
 </div>`;
-const styleOption = (id: string) => `<option value="${id}">${id[0]!.toUpperCase() + id.slice(1).replaceAll('-', ' ')}</option>`;
+const styleOption = (id: string) => `<option value="${id}">${id === 'dj' ? 'DJ' : id[0]!.toUpperCase() + id.slice(1).replaceAll('-', ' ')}</option>`;
 const templates = exampleTemplates(API_BASE);
 const templatesJson = JSON.stringify(templates).replaceAll('<', '\\u003c');
 
@@ -626,7 +626,8 @@ ${siteNav()}
         <div class="style-field">
           <select id="avatar-style" aria-label="Profession or pack">
             <option value="">Classic</option>
-            <optgroup label="Professions">${PROFESSION_IDS.map(styleOption).join('')}</optgroup>
+            ${Object.entries(PROFESSION_GROUPS).map(([name, jobs]) =>
+              `<optgroup label="${name}">${jobs.map(styleOption).join('')}</optgroup>`).join('')}
             <optgroup label="Packs">${Object.values(featuredPacks).map(([id]) => styleOption(id)).join('')}</optgroup>
           </select>
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>

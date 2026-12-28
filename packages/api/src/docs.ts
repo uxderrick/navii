@@ -967,6 +967,34 @@ function pageProfessions(): string {
     'artist': 'Animator, Sculptor',
     'filmmaker': 'Cinematographer, Video Editor',
     'musician': 'Pianist, Drummer',
+    'teacher': 'Lecturer, Educator',
+    'lawyer': 'Attorney, Barrister',
+    'accountant': 'Auditor, Bookkeeper',
+    'judge': 'Magistrate, Justice of the Peace',
+    'real-estate-agent': 'Realtor, Estate Agent',
+    'banker': 'Bank Teller, Investment Banker',
+    'pilot': 'Aviator, Airline Captain',
+    'flight-attendant': 'Cabin Crew, Air Hostess',
+    'police-officer': 'Police Constable, Policeman',
+    'firefighter': 'Fire Fighter, Fireman',
+    'soldier': 'Infantryman, Army Officer',
+    'astronaut': 'Cosmonaut, Taikonaut',
+    'scientist': 'Research Scientist, Laboratory Scientist',
+    'architect': 'Building Architect, Architectural Designer',
+    'civil-engineer': 'Structural Engineer, Site Engineer',
+    'veterinarian': 'Vet, Veterinary Doctor',
+    'farmer': 'Crop Grower, Rancher',
+    'footballer': 'Football Player, Soccer Player',
+    'actor': 'Actress, Stage Actor',
+    'journalist': 'Reporter, News Anchor',
+    'content-creator': 'Influencer, YouTuber',
+    'dj': 'Disc Jockey, Disk Jockey',
+    'writer': 'Author, Novelist',
+    'barber': 'Barbershop Owner, Master Barber',
+    'hairdresser': 'Hair Stylist, Hairstylist',
+    'tailor': 'Seamstress, Dressmaker',
+    'delivery-rider': 'Courier, Delivery Driver',
+    'cashier': 'Checkout Operator, Checkout Clerk',
   };
   return `
     <header class="page-head">
@@ -998,13 +1026,14 @@ selectAvatar('42', { job: 'ICU Nurse' }).profession // 'nurse'</code></pre>
   background: 'ring', size: 192, animated: true
 })</code></pre>
       <p>Choose <code>orb</code>, <code>tall</code>, <code>squat</code>, <code>pear</code>, <code>pebble</code>, <code>dumpling</code>, <code>taro</code> or <code>wisp</code>. The same options work with <code>packs: ['professions']</code>.</p>
+      <p>To keep the same face across jobs, use <code>professionParts: { classic: true }</code> in the SDK or <code>identity=classic</code> in the URL.</p>
       <p>Each explicit choice overrides only that feature. Here, star eyes replace the happy eyes and the smile stays. Set <code>accessory: 'none'</code> to remove a default accessory. The uniform and tools stay in place, so a surgeon’s mask still covers the mouth.</p>
     </section>
     <section>
       <h2 id="matching">How titles match</h2>
-      <p>Navii checks 22 role names and 99 aliases before looking for whole words and phrases. It ignores case, punctuation and common seniority markers. For example, “Sr. Front-End Engineer II” matches <code>developer</code> and “Regional Customer Care Officer” matches <code>customer-support</code>.</p>
+      <p>Navii checks 50 role names and 267 aliases before looking for whole words and phrases. It ignores case, punctuation and common seniority markers. For example, “Sr. Front-End Engineer II” matches <code>developer</code> and “Regional Customer Care Officer” matches <code>customer-support</code>.</p>
       <p>Broad terms like “manager” or “engineer” alone give a neutral avatar with a tie. So do unknown titles and matches that point to two different roles. A blank job behaves like an omitted job. For an exact result, pass a role ID.</p>
-      <p>Use <code>PROFESSION_IDS</code> for a picker. Map local job titles with the <code>Profession</code> type.</p>
+      <p>With no job title, the Professions pack still picks from the original 22 roles to preserve existing avatars. Use <code>PROFESSION_GROUPS</code> for categories or <code>PROFESSION_IDS</code> for a flat list. Map local job titles with the <code>Profession</code> type.</p>
       <pre class="code"><code>import { createAvatar, type Profession } from '@usenavii/core'
 
 const roles = new Map&lt;string, Profession&gt;([['Experience Architect', 'designer']])
@@ -1582,6 +1611,8 @@ function pageChangelog(): string {
     </header>
 
     <section>
+      <h2 id="more-professions">v0.32.0</h2>
+      <p>Choose from 50 <a href="/docs/professions">professions</a>, including teacher, lawyer, accountant and pilot. Browse by category or match a job title in the <a href="/builder#professions">Builder</a>.</p>
       <h2 id="custom-professions">v0.31.0</h2>
       <p>All avatar packs are free. <a href="/docs/professions#customize">Customize a profession</a> with eight shapes, colors and facial features. <a href="/blog/v0.31.0">Release notes</a></p>
     </section>
