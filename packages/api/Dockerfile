@@ -13,15 +13,18 @@ WORKDIR /repo
 # Copy workspace manifests first for better layer caching
 COPY pnpm-workspace.yaml package.json pnpm-lock.yaml tsconfig.base.json ./
 COPY packages/core/package.json packages/core/
+COPY packages/react/package.json packages/react/
 COPY packages/api/package.json packages/api/
 
 RUN pnpm install --filter @usenavii/api... --frozen-lockfile
 
 # Now copy sources
 COPY packages/core packages/core
+COPY packages/react packages/react
 COPY packages/api packages/api
 
 RUN pnpm --filter @usenavii/core run build \
+ && pnpm --filter @usenavii/react run build \
  && pnpm --filter @usenavii/api run build
 
 # Produce a deployable bundle directory

@@ -57,54 +57,103 @@ const libraries = [
 async function example(index: number) {
   const component = components[index]!;
   const member = members[0]!;
-  const demos = [
-    () => `<div class="profile">${face(member.id, member.job)}<strong>${member.name}</strong></div>`,
-    () => `<div class="stack">${members.map(m => face(m.id, m.job)).join('')}</div>`,
-    () => `<div class="directory">${members.map(m => `<div>${face(m.id,m.job)}<div><strong>${m.name}</strong><small>${m.job}</small></div></div>`).join('')}</div>`,
-  ];
   const name = component.name.split('-').map(part => part[0]!.toUpperCase() + part.slice(1)).join('');
   const prop = index ? 'members' : 'member';
-  const data = index ? members : member;
+  const data = index
+    ? '[\n' + members.map(m => '  ' + JSON.stringify(m)).join(',\n') + '\n]'
+    : JSON.stringify(member);
   const usage = `import { ${name} } from "@/components/${component.name}"
 
-const ${prop} = ${JSON.stringify(data, null, 2)}
+const ${prop} = ${data}
 
 export default function Example() {
-  return <${name} ${prop}={${prop}} />
+  return <${name} ${prop}={${prop}} size={64} animated />
 }`;
-  return `<div class="split showcase" data-demo ${index ? 'hidden' : ''}>
-    <div class="preview">${demos[index]!()}</div>
-    <div><h3>${component.title}</h3><p>${component.description}</p>
-      ${await codeBlock('npx shadcn@latest add ' + component.url, 'bash')}
-      <details><summary>Usage example</summary>${await codeBlock(usage, 'tsx')}</details>
-    </div>
+  return `<div data-demo ${index ? 'hidden' : ''}>
+    ${await codeBlock('npx shadcn@latest add ' + component.url, 'bash')}
+    <h3>Usage example</h3>
+    ${await codeBlock(usage, 'tsx')}
+    ${index ? '<p>When upgrading, update <code>navii-avatar.tsx</code> alongside this component.</p>' : ''}
   </div>`;
 }
 
-export async function integrationsHtml() {
-  const description = 'Add Navii to your project with a component, SDK or API call.';
-  return page('Integrations', description, `
-    <header class="center"><h1>Integrations</h1><p>${description}</p></header>
-    <section id="shadcn">
-      <div class="bar"><h2>shadcn/ui</h2><a href="/r/registry.json">Registry JSON ↗</a></div>
-      <p>Run the command in a React project set up with <a href="https://ui.shadcn.com/docs/installation">shadcn/ui</a>.</p>
+const partnerLink = '<p class="center">Building an integration? <a href="/partners">Partner with Navii →</a></p>';
+
+function playground(name: 'shadcn' | 'makerkit', title: string, description: string) {
+  return `
+    <header class="demo-hero">
+      <div class="cast" aria-hidden="true">${['pilot','chef','developer','teacher'].map(job => face(job, job)).join('')}</div>
+      <h1>${title}</h1>
+      <p>${description}</p>
+    </header>
+    <div id="playground"><p class="center">The interactive demo needs JavaScript. <a href="#install">View installation instructions</a></p></div>
+    <script defer src="/playgrounds/${name}.js"></script>`;
+}
+
+export async function makerkitHtml() {
+  const description = 'Give each account a mascot until a profile photo loads.';
+  const usage = `import { Navii } from "@usenavii/react"
+import { Avatar, AvatarImage, AvatarFallback } from "@kit/ui/avatar"
+
+type Account = {
+  id?: string
+  name: string
+  picture_url?: string | null
+}
+
+export function AccountAvatar({ account }: { account: Account }) {
+  return (
+    <Avatar>
+      <AvatarImage src={account.picture_url || undefined} alt={account.name} />
+      <AvatarFallback>
+        {account.id
+          ? <Navii seed={account.id} alt={account.name} size={32} as="img" />
+          : account.name.slice(0, 1)}
+      </AvatarFallback>
+    </Avatar>
+  )
+}`;
+  return page('Makerkit', description, `
+    ${playground('makerkit', 'Makerkit, meet <em>Navii.</em>', description)}
+    <p class="center">Independent example for <a href="https://github.com/makerkit/nextjs-saas-starter-kit-lite">Makerkit Lite</a>. No official affiliation.</p>
+    <section id="install" class="guide">
+      <h2>Add Navii to your account menu</h2>
+      <p>Install the React package in the starter’s shared UI package.</p>
+      ${await codeBlock('pnpm --filter @kit/ui add @usenavii/react', 'bash')}
+      <h3>Keep the uploaded photo</h3>
+      <p>In <code>profile-avatar.tsx</code>, keep the existing image and replace the initials inside the fallback. This example shows the complete pattern.</p>
+      ${await codeBlock(usage, 'tsx')}
+      <h3>Keep the same face after a rename</h3>
+      <p>Pass the account ID from the dropdown to the avatar. A display name can change. The ID stays the same. Without an ID, the initial still works.</p>
+      <p>The React SDK creates the avatar locally. Your existing photo storage and upload flow stay in place.</p>
+      <p><a href="/docs/sdk-react">React options →</a></p>
+    </section>
+    ${partnerLink}
+    <script>${copyScript}</script>`, 'makerkit');
+}
+
+export async function shadcnHtml() {
+  const description = 'Customize one avatar, a group and a team directory together.';
+  return page('shadcn/ui', description, `
+    ${playground('shadcn', 'Navii for <em>shadcn/ui</em>', description)}
+    <section id="install" class="guide">
+      <h2>Install a component</h2>
+      <p>Choose a component and run the command in your <a href="https://ui.shadcn.com/docs/installation">shadcn/ui project</a>.</p>
       <div class="choices" role="group" aria-label="Choose a component">
         ${components.map((item,i) => `<button type="button" aria-pressed="${i === 0}">${item.title}</button>`).join('')}
       </div>
       ${(await Promise.all(components.map((_,i) => example(i)))).join('')}
-      <details class="namespace"><summary>Set up the @navii shortcut</summary>
-        <p>Add this entry to the registries in <code>components.json</code>.</p>
-        ${await codeBlock(JSON.stringify({ registries: { '@navii': site + '/r/{name}.json' } }, null, 2), 'json')}
-        ${await codeBlock('npx shadcn@latest add @navii/avatar', 'bash')}
-      </details>
+      <p>Use <code>member.avatar</code> to set <a href="/docs/sdk-react">React options</a> for one person. A job selects the Professions pack.</p>
     </section>
-    <section><h2>SDKs and API</h2><div class="links">
-      ${libraries.map(([title, slug]) => `<a href="/docs/${slug}">${title} <span>→</span></a>`).join('')}
-    </div></section>
-    <section class="split figma"><div><h2>Navii for Figma</h2><p>Fill a design with avatars, then share the same faces with your developers.</p>
-      <a class="pill" href="/figma">Get the Figma plugin ↗</a></div>
-      <img loading="lazy" src="/logos/navii-figma-v5.png" alt="Navii’s avatar controls in Figma"></section>
-    <p class="center">Building an integration? <a href="/partners">Partner with Navii →</a></p>
+    <section class="guide namespace">
+      <h2>Install with @navii</h2>
+      <p>For shorter commands, add Navii to the registries in <code>components.json</code>.</p>
+      ${await codeBlock(JSON.stringify({ registries: { '@navii': site + '/r/{name}.json' } }, null, 2), 'json')}
+      <p>You can now install Avatar by name.</p>
+      ${await codeBlock('npx shadcn@latest add @navii/avatar', 'bash')}
+      <p><a href="/r/registry.json">View the registry JSON ↗</a></p>
+    </section>
+    ${partnerLink}
     <script>
       ${copyScript}
       const choices = document.querySelectorAll('.choices button');
@@ -112,10 +161,35 @@ export async function integrationsHtml() {
         choices.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
         document.querySelectorAll('[data-demo]').forEach((demo, j) => { demo.hidden = i !== j; });
       }));
-    </script>`);
+    </script>`, 'shadcn');
 }
 
-function page(title: 'Partners' | 'Integrations', description: string, body: string) {
+export function integrationsHtml() {
+  const description = 'Try Navii in your stack, then copy the code into your project.';
+  return page('Integrations', description, `
+    <header class="center"><h1>Integrations</h1><p>${description}</p></header>
+    <section class="catalog split" aria-label="Featured integrations">
+      <a id="shadcn" href="/shadcn">
+        <div class="scene stack">${members.map(m => face(m.id, m.job)).join('')}</div>
+        <h2>shadcn/ui <span>↗</span></h2>
+        <p>Customize an avatar, a group and a team directory.</p>
+      </a>
+      <a id="makerkit" href="/makerkit">
+        <div class="scene"><b>J</b> → ${face('james','pilot')}</div>
+        <h2>Makerkit <span>↗</span></h2>
+        <p>Try a photo fallback in an independent starter example.</p>
+      </a>
+    </section>
+    <section><h2>SDKs and API</h2><div class="links">
+      ${libraries.map(([title, slug]) => `<a href="/docs/${slug}">${title} <span>→</span></a>`).join('')}
+    </div></section>
+    <section class="split figma"><div><h2>Navii for Figma</h2><p>Fill a design with avatars, then share the same faces with your developers.</p>
+      <a class="pill" href="/figma">Get the Figma plugin ↗</a></div>
+      <img loading="lazy" src="/logos/navii-figma-v5.png" alt="Navii’s avatar controls in Figma"></section>
+    ${partnerLink}`);
+}
+
+function page(title: string, description: string, body: string, demo?: 'shadcn' | 'makerkit') {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -123,7 +197,7 @@ function page(title: 'Partners' | 'Integrations', description: string, body: str
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} — Navii</title>
 <meta name="description" content="${description}">
-<link rel="canonical" href="${site}/${title.toLowerCase()}">
+<link rel="canonical" href="${site}/${demo ?? title.toLowerCase()}">
 <link rel="icon" href="/favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
 <style>
@@ -145,7 +219,7 @@ h3 { font-size:clamp(24px,2.6vw,32px); letter-spacing:-.028em }
 em { color:var(--accent); font-style:normal }
 p { margin-top:14px; color:var(--muted); text-wrap:pretty }
 header p,.invite p,.figma p { font-size:clamp(17px,1.8vw,21px) }
-section { margin-top:clamp(52px,7vw,92px); scroll-margin-top:94px }
+main > section { margin-top:clamp(52px,7vw,92px); scroll-margin-top:94px }
 .split { display:grid; grid-template-columns:1fr 1fr; gap:5%; align-items:center }
 .split > * { min-width:0 }
 .pitch { padding-top:clamp(42px,6vw,88px) }
@@ -164,8 +238,8 @@ section { margin-top:clamp(52px,7vw,92px); scroll-margin-top:94px }
 .art span:nth-last-child(2) { color:#ffb11f; left:82%; top:3%; font-size:7cqw }
 .art span:last-child { left:48%; top:84%; font-size:8cqw }
 .ways,.links { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:32px }
-.scene,.preview,.stack { display:flex; align-items:center; justify-content:center }
-.scene,.preview,.invite,.figma { border-radius:28px; background:#f0ebff }
+.scene,.stack { display:flex; align-items:center; justify-content:center }
+.scene,.invite,.figma { border-radius:28px; background:#f0ebff }
 .scene { height:180px; margin-bottom:24px; font-size:24px; gap:10px }
 .scene img,.scene b { width:24%; height:auto; aspect-ratio:1 }
 .scene b { display:grid; place-items:center; border-radius:50%; background:white; font-size:20px }
@@ -178,26 +252,50 @@ article:nth-child(3) .scene { background:#ddf5ff }
 .invite,.figma { padding:clamp(26px,5vw,62px) }
 .invite .pill,.figma .pill { margin-top:24px }
 header.center { padding-top:clamp(36px,5vw,68px) }
-#shadcn { margin:clamp(40px,5vw,66px) auto 0 }
-.bar { display:flex; align-items:center; justify-content:space-between; gap:8px }
-.bar a { font-size:14px; font-weight:600 }
+main > .catalog { margin-top:40px; align-items:start; gap:24px }
+.catalog a { color:var(--ink); text-decoration:none; scroll-margin-top:90px }
+.catalog a:hover h2,.catalog span { color:var(--accent) }
+.catalog h2 { font-size:30px }
+.catalog span { float:right }
+.catalog .scene { height:clamp(168px,20vw,250px); font-size:32px }
+.catalog .scene img,.catalog .scene b { width:28%; max-width:150px }
+.catalog a:last-child .scene { background:#ffedc6 }
+.demo-hero { position:relative; text-align:center; padding:clamp(30px,5vw,64px) 0 40px }
+.demo-hero h1 { font-size:clamp(28px,5.5vw,78px); letter-spacing:-.06em }
+.demo-hero em { white-space:nowrap; position:relative }
+.demo-hero em::after { content:""; position:absolute; left:2%; top:98%; width:96%; height:.12em; border-top:.06em solid #ffc944; border-radius:50%; transform:rotate(-1deg) }
+.demo-hero p { max-width:58%; margin:24px auto 0; text-wrap:balance }
+.cast { position:absolute; inset:0; display:flex; align-items:center; pointer-events:none }
+.cast img { width:min(10vw,118px); height:auto; transform:rotate(-14deg) }
+.cast img:nth-child(2) { margin-left:-3%; transform:translateY(18%) rotate(9deg) }
+.cast img:nth-child(3) { margin-left:auto; transform:translateY(18%) rotate(-8deg); z-index:1 }
+.cast img:last-child { margin-left:-3%; transform:rotate(13deg) }
+#playground { --surface:white; --sun:#ffc944 }
+:where(#playground) :is(button,input,select) { font:inherit; color:inherit }
+#playground button,#playground select { cursor:pointer }
+#playground :focus-visible { outline:3px solid var(--accent); outline-offset:3px }
+#playground p { margin:0 }
+#playground .bar { justify-content:flex-start }
+.guide { max-width:800px; margin-inline:auto }
+.guide:has(.choices) h2,.namespace h2 { font-size:clamp(28px,4vw,40px) }
+.guide h3 { margin-top:36px }
+.guide [data-demo] h3 { margin-top:32px; font-size:clamp(21px,3vw,26px) }
+.guide [data-code-block] { margin-top:18px }
+main > section + p.center { margin-top:48px }
+@media(max-width:760px) {
+  .cast { position:static; justify-content:center; margin-bottom:20px }
+  .cast img:nth-child(n) { width:min(19vw,82px); margin:0 -3px }
+  .demo-hero h1 { font-size:clamp(28px,8.6vw,58px) }
+  .demo-hero p { max-width:96%; font-size:16px }
+}
+@media(prefers-reduced-motion:reduce) {
+  #playground * { animation:none !important; transition:none !important }
+}
 .choices { display:flex; gap:6px; margin:24px 0 18px }
 .choices button { font-size:14px; min-height:44px; padding:6px 16px }
 .choices [aria-pressed=true] { color:white; background:var(--ink); border-color:var(--ink) }
-.showcase { grid-template-columns:42% 1fr; align-items:start }
-.showcase[hidden] { display:none }
-.preview { min-height:302px; background:#efe9ff; padding:20px }
-.profile { display:grid; justify-items:center; gap:10px; font-size:20px }
-.profile img { width:144px; height:144px }
-.directory { width:min(100%,290px); background:white; border-radius:18px; padding:4px 16px }
-.directory > div { display:flex; align-items:center; gap:12px; padding:12px 0 }
-.directory > div + div { border-top:1px solid var(--line) }
-.directory img { width:52px; height:52px }
 small { color:var(--muted); display:block }
-.showcase p { margin:8px 0 16px }
-.namespace { margin-top:22px; border-block:1px solid var(--line) }
-.namespace [data-code-block] { margin:16px 0 }
-summary { cursor:pointer; font-weight:600; color:var(--accent); padding:14px 0 }
+main > .namespace { margin-top:48px; border-top:1px solid var(--line); padding-top:40px }
 .links { grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:12px }
 .links a { display:flex; justify-content:space-between; padding:18px; color:var(--ink); font-weight:600; text-decoration:none; border:1px solid var(--line); border-radius:16px }
 .links a:hover { border-color:var(--accent) }
@@ -212,14 +310,15 @@ summary { cursor:pointer; font-weight:600; color:var(--accent); padding:14px 0 }
   .art { width:min(92%,450px) }
   .scene { margin-bottom:18px }
   .scene img,.scene b { max-width:104px }
-  .preview { min-height:220px }
-  .choices button { font-size:clamp(12px,3.4vw,14px); padding:6px 9px; flex:auto }
+  .choices button { font-size:clamp(12px,3.4vw,14px); padding:6px 4px; flex:auto }
   .pill { font-size:14px; padding:0 15px; min-height:48px }
   .links { grid-template-columns:1fr 1fr }
   .links a { padding:14px 10px; font-size:14px }
   .figma { text-align:center }
 }
-</style></head>
+</style>
+${demo ? `<link rel="stylesheet" href="/playgrounds/${demo}.css">` : ''}
+</head>
 <body id="top"><a class="skip" href="#main">Skip to content</a>
 ${siteNav()}
 <main id="main">${body}</main>

@@ -11,7 +11,7 @@ import { svgToPng } from './raster.js';
 import { rateLimit, type RateLimitOptions } from './middleware/rateLimit.js';
 import { LruCache } from './middleware/lruCache.js';
 import { log } from './log.js';
-import { partnersHtml, integrationsHtml } from './ecosystem.js';
+import { partnersHtml, integrationsHtml, makerkitHtml, shadcnHtml } from './ecosystem.js';
 import { registry, registryFiles } from './registry.js';
 import { landingHtml } from './landing.js';
 import { builderHtml, parseBuildQuery, parseProfessionParts, parseMood, buildSpecToSvg } from './builder.js';
@@ -203,7 +203,16 @@ export function createApp(options: AppOptions = {}) {
   });
 
   app.get('/partners', c => c.html(partnersHtml()));
-  app.get('/integrations', async c => c.html(await integrationsHtml()));
+  app.get('/integrations', c => c.html(integrationsHtml()));
+  app.get('/shadcn', async c => c.html(await shadcnHtml()));
+  app.get('/makerkit', async c => c.html(await makerkitHtml()));
+  app.get('/playgrounds/:file', async c => {
+    const file = c.req.param('file');
+    if (!/^(shadcn|makerkit)\.(js|css)$/.test(file)) return c.text('not found', 404);
+    const asset = new URL('../dist/playgrounds/' + file, import.meta.url);
+    const type = file.endsWith('.css') ? 'text/css' : 'text/javascript';
+    return c.body(await readFile(asset), 200, { 'content-type': type + '; charset=utf-8' });
+  });
 
   app.get('/r/registry.json', c => c.json(registry));
   app.get('/r/navii-registry.json', c => c.json(registry));
@@ -493,6 +502,8 @@ export function createApp(options: AppOptions = {}) {
       `${SITE}/builder`,
       `${SITE}/partners`,
       `${SITE}/integrations`,
+      `${SITE}/shadcn`,
+      `${SITE}/makerkit`,
       `${SITE}/privacy`,
       `${SITE}/support`,
       `${SITE}/blog`,

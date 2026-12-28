@@ -30,21 +30,47 @@ it('serves the flat registry with source only in installable items', async () =>
 });
 
 it('links the working install commands, docs, partner contact and sitemap', async () => {
-  const page = await (await app.request('/integrations')).text();
+  const directory = await (await app.request('/integrations')).text();
+  const page = await (await app.request('/shadcn')).text();
+  const makerkit = await (await app.request('/makerkit')).text();
+  expect(makerkit).toContain('No official affiliation');
+  expect(makerkit).toContain('href="/docs/sdk-react"');
+  expect(makerkit.match(/data-code-block>/g)).toHaveLength(2);
+  expect(directory).toContain('href="/figma"');
+  for (const [slug, html] of [['shadcn', page], ['makerkit', makerkit]] as const) {
+    expect(directory).toContain('href="/' + slug + '"');
+    expect(html).toContain('rel="canonical" href="' + registry.homepage + '/' + slug + '"');
+    expect(html).toContain('href="/partners"');
+    expect(html).toContain('id="playground"');
+    for (const ext of ['js', 'css']) {
+      const asset = '/playgrounds/' + slug + '.' + ext;
+      expect(html).toContain(asset);
+      const response = await app.request(asset);
+      expect(response.status).toBe(200);
+      expect(response.headers.get('content-type')).toContain(ext === 'js' ? 'javascript' : 'css');
+      expect(await response.text()).toContain('playground');
+    }
+  }
+  expect((await app.request('/playgrounds/server.js')).status).toBe(404);
   const partner = await (await app.request('/partners')).text();
   const sitemap = await (await app.request('/sitemap.xml')).text();
   expect(partner.match(/href="mailto:partners@navii\.dev\?subject=Navii%20partnership/g)).toHaveLength(2);
   expect(partner).toContain('>partners@navii.dev ↗</a>');
+  expect(page).not.toContain('<summary');
+  expect(page).toContain('<h2>Install with @navii</h2>');
+  expect(page.match(/<h3>Usage example<\/h3>/g)).toHaveLength(3);
   expect(page).toContain('href="/r/registry.json"');
   expect(page.match(/data-code-block>/g)).toHaveLength(8);
   const plain = page.replace(/<[^>]*>/g, '');
+  expect(plain.match(/size=\{64\} animated/g)).toHaveLength(3);
+  expect(plain).toContain('member.avatar');
   expect(plain).toContain('npx shadcn@latest add @navii/avatar');
   expect(plain).toContain(registry.homepage + '/r/{name}.json');
   for (const item of registry.items) {
     expect(plain).toContain('npx shadcn@latest add ' + registry.homepage + '/r/navii-' + item.name + '.json');
   }
-  for (const path of ['/integrations','/partners']) {
+  for (const path of ['/integrations','/partners','/shadcn','/makerkit']) {
     expect(sitemap).toContain('https://navii.dev' + path);
-    expect(page).toContain('href="' + path + '"');
+    expect(page + directory).toContain('href="' + path + '"');
   }
 });
