@@ -7,14 +7,14 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs --watch",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsrs --noEmit",
     "test": "node scripts/test-free.mjs"
   },
   "dependencies": {
     "@usenavii/core": "workspace:*"
   },
   "devDependencies": {
-    "@figma/plugin-typings": "^1.140.0",
+    "@figma/plugin-typings": "^1.143.0",
     "esbuild": "^0.28.2"
   }
 }

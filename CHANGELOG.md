@@ -12,6 +12,21 @@ The Flutter SDK in [`packages/flutter`](./packages/flutter) versions **independe
 | -------------------- | --------------------------------------- |
 | `0.1.0-dev.1`        | `0.9.x` – `0.10.0`                      |
 
+## [Unreleased]
+
+### Added
+
+- React Native avatars and group tiles support idle animation on the UI thread with Reanimated. Avatars stay static when system reduced motion is enabled.
+
+### Changed
+
+- Framework SDKs now depend on `@mhaadi/svg` `^0.5.1`. React, Vue, Solid, and Angular load their installed SVG adapters, so compatible fixes can reach apps through dependency updates.
+- **Breaking change for React Native.** All avatars require React Native 0.87–0.89 with the New Architecture, React `^19.2.3`, React Native SVG `^15.16.1`, Reanimated 4.8.x and Worklets 0.14.x. Follow the [migration instructions](./packages/react-native/README.md#install) or stay on 0.32.0.
+
+### Security
+
+- Require Node.js 22.23.5, 24.22.3, or 26.13.1 at minimum, following the [November Node.js security release](https://nodejs.org/en/blog/vulnerability/november-2026-security-releases/).
+
 ## [0.32.0] - 2026-12-27
 
 ### Added

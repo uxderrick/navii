@@ -4,17 +4,23 @@ Small project, mostly solo. The notes below exist so consumers of `@usenavii/cor
 
 ## Development tooling
 
-Use Node.js 22.23.4+, 24.22.1+, or 26.12.1+ and the pnpm version pinned in `package.json`.
+Use Node.js 22.23.5+, 24.22.3+, or 26.13.1+ and the pnpm version pinned in `package.json`.
 Run `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm typecheck`,
 `pnpm test`, and `pnpm test:artifacts` before submitting changes.
 
-`@typescript/native` supplies TypeScript 7's `tsc` executable. The `typescript`
+`tsrs` runs the TypeScript checks and compiles the API package. The `typescript`
 alias points to Microsoft's `@typescript/typescript6` compatibility package
 because tsup and Svelte tooling use the TypeScript 6 compiler API.
 `svelte-check` validates the `.svelte` components as well as their TypeScript.
 
 The Flutter package and example require Flutter 3.35 or newer and Dart 3.9
 or newer. Run their existing analysis and test commands with Flutter stable.
+
+For React Native changes, run `pnpm --filter @usenavii/react-native test`.
+The tests simulate native frames and accessibility events. Before releasing motion changes,
+check the [native setup](./packages/react-native/README.md#install) on iOS and Android.
+Toggle Reduce Motion while an animated group is visible. Check that the avatars stop
+and resume, the overflow count stays still and scrolling remains smooth.
 
 ## Versioning
 
@@ -61,7 +67,7 @@ To un-deprecate, re-run with an empty message.
 
 Before pushing a `vX.Y.Z` tag (npm packages):
 
-- [ ] All `packages/{core,react,react-native,vue,svelte}/package.json` versions match and are bumped
+- [ ] All `packages/{core,react,react-native,vue,svelte,solid,angular,astro}/package.json` versions match and are bumped
 - [ ] Each framework package's `dependencies."@usenavii/core"` is `workspace:^<new version>`
 - [ ] `CHANGELOG.md` has a finalized section for the new version (move from `[Unreleased]`, add date, add compare link)
 - [ ] `pnpm -r run build && pnpm -r run typecheck && pnpm -r run test` is clean
@@ -90,4 +96,4 @@ Format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Sections use
 
 Write entries from the consumer's point of view. Skip internal refactors, doc-only commits, and CI churn — they don't belong in a CHANGELOG that consumers read to decide whether to upgrade.
 
-The JavaScript workspace requires Node 22.22 or newer in the 22 release line, Node 24.15 or newer, or Node 26 or newer. Angular and Astro build tools need these versions. Angular builds use the TypeScript 6 compatibility package required by its compiler.
+Angular builds use the TypeScript 6 compatibility package required by its compiler.
