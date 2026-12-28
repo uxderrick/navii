@@ -14,7 +14,7 @@ describe('packs — scaffold', () => {
       'accra-gallery',
       'command-center',
       'earth', 'halloween', 'lagos-danfo', 'mono', 'nairobi-matatu', 'neon',
-      'office', 'office-bright', 'pastel',
+      'office', 'office-bright', 'pastel', 'professions',
     ]);
     // Every built-in is reachable by id
     for (const pack of BUILT_IN_PACKS) {
@@ -39,7 +39,7 @@ describe('packs — scaffold', () => {
     // until their content lands.
     const baseline = selectAvatar('alice');
     for (const pack of BUILT_IN_PACKS) {
-      if ((pack.palettes ?? []).length === 0) {
+      if (!pack.picks && (pack.palettes ?? []).length === 0) {
         const withPack = selectAvatar('alice', { packs: [pack.id] });
         expect(withPack, `pack '${pack.id}' should be no-op while empty`).toEqual(baseline);
       }

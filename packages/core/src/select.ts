@@ -10,6 +10,7 @@ import {
   PALETTE_BY_ID,
   TOPPER_IDS,
 } from './parts/index.js';
+import { professionsPack, chooseProfession, professions } from './packs/professions.js';
 import { resolvePacks } from './packs/index.js';
 import type { Pack, PackPicks, StylePartSubset } from './packs/types.js';
 import type {
@@ -114,7 +115,13 @@ export function selectAvatar(seed: string, options: AvatarOptions = {}): AvatarS
   const rng = createRng(seed);
 
   // Resolve enabled packs (silently skips unknown ids).
-  const enabledPacks = resolvePacks(options.packs);
+  // Other packs may replace the entire face, so job gear uses only base shapes.
+  const job = options.job?.trim() ?? '';
+  const professional = Boolean(job) || options.packs?.includes(professionsPack.id);
+  const classic = professional && options.professionParts?.classic;
+  const enabledPacks = classic ? [] : professional ? [professionsPack] : resolvePacks(options.packs);
+  const profession = professional ? chooseProfession(seed, job) : undefined;
+  const look = profession && !classic ? professions[profession] : undefined;
 
   // Build the palette pool: base palettes + any palettes contributed by
   // enabled packs. Stable ordering: base first, then packs in the order they
@@ -145,7 +152,7 @@ export function selectAvatar(seed: string, options: AvatarOptions = {}): AvatarS
       packPalettes.find((p) => p.id === options.paletteId)
     : undefined;
   const paletteOverride = options.palette ?? paletteByIdLookup;
-  const palette = paletteOverride ?? rng.pick(palettePool);
+  const palette = paletteOverride ?? (look ? PALETTE_BY_ID[look.palette]! : rng.pick(palettePool));
 
   // Resolve per-part pools honoring pack picks (intersection of constraints).
   const bodyPool = resolvePartPool(BODY_IDS, enabledPacks, 'body');
@@ -166,10 +173,10 @@ export function selectAvatar(seed: string, options: AvatarOptions = {}): AvatarS
   }
 
   const body = rng.pick(bodyPool);
-  const eyesPicked = rng.pick(eyesPool);
-  const mouthPicked = rng.pick(mouthPool);
+  const eyesPicked = look?.eyes ?? rng.pick(eyesPool);
+  const mouthPicked = look?.mouth ?? rng.pick(mouthPool);
   const antenna = rng.pick(antennaPool);
-  const accessory = rng.pick(accessoryPool);
+  const accessory = look?.accessory ?? rng.pick(accessoryPool);
 
   // Mood overlay — overrides seed-derived eyes + mouth with a curated pair.
   // Bypasses pack pick constraints by design: the mood IS the override.
@@ -248,10 +255,20 @@ export function selectAvatar(seed: string, options: AvatarOptions = {}): AvatarS
     if (pack.renderMode) renderMode = pack.renderMode;
   }
 
+  // Apply after selection so changing one feature never re-rolls the others.
+  const parts = professional ? options.professionParts : undefined;
   return {
-    seed, palette, body, eyes, mouth, antenna, accessory, background, topper,
-    outfit,
-    hueShift, bodyScale, eyeGapShift, mouthCurveScale, antennaTilt,
+    seed, palette, antenna, background, topper,
+    body: parts?.body && BODY_IDS.includes(parts.body) ? parts.body : body,
+    eyes: parts?.eyes && EYE_IDS.includes(parts.eyes) ? parts.eyes : eyes,
+    mouth: parts?.mouth && MOUTH_IDS.includes(parts.mouth) ? parts.mouth : mouth,
+    accessory: parts?.accessory && ACCESSORY_IDS.includes(parts.accessory) ? parts.accessory : accessory,
+    outfit: professional && !profession ? 'tie' : outfit,
+    ...(profession ? { profession } : {}),
+    ...(classic ? { classicIdentity: true } : {}),
+    hueShift: look ? Math.round(hueShift / 3) : hueShift,
+    bodyScale: professional && !classic ? 1 : bodyScale,
+    eyeGapShift, mouthCurveScale, antennaTilt,
     ...(flat ? { flat: true } : {}),
     ...(bgColor ? { bgColor } : {}),
     ...(featureStroke ? { featureStroke } : {}),

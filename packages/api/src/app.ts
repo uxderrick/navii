@@ -1,14 +1,20 @@
+import { siteFooter, siteFooterStyles } from './siteFooter.js';
+import { siteTheme } from './siteTheme.js';
+import { siteNav, siteNavStyles } from './siteNav.js';
 import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
-import { createAvatar, renderGroup, type AvatarOptions, type GroupOptions } from '@usenavii/core';
+import { createAvatar, renderGroup, selectAvatar, type AvatarOptions, type GroupOptions } from '@usenavii/core';
 import { svgToPng } from './raster.js';
 import { rateLimit, type RateLimitOptions } from './middleware/rateLimit.js';
 import { LruCache } from './middleware/lruCache.js';
 import { log } from './log.js';
+import { partnersHtml, integrationsHtml } from './ecosystem.js';
+import { registry, registryFiles } from './registry.js';
 import { landingHtml } from './landing.js';
-import { builderHtml, parseBuildQuery, buildSpecToSvg } from './builder.js';
+import { builderHtml, parseBuildQuery, parseProfessionParts, parseMood, buildSpecToSvg } from './builder.js';
 import { renderCast, DEFAULT_CAST_SEEDS } from './cast.js';
 import { docSlugs } from './docs.js';
 import { ogPng, ogSvg } from './og.js';
@@ -16,10 +22,9 @@ import { docsHtml, isDocSlug, defaultDocSlug } from './docs.js';
 import { blogIndexHtml, blogReleaseHtml, blogReleaseVersions, blogReleaseOgPng } from './blog.js';
 import { privacyHtml, supportHtml } from './legal.js';
 import { createLicenseRoutes, createLicenseValidator, type LicenseValidator } from './license.js';
-import { Checkout, CustomerPortal, Webhooks } from '@polar-sh/hono';
+import { CustomerPortal, Webhooks } from '@polar-sh/hono';
 
 const FIGMA_PLUGIN_URL = 'https://www.figma.com/community/plugin/1640037999835658823';
-const PRO_UPGRADE_URL = 'https://navii.dev/pro';
 
 export interface AppOptions {
   rateLimit?: RateLimitOptions;
@@ -44,21 +49,10 @@ export interface AppOptions {
   polarApiBase?: string;
   /**
    * Polar API access token (Organization Access Token from Polar dashboard).
-   * Required for /checkout and /portal routes which proxy to Polar's API.
+   * Required for /portal routes which proxy to Polar's API.
    * License-key validation does NOT need this token (public endpoint).
    */
   polarAccessToken?: string;
-  /**
-   * Polar product UUID — used as default product for /checkout when no
-   * `products` query param is supplied. Maps to the Navii Pro product.
-   */
-  polarProductId?: string;
-  /**
-   * Where Polar redirects after successful checkout. Should include
-   * `{CHECKOUT_ID}` placeholder if you want to capture the checkout id.
-   * Example: https://navii.dev/thanks?checkout_id={CHECKOUT_ID}
-   */
-  polarSuccessUrl?: string;
   /**
    * Polar webhook signing secret — verifies inbound webhook payloads.
    * Required to mount /polar/webhooks route.
@@ -96,6 +90,7 @@ export function createApp(options: AppOptions = {}) {
     : undefined;
 
   if (options.rateLimit) {
+    app.use('/professions/match', rateLimit({ ...options.rateLimit, trustProxy: options.trustProxy === true }));
     app.use(
       '/avatar/*',
       rateLimit({ ...options.rateLimit, trustProxy: options.trustProxy === true }),
@@ -112,25 +107,11 @@ export function createApp(options: AppOptions = {}) {
     }));
   }
 
-  // Polar-hosted checkout — redirects to Polar's checkout page with the
-  // configured product preselected. Mounted only when an access token is set.
+  // Old purchase links must never initiate checkout, even with Polar configured.
+  for (const path of ['/pro', '/checkout', '/docs/pro']) {
+    app.get(path, (c) => c.redirect('/builder', 302));
+  }
   if (options.polarAccessToken) {
-    const checkoutOpts: Parameters<typeof Checkout>[0] = {
-      accessToken: options.polarAccessToken,
-      ...(options.polarSuccessUrl ? { successUrl: options.polarSuccessUrl } : {}),
-      ...(options.polarServer ? { server: options.polarServer } : {}),
-    };
-    app.get('/checkout', async (c) => {
-      // If caller didn't specify ?products=, fall back to configured productId.
-      const hasProduct = c.req.query('products') || c.req.query('productId');
-      if (!hasProduct && options.polarProductId) {
-        const url = new URL(c.req.url);
-        url.searchParams.set('products', options.polarProductId);
-        return c.redirect(url.pathname + url.search, 302);
-      }
-      return Checkout(checkoutOpts)(c);
-    });
-
     // Customer Portal — buyers manage orders, re-fetch their license key,
     // request refunds. Customer ID must be supplied via signed token /
     // header / cookie. For Navii we keep it simple: redirect with
@@ -166,10 +147,17 @@ export function createApp(options: AppOptions = {}) {
     });
   });
 
+  // Match a title without including the original text in image URLs.
+  app.post('/professions/match', bodyLimit({ maxSize: 1024 }), async (c) => {
+    const job = (await c.req.text()).trim();
+    if (!job || job.length > 120) return c.text('Enter a job title of up to 120 characters.', 400);
+    return c.json({ profession: selectAvatar('demo', { job }).profession ?? null });
+  });
+
   app.get('/api', (c) =>
     c.json({
       name: 'navii',
-      version: '0.2.0',
+      version: '0.31.0',
       site: 'https://navii.dev',
       packages: {
         core: '@usenavii/core',
@@ -177,6 +165,7 @@ export function createApp(options: AppOptions = {}) {
       },
       endpoints: {
         avatar: '/avatar/:seed',
+        professions: '/docs/professions',
         random: '/random',
         group: '/group?seeds=a,b,c',
         gallery: '/gallery',
@@ -192,7 +181,7 @@ export function createApp(options: AppOptions = {}) {
       determinism: 'Same seed + same query → byte-identical response, forever. Safe to cache, safe to mirror.',
       compatibility: {
         freeApi: 'All documented endpoints and query params as of v0.24.x stay available, unauthenticated, with the same response formats.',
-        proFeatures: 'Future Pro features are additive and use Authorization: Bearer <polar_license_key> only when a Pro-only capability is requested.',
+        proFeatures: 'All packs and avatar options are free. Legacy pro flags are ignored.',
         rateLimits: 'Free-tier rate limits will not tighten beyond the currently published hosted limits.',
         immutableUrls: 'Existing avatar URLs keep working; immutable cache headers mean old URLs remain valid for cached clients.',
       },
@@ -200,7 +189,6 @@ export function createApp(options: AppOptions = {}) {
   );
 
   app.get('/figma', (c) => c.redirect(FIGMA_PLUGIN_URL, 302));
-  app.get('/pro', (c) => c.redirect('/checkout', 302));
 
   app.get('/thanks', (c) => {
     const checkoutId = c.req.query('checkout_id') ?? c.req.query('checkoutId') ?? '';
@@ -212,6 +200,16 @@ export function createApp(options: AppOptions = {}) {
         'cache-control': 'no-store',
       },
     });
+  });
+
+  app.get('/partners', c => c.html(partnersHtml()));
+  app.get('/integrations', async c => c.html(await integrationsHtml()));
+
+  app.get('/r/registry.json', c => c.json(registry));
+  app.get('/r/navii-registry.json', c => c.json(registry));
+  app.get('/r/:file', c => {
+    const item = registryFiles.get(c.req.param('file'));
+    return item ? c.json(item) : c.json({ error: 'Unknown registry item' }, 404);
   });
 
   app.get('/privacy', (c) => {
@@ -493,6 +491,8 @@ export function createApp(options: AppOptions = {}) {
     const urls = [
       `${SITE}/`,
       `${SITE}/builder`,
+      `${SITE}/partners`,
+      `${SITE}/integrations`,
       `${SITE}/privacy`,
       `${SITE}/support`,
       `${SITE}/blog`,
@@ -675,15 +675,7 @@ export function createApp(options: AppOptions = {}) {
     const packs = packsRaw
       ? packsRaw.split(',').map((s) => s.trim()).filter(Boolean)
       : undefined;
-    const wantsPro =
-      c.req.query('pro') === '1' ||
-      c.req.query('pro') === 'true' ||
-      (packs !== undefined && packs.length > 0);
-    if (wantsPro) {
-      const authFailure = await requireProAuth(c.req.header('authorization'), validateLicense);
-      if (authFailure) return authFailure;
-    }
-
+    const job = c.req.query('job')?.trim();
     // Email-shaped seed = plaintext PII on the wire (URL, logs, Referer,
     // CDN cache keys). Honor the request but flag it. Clients should hash
     // with `seedFromEmail()` from @usenavii/core instead.
@@ -698,12 +690,7 @@ export function createApp(options: AppOptions = {}) {
     const title = c.req.query('title');
     const animated = c.req.query('animated') === '1' || c.req.query('animated') === 'true';
     const tileBg = c.req.query('tileBg');
-    const moodRaw = c.req.query('mood');
-    const mood =
-      moodRaw === 'happy' || moodRaw === 'serious' || moodRaw === 'sleepy' ||
-      moodRaw === 'wink' || moodRaw === 'neutral'
-        ? moodRaw
-        : undefined;
+    const mood = parseMood(c.req.query('mood'));
     // style= biases seeded picks via masc/femme/neutral. Only meaningful
     // alongside packs but harmless otherwise — engine treats undefined style
     // as "no bias".
@@ -723,12 +710,14 @@ export function createApp(options: AppOptions = {}) {
     if (tileBg) avatarOpts.tileBg = tileBg;
     if (mood) avatarOpts.mood = mood;
     if (packs && packs.length > 0) avatarOpts.packs = packs;
+    if (job) avatarOpts.job = job;
+    if (job || packs?.includes('professions')) avatarOpts.professionParts = parseProfessionParts(c.req.query());
     if (style) avatarOpts.style = style;
 
     const svg = createAvatar(seed, avatarOpts);
 
     if (wantsPng) {
-      const cacheKey = canonicalKey(seed, size, paletteId, background, title, tileBg, mood, packs, style);
+      const cacheKey = canonicalKey(seed, size, paletteId, background, title, tileBg, mood, packs, style, job, avatarOpts.professionParts);
       let png = pngCache.get(cacheKey);
       if (!png) {
         try {
@@ -766,7 +755,7 @@ export function createApp(options: AppOptions = {}) {
     const prefix = c.req.query('prefix') ?? 'user';
     const animated = c.req.query('animated') === '1' || c.req.query('animated') === 'true';
     const seeds = Array.from({ length: count }, (_, i) => `${prefix}-${i}`);
-    return c.html(renderGallery(seeds, size, animated));
+    return c.html(renderGallery(seeds, size, animated, prefix));
   });
 
   app.get('/accra-packs', (c) => {
@@ -823,50 +812,33 @@ function thanksHtml(checkoutId: string, customerSessionToken: string): string {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Thanks — Navii Pro</title>
+<title>Thanks — Navii</title>
 <meta name="robots" content="noindex" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-<meta name="theme-color" content="#0a0a0b" />
+<meta name="theme-color" content="#fffefb" />
 <style>
-  :root { color-scheme: dark; }
-  body { margin: 0; padding: 0; min-height: 100vh; background: #0a0a0b; color: #f5f5f4;
-    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
-    display: grid; place-items: center; padding: 24px; }
-  .card { max-width: 560px; width: 100%; background: #161618; border: 1px solid #2a2a2d;
-    border-radius: 16px; padding: 36px 32px; }
-  h1 { font-size: 28px; font-weight: 700; margin: 0 0 8px; letter-spacing: -0.02em; }
-  .sub { color: #a1a1aa; margin: 0 0 28px; }
-  h2 { font-size: 14px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
-    color: #a1a1aa; margin: 24px 0 10px; }
-  ol { margin: 0; padding-left: 22px; color: #e4e4e7; }
-  ol li { margin: 6px 0; }
-  code { background: #27272a; padding: 2px 6px; border-radius: 4px; font-size: 13px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }
-  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px;
-    border-radius: 8px; font-weight: 600; font-size: 14px; text-decoration: none;
-    border: 1px solid transparent; }
-  .btn.primary { background: #f5f5f4; color: #09090b; }
-  .btn.primary:hover { background: #fafafa; }
-  .btn.ghost { background: transparent; color: #d4d4d8; border-color: #2a2a2d; }
-  .btn.ghost:hover { background: #1f1f23; }
-  .checkout-id { color: #71717a; font-size: 12px; margin-top: 24px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
-  .check { color: #34d399; font-size: 40px; line-height: 1; margin-bottom: 12px; }
+  ${siteTheme}
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+  .card { max-width: 600px; margin: 48px auto; padding-inline: var(--gutter); text-align: center; }
+  h1 { font-size: clamp(32px, 4vw, 44px); line-height: 1.1; margin: 12px 0; letter-spacing: -0.02em; }
+  .sub, .checkout-id { color: var(--muted); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 28px; }
+  .btn { padding: 12px 20px; border-radius: 999px; font-weight: 600; text-decoration: none; }
+  .btn.primary { background: var(--accent); color: white; }
+  .btn.primary:hover { background: var(--accent-2); }
+  .btn.ghost { color: var(--ink); border: 1px solid var(--line-2); }
+  .btn.ghost:hover { background: var(--bg-2); }
+  .checkout-id { font-size: 13px; overflow-wrap: anywhere; }
 </style>
+<style>${siteNavStyles}
+${siteFooterStyles}</style>
 </head>
-<body>
-  <div class="card">
-    <div class="check">✓</div>
-    <h1>Payment received.</h1>
-    <p class="sub">Welcome to Navii Pro — lifetime access, all packs, all SDKs as they ship.</p>
-
-    <h2>Next steps</h2>
-    <ol>
-      <li>Check your email — Polar just sent a message with your <strong>license key</strong> (subject: "Your Navii Pro license").</li>
-      <li>Open Figma → run the <strong>Navii</strong> plugin.</li>
-      <li>Click <strong>Upgrade</strong> → paste the license key into the modal.</li>
-      <li>All premium packs unlock instantly.</li>
-    </ol>
+<body id="top">
+  ${siteNav()}
+  <main class="card">
+    <img src="/avatar/thanks.svg?job=artist&amp;size=128" width="128" height="128" alt="" />
+    <h1>Thank you for supporting Navii.</h1>
+    <p class="sub">All features are now free. You can use Navii without a license key.</p>
 
     <div class="row">
       <a class="btn primary" href="https://www.figma.com/community/plugin/1640037999835658823">Open plugin in Figma</a>
@@ -874,7 +846,8 @@ function thanksHtml(checkoutId: string, customerSessionToken: string): string {
     </div>
 
     ${cid ? `<p class="checkout-id">Checkout ID: ${cid}</p>` : ''}
-  </div>
+  </main>
+${siteFooter}
 </body>
 </html>`;
 }
@@ -897,66 +870,6 @@ function clampFloat(raw: string | undefined, min: number, max: number, fallback:
   return Math.max(min, Math.min(max, n));
 }
 
-function proAuthRequired(): Response {
-  return Response.json(
-    {
-      error: 'pro_auth_required',
-      message: `This option requires Navii Pro. Get a license at ${PRO_UPGRADE_URL}.`,
-      upgradeUrl: PRO_UPGRADE_URL,
-    },
-    {
-      status: 401,
-      headers: { 'access-control-allow-origin': '*' },
-    },
-  );
-}
-
-function invalidLicense(): Response {
-  return Response.json(
-    {
-      error: 'invalid_license',
-      message: `The Navii Pro license key is invalid or inactive. Get a license at ${PRO_UPGRADE_URL}.`,
-      upgradeUrl: PRO_UPGRADE_URL,
-    },
-    {
-      status: 401,
-      headers: { 'access-control-allow-origin': '*' },
-    },
-  );
-}
-
-function bearerToken(header: string | undefined): string | undefined {
-  const match = /^Bearer\s+(.+)$/i.exec(header ?? '');
-  return match?.[1]?.trim() || undefined;
-}
-
-async function requireProAuth(
-  authorization: string | undefined,
-  validateLicense: LicenseValidator | undefined,
-): Promise<Response | undefined> {
-  const token = bearerToken(authorization);
-  if (!token || !validateLicense) return proAuthRequired();
-
-  const result = await validateLicense(token);
-  if (!result.ok) {
-    if (result.reason === 'upstream_unreachable' || result.reason === 'upstream_invalid') {
-      return Response.json(
-        {
-          error: 'license_check_unavailable',
-          message: 'License verification is temporarily unavailable.',
-        },
-        {
-          status: 502,
-          headers: { 'access-control-allow-origin': '*' },
-        },
-      );
-    }
-    return invalidLicense();
-  }
-
-  return undefined;
-}
-
 function canonicalKey(
   seed: string,
   size: number,
@@ -967,48 +880,90 @@ function canonicalKey(
   mood?: string | undefined,
   packs?: readonly string[] | undefined,
   style?: string | undefined,
+  job?: string,
+  parts?: AvatarOptions['professionParts'],
 ): string {
-  // Packs are normalized (sorted) so `?packs=halloween,office` and
-  // `?packs=office,halloween` hash to the same cache entry — engine output is
-  // order-insensitive across pack ids.
-  const packKey = packs && packs.length > 0 ? [...packs].sort().join(',') : '';
-  return `${seed}|s=${size}|p=${palette ?? ''}|b=${background ?? ''}|t=${title ?? ''}|tb=${tileBg ?? ''}|m=${mood ?? ''}|pk=${packKey}|st=${style ?? ''}`;
+  // Palette pools follow the requested pack order.
+  return JSON.stringify([seed, size, palette, background, title, tileBg, mood, packs, style, job, parts]);
 }
 
-function renderGallery(seeds: string[], size: number, animated: boolean): string {
+function galleryStyles(size: number): string {
+  return `
+    ${siteTheme}
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 system-ui, sans-serif; }
+    .shell { max-width: 1192px; margin: auto; padding: 36px var(--gutter); }
+    .shell > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 24px; }
+    h1 { margin: 0; font-size: clamp(32px, 4vw, 44px); line-height: 1.1; letter-spacing: -0.02em; }
+    .meta { margin: 10px 0 0; color: var(--muted); font-size: 16px; max-width: 58ch; }
+    .controls, .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+    .controls a { display: flex; align-items: center; justify-content: center; padding: 0 14px; min-height: 44px;
+      border-radius: 999px; border: 1px solid var(--line-2); font-weight: 600; color: var(--ink); text-decoration: none; }
+    .controls a:hover { border-color: var(--accent); }
+    .controls [aria-current] { background: var(--accent); border-color: var(--accent); color: white; }
+    .swatches { margin-bottom: 24px; }
+    .swatches span { width: 32px; height: 32px; border: 1px solid #0001; border-radius: 50%; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, ${Math.max(size + 26, 110)}px), 1fr)); gap: 12px; }
+    figure { margin: 0; padding: 12px; display: flex; flex-direction: column; align-items: center;
+      min-width: 0; gap: 10px; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); }
+    figure img, .avatar svg { display: block; max-width: 100%; height: auto; }
+    .avatar { width: ${size}px; max-width: 100%; }
+    .avatar svg { width: 100%; }
+    figcaption { font-size: 13px; text-align: center; color: var(--muted); overflow-wrap: anywhere; }
+    @media (max-width: 540px) {
+      .controls { width: 100%; gap: 5px; }
+      .controls a { flex: auto; padding-inline: 5px; font-size: 13px; }
+    }`;
+}
+
+function galleryControls(count: number, size: number, animated: boolean, prefix?: string): string {
+  const gallery = prefix !== undefined;
+  const suffix = gallery ? '&amp;prefix=' + encodeURIComponent(prefix) : '';
+  const presets = gallery ? [[200, 64], [24, 192]] as const : [[72, 96], [144, 80]] as const;
+  return `<nav class="controls" aria-label="Gallery controls">
+    ${presets.map(([n, px]) => {
+      const current = count === n && size === px ? ' aria-current="true"' : '';
+      return `<a${current} href="?count=${n}&amp;size=${px}${suffix}${animated ? '&amp;animated=1' : ''}">${n} avatars</a>`;
+    }).join('')}
+    <a href="?count=${count}&amp;size=${size}${suffix}${animated ? '' : '&amp;animated=1'}">${animated ? 'Static' : 'Animated'}</a>
+  </nav>`;
+}
+
+function renderGallery(seeds: string[], size: number, animated: boolean, prefix: string): string {
   const animQuery = animated ? `&animated=1` : '';
   const tiles = seeds
     .map((s) => {
       const url = `/avatar/${encodeURIComponent(s)}?size=${size}${animQuery}`;
-      const label = s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const label = s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
       return `<figure><img src="${url}" width="${size}" height="${size}" loading="lazy" alt="${label}" /><figcaption>${label}</figcaption></figure>`;
     })
     .join('');
 
-  const otherMode = animated
-    ? `<a style="color:#7dd3fc" href="?count=${seeds.length}&size=${size}">static</a>`
-    : `<a style="color:#7dd3fc" href="?count=${seeds.length}&size=${size}&animated=1">animated</a>`;
-
   return `<!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Navii gallery</title>
   <style>
-    :root { color-scheme: light dark; }
-    body { font: 14px/1.4 -apple-system, system-ui, sans-serif; margin: 24px; background: #0b0b0c; color: #e8e8e8; }
-    h1 { margin: 0 0 4px; font-weight: 700; }
-    p.meta { margin: 0 0 24px; opacity: 0.6; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(${size + 16}px, 1fr)); gap: 16px; }
-    figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px; background: #18181b; border-radius: 12px; }
-    figure img { display: block; border-radius: 50%; background: #222; }
-    figcaption { font-size: 11px; opacity: 0.55; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; text-align: center; }
+    ${galleryStyles(size)}
   </style>
+<style>${siteNavStyles}
+${siteFooterStyles}</style>
 </head>
-<body>
-  <h1>navii gallery${animated ? ' — animated' : ''}</h1>
-  <p class="meta">${seeds.length} seeded avatars @ ${size}px. ${otherMode} · <a style="color:#7dd3fc" href="/gallery?count=200&size=64${animQuery}">200×64</a> · <a style="color:#7dd3fc" href="/gallery?count=24&size=192${animQuery}">24×192</a></p>
-  <div class="grid">${tiles}</div>
+<body id="top">
+  ${siteNav()}
+  <main class="shell">
+    <header>
+      <div>
+        <h1>Avatar gallery</h1>
+        <p class="meta">${seeds.length} ${animated ? 'animated' : 'static'} avatars at ${size}px</p>
+      </div>
+      ${galleryControls(seeds.length, size, animated, prefix)}
+    </header>
+    <div class="grid">${tiles}</div>
+  </main>
+${siteFooter}
 </body>
 </html>`;
 }
@@ -1050,7 +1005,6 @@ function renderAccraPacksDemo(count: number, size: number, animated: boolean): s
       </figure>`;
   }).join('');
   const animQuery = animated ? '&animated=1' : '';
-  const oppositeMode = animated ? '' : '&animated=1';
 
   return `<!doctype html>
 <html lang="en">
@@ -1059,131 +1013,20 @@ function renderAccraPacksDemo(count: number, size: number, animated: boolean): s
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Accra Gallery demo</title>
   <style>
-    :root {
-      color-scheme: light;
-      --canvas: #f6eedc;
-      --ink: #111827;
-      --gold: #f3cf4e;
-      --red: #b12f28;
-      --green: #2f6a3e;
-      --line: rgba(17, 24, 39, 0.16);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--canvas);
-      color: var(--ink);
-      font: 14px/1.45 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-    .shell {
-      width: min(1480px, calc(100vw - 48px));
-      margin: 0 auto;
-      padding: 34px 0 48px;
-    }
-    header {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 24px;
-      align-items: end;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 24px;
-      margin-bottom: 24px;
-    }
-    h1 {
-      margin: 0;
-      font-size: clamp(34px, 5vw, 82px);
-      line-height: 0.92;
-      letter-spacing: 0;
-      max-width: 760px;
-    }
-    .meta {
-      margin: 14px 0 0;
-      max-width: 620px;
-      color: rgba(17, 24, 39, 0.68);
-      font-size: 16px;
-    }
-    .controls {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-    .controls a {
-      color: var(--ink);
-      text-decoration: none;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 9px 13px;
-      background: rgba(255,255,255,0.28);
-      font-weight: 650;
-    }
-    .swatches {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 28px;
-    }
-    .swatches span {
-      width: 42px;
-      height: 42px;
-      border: 1px solid rgba(17,24,39,0.08);
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(${Math.max(size + 34, 116)}px, 1fr));
-      gap: 14px;
-    }
-    figure {
-      margin: 0;
-      min-width: 0;
-      background: rgba(255, 255, 255, 0.34);
-      border: 1px solid rgba(17, 24, 39, 0.08);
-      border-radius: 8px;
-      padding: 12px;
-      display: grid;
-      place-items: center;
-      gap: 9px;
-      box-shadow: 0 1px 0 rgba(17, 24, 39, 0.04);
-    }
-    .avatar {
-      width: ${size}px;
-      height: ${size}px;
-      display: grid;
-      place-items: center;
-    }
-    .avatar svg {
-      display: block;
-      width: ${size}px;
-      height: ${size}px;
-    }
-    figcaption {
-      width: 100%;
-      color: rgba(17, 24, 39, 0.56);
-      font: 10px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace;
-      text-align: center;
-      overflow-wrap: anywhere;
-      min-height: 26px;
-    }
-    @media (max-width: 760px) {
-      .shell { width: min(100vw - 24px, 1480px); padding-top: 22px; }
-      header { grid-template-columns: 1fr; align-items: start; }
-      .controls { justify-content: flex-start; }
-      .swatches span { width: 34px; height: 34px; }
-    }
+    ${galleryStyles(size)}
   </style>
+<style>${siteNavStyles}
+${siteFooterStyles}</style>
 </head>
-<body>
+<body id="top">
+  ${siteNav()}
   <main class="shell">
     <header>
       <div>
         <h1>Accra Gallery</h1>
-        <p class="meta">${count} generated avatars using the Accra Gallery pack. Demo page only, rendered directly from core so you can scan the pack without Pro API auth.</p>
+        <p class="meta">Ghanaian colours, bold shapes and patterned details.</p>
       </div>
-      <nav class="controls" aria-label="Demo controls">
-        <a href="/accra-packs?count=72&size=96${animated ? '&animated=1' : ''}">72</a>
-        <a href="/accra-packs?count=144&size=80${animated ? '&animated=1' : ''}">144</a>
-        <a href="/accra-packs?count=${count}&size=${size}${oppositeMode}">${animated ? 'Static' : 'Animated'}</a>
-      </nav>
+      ${galleryControls(count, size, animated)}
     </header>
     <div class="swatches" aria-label="Accra Gallery palette">
       <span style="background:#111827"></span>
@@ -1194,6 +1037,7 @@ function renderAccraPacksDemo(count: number, size: number, animated: boolean): s
     </div>
     <section class="grid">${items}</section>
   </main>
+${siteFooter}
 </body>
 </html>`;
 }
@@ -1234,7 +1078,6 @@ function renderLagosPacksDemo(count: number, size: number, animated: boolean): s
         <figcaption>${escapeHtml(label)}</figcaption>
       </figure>`;
   }).join('');
-  const oppositeMode = animated ? '' : '&animated=1';
 
   return `<!doctype html>
 <html lang="en">
@@ -1243,131 +1086,20 @@ function renderLagosPacksDemo(count: number, size: number, animated: boolean): s
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Lagos Danfo demo</title>
   <style>
-    :root {
-      color-scheme: light;
-      --canvas: #f8f7ef;
-      --ink: #111827;
-      --green: #008753;
-      --deep-green: #075f3a;
-      --yellow: #f5c51b;
-      --line: rgba(17, 24, 39, 0.16);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--canvas);
-      color: var(--ink);
-      font: 14px/1.45 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-    .shell {
-      width: min(1480px, calc(100vw - 48px));
-      margin: 0 auto;
-      padding: 34px 0 48px;
-    }
-    header {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 24px;
-      align-items: end;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 24px;
-      margin-bottom: 24px;
-    }
-    h1 {
-      margin: 0;
-      font-size: clamp(34px, 5vw, 82px);
-      line-height: 0.92;
-      letter-spacing: 0;
-      max-width: 760px;
-    }
-    .meta {
-      margin: 14px 0 0;
-      max-width: 650px;
-      color: rgba(17, 24, 39, 0.68);
-      font-size: 16px;
-    }
-    .controls {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-    .controls a {
-      color: var(--ink);
-      text-decoration: none;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 9px 13px;
-      background: rgba(255,255,255,0.34);
-      font-weight: 650;
-    }
-    .swatches {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 28px;
-    }
-    .swatches span {
-      width: 42px;
-      height: 42px;
-      border: 1px solid rgba(17,24,39,0.08);
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(${Math.max(size + 34, 116)}px, 1fr));
-      gap: 14px;
-    }
-    figure {
-      margin: 0;
-      min-width: 0;
-      background: rgba(255, 255, 255, 0.44);
-      border: 1px solid rgba(17, 24, 39, 0.08);
-      border-radius: 8px;
-      padding: 12px;
-      display: grid;
-      place-items: center;
-      gap: 9px;
-      box-shadow: 0 1px 0 rgba(17, 24, 39, 0.04);
-    }
-    .avatar {
-      width: ${size}px;
-      height: ${size}px;
-      display: grid;
-      place-items: center;
-    }
-    .avatar svg {
-      display: block;
-      width: ${size}px;
-      height: ${size}px;
-    }
-    figcaption {
-      width: 100%;
-      color: rgba(17, 24, 39, 0.56);
-      font: 10px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace;
-      text-align: center;
-      overflow-wrap: anywhere;
-      min-height: 26px;
-    }
-    @media (max-width: 760px) {
-      .shell { width: min(100vw - 24px, 1480px); padding-top: 22px; }
-      header { grid-template-columns: 1fr; align-items: start; }
-      .controls { justify-content: flex-start; }
-      .swatches span { width: 34px; height: 34px; }
-    }
+    ${galleryStyles(size)}
   </style>
+<style>${siteNavStyles}
+${siteFooterStyles}</style>
 </head>
-<body>
+<body id="top">
+  ${siteNav()}
   <main class="shell">
     <header>
       <div>
         <h1>Lagos Danfo</h1>
-        <p class="meta">${count} generated avatars using the Lagos Danfo pack. Local review page only, rendered directly from core so you can scan the pack before we treat the Figma plugin visuals as approved.</p>
+        <p class="meta">Yellow and black stripes inspired by Lagos danfo buses.</p>
       </div>
-      <nav class="controls" aria-label="Demo controls">
-        <a href="/lagos-packs?count=72&size=96${animated ? '&animated=1' : ''}">72</a>
-        <a href="/lagos-packs?count=144&size=80${animated ? '&animated=1' : ''}">144</a>
-        <a href="/lagos-packs?count=${count}&size=${size}${oppositeMode}">${animated ? 'Static' : 'Animated'}</a>
-      </nav>
+      ${galleryControls(count, size, animated)}
     </header>
     <div class="swatches" aria-label="Lagos Danfo palette">
       <span style="background:#111827"></span>
@@ -1378,6 +1110,7 @@ function renderLagosPacksDemo(count: number, size: number, animated: boolean): s
     </div>
     <section class="grid">${items}</section>
   </main>
+${siteFooter}
 </body>
 </html>`;
 }
@@ -1418,7 +1151,6 @@ function renderNairobiPacksDemo(count: number, size: number, animated: boolean):
         <figcaption>${escapeHtml(label)}</figcaption>
       </figure>`;
   }).join('');
-  const oppositeMode = animated ? '' : '&animated=1';
 
   return `<!doctype html>
 <html lang="en">
@@ -1427,132 +1159,20 @@ function renderNairobiPacksDemo(count: number, size: number, animated: boolean):
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Nairobi Matatu demo</title>
   <style>
-    :root {
-      color-scheme: light;
-      --canvas: #f7f1e3;
-      --ink: #101820;
-      --green: #12d977;
-      --red: #ff2d55;
-      --blue: #2f80ed;
-      --yellow: #ffd23f;
-      --line: rgba(16, 24, 32, 0.16);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--canvas);
-      color: var(--ink);
-      font: 14px/1.45 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-    .shell {
-      width: min(1480px, calc(100vw - 48px));
-      margin: 0 auto;
-      padding: 34px 0 48px;
-    }
-    header {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 24px;
-      align-items: end;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 24px;
-      margin-bottom: 24px;
-    }
-    h1 {
-      margin: 0;
-      font-size: clamp(34px, 5vw, 82px);
-      line-height: 0.92;
-      letter-spacing: 0;
-      max-width: 780px;
-    }
-    .meta {
-      margin: 14px 0 0;
-      max-width: 690px;
-      color: rgba(16, 24, 32, 0.66);
-      font-size: 16px;
-    }
-    .controls {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-    .controls a {
-      color: var(--ink);
-      text-decoration: none;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 9px 13px;
-      background: rgba(255,255,255,0.48);
-      font-weight: 650;
-    }
-    .swatches {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 28px;
-    }
-    .swatches span {
-      width: 42px;
-      height: 42px;
-      border: 1px solid rgba(16,24,32,0.12);
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(${Math.max(size + 34, 116)}px, 1fr));
-      gap: 14px;
-    }
-    figure {
-      margin: 0;
-      min-width: 0;
-      background: rgba(255, 255, 255, 0.44);
-      border: 1px solid rgba(16, 24, 32, 0.08);
-      border-radius: 8px;
-      padding: 12px;
-      display: grid;
-      place-items: center;
-      gap: 9px;
-      box-shadow: 0 1px 0 rgba(16, 24, 32, 0.04);
-    }
-    .avatar {
-      width: ${size}px;
-      height: ${size}px;
-      display: grid;
-      place-items: center;
-    }
-    .avatar svg {
-      display: block;
-      width: ${size}px;
-      height: ${size}px;
-    }
-    figcaption {
-      width: 100%;
-      color: rgba(16, 24, 32, 0.56);
-      font: 10px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace;
-      text-align: center;
-      overflow-wrap: anywhere;
-      min-height: 26px;
-    }
-    @media (max-width: 760px) {
-      .shell { width: min(100vw - 24px, 1480px); padding-top: 22px; }
-      header { grid-template-columns: 1fr; align-items: start; }
-      .controls { justify-content: flex-start; }
-      .swatches span { width: 34px; height: 34px; }
-    }
+    ${galleryStyles(size)}
   </style>
+<style>${siteNavStyles}
+${siteFooterStyles}</style>
 </head>
-<body>
+<body id="top">
+  ${siteNav()}
   <main class="shell">
     <header>
       <div>
         <h1>Nairobi Matatu</h1>
-        <p class="meta">${count} generated avatars using the Nairobi Matatu pack. Local review page only, focused on route stickers, yellow matatu stripes, Kenya flag color, and restrained shuka details.</p>
+        <p class="meta">Route stickers, matatu stripes and Kenyan flag colours.</p>
       </div>
-      <nav class="controls" aria-label="Demo controls">
-        <a href="/nairobi-packs?count=72&size=96${animated ? '&animated=1' : ''}">72</a>
-        <a href="/nairobi-packs?count=144&size=80${animated ? '&animated=1' : ''}">144</a>
-        <a href="/nairobi-packs?count=${count}&size=${size}${oppositeMode}">${animated ? 'Static' : 'Animated'}</a>
-      </nav>
+      ${galleryControls(count, size, animated)}
     </header>
     <div class="swatches" aria-label="Nairobi Matatu palette">
       <span style="background:#101820"></span>
@@ -1564,6 +1184,7 @@ function renderNairobiPacksDemo(count: number, size: number, animated: boolean):
     </div>
     <section class="grid">${items}</section>
   </main>
+${siteFooter}
 </body>
 </html>`;
 }
@@ -1610,7 +1231,6 @@ function renderCommandCenterPacksDemo(count: number, size: number, animated: boo
     packs: ['command-center'],
     paletteId,
   });
-  const oppositeMode = animated ? '' : '&animated=1';
 
   return `<!doctype html>
 <html lang="en">
@@ -1619,71 +1239,7 @@ function renderCommandCenterPacksDemo(count: number, size: number, animated: boo
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Command Center demo</title>
   <style>
-    :root {
-      color-scheme: light;
-      --canvas: #f7f8fa;
-      --ink: #111827;
-      --muted: rgba(17, 24, 39, 0.64);
-      --line: rgba(17, 24, 39, 0.14);
-      --panel: rgba(255, 255, 255, 0.72);
-      --blue: #cbd5e1;
-      --green: #8fb7a2;
-      --amber: #b7c3d0;
-      --violet: #3b5b8f;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background:
-        linear-gradient(rgba(17, 24, 39, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(17, 24, 39, 0.04) 1px, transparent 1px),
-        var(--canvas);
-      background-size: 32px 32px;
-      color: var(--ink);
-      font: 14px/1.45 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-    .shell {
-      width: min(1480px, calc(100vw - 48px));
-      margin: 0 auto;
-      padding: 34px 0 48px;
-    }
-    header {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 24px;
-      align-items: end;
-      border-bottom: 1px solid var(--line);
-      padding-bottom: 24px;
-      margin-bottom: 24px;
-    }
-    h1 {
-      margin: 0;
-      font-size: clamp(34px, 5vw, 82px);
-      line-height: 0.92;
-      letter-spacing: 0;
-      max-width: 800px;
-    }
-    .meta {
-      margin: 14px 0 0;
-      max-width: 690px;
-      color: var(--muted);
-      font-size: 16px;
-    }
-    .controls {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-    .controls a {
-      color: var(--ink);
-      text-decoration: none;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 9px 13px;
-      background: rgba(255,255,255,0.68);
-      font-weight: 650;
-    }
+    ${galleryStyles(size)}
     .tabs {
       display: inline-flex;
       gap: 4px;
@@ -1694,7 +1250,7 @@ function renderCommandCenterPacksDemo(count: number, size: number, animated: boo
       background: rgba(255,255,255,0.62);
     }
     .tab {
-      appearance: none;
+      appearance: none; min-height: 44px;
       border: 0;
       border-radius: 999px;
       padding: 9px 15px;
@@ -1706,37 +1262,9 @@ function renderCommandCenterPacksDemo(count: number, size: number, animated: boo
     }
     .tab[aria-selected="true"] {
       color: #f8fafc;
-      background: var(--ink);
+      background: var(--accent);
     }
     .tab-panel[hidden] { display: none; }
-    .swatches {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 28px;
-    }
-    .swatches span {
-      width: 42px;
-      height: 42px;
-      border: 1px solid rgba(17,24,39,0.1);
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(${Math.max(size + 34, 116)}px, 1fr));
-      gap: 14px;
-    }
-    figure {
-      margin: 0;
-      min-width: 0;
-      background: var(--panel);
-      border: 1px solid rgba(17, 24, 39, 0.08);
-      border-radius: 8px;
-      padding: 12px;
-      display: grid;
-      place-items: center;
-      gap: 9px;
-      box-shadow: 0 1px 0 rgba(17, 24, 39, 0.04);
-    }
     .use-cases {
       display: grid;
       grid-template-columns: 300px minmax(0, 1fr);
@@ -1877,48 +1405,22 @@ function renderCommandCenterPacksDemo(count: number, size: number, animated: boo
       display: grid;
       gap: 8px;
     }
-    .avatar {
-      width: ${size}px;
-      height: ${size}px;
-      display: grid;
-      place-items: center;
-    }
-    .avatar svg {
-      display: block;
-      width: ${size}px;
-      height: ${size}px;
-    }
-    figcaption {
-      width: 100%;
-      color: rgba(17, 24, 39, 0.56);
-      font: 10px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace;
-      text-align: center;
-      overflow-wrap: anywhere;
-      min-height: 26px;
-    }
-    @media (max-width: 760px) {
-      .shell { width: min(100vw - 24px, 1480px); padding-top: 22px; }
-      header { grid-template-columns: 1fr; align-items: start; }
-      .controls { justify-content: flex-start; }
-      .swatches span { width: 34px; height: 34px; }
-      .use-cases,
-      .split,
-      .product-grid { grid-template-columns: 1fr; }
+    @media (max-width: 960px) {
+      .use-cases, .split, .product-grid { grid-template-columns: minmax(0, 1fr); }
     }
   </style>
+<style>${siteNavStyles}
+${siteFooterStyles}</style>
 </head>
-<body>
+<body id="top">
+  ${siteNav()}
   <main class="shell">
     <header>
       <div>
         <h1>Command Center</h1>
-        <p class="meta">${count} generated avatars using the Command Center pack. Local review page only, rendered directly from core so you can scan abstract SaaS system tokens before it goes into the Figma plugin.</p>
+        <p class="meta">Geometric avatars for workspaces, teams and integrations.</p>
       </div>
-      <nav class="controls" aria-label="Demo controls">
-        <a href="/command-center-packs?count=72&size=96${animated ? '&animated=1' : ''}">72</a>
-        <a href="/command-center-packs?count=144&size=80${animated ? '&animated=1' : ''}">144</a>
-        <a href="/command-center-packs?count=${count}&size=${size}${oppositeMode}">${animated ? 'Static' : 'Animated'}</a>
-      </nav>
+      ${galleryControls(count, size, animated)}
     </header>
     <div class="swatches" aria-label="Command Center palette">
       <span style="background:#111827"></span>
@@ -2092,6 +1594,7 @@ function renderCommandCenterPacksDemo(count: number, size: number, animated: boo
       });
     });
   </script>
+${siteFooter}
 </body>
 </html>`;
 }

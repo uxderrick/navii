@@ -4,7 +4,7 @@
  * Posts messages to main thread (code.ts) to mutate the Figma document.
  */
 
-import { createAvatar, build as buildAvatar, BUILT_IN_PACKS, selectAvatar } from '@usenavii/core';
+import { createAvatar, build as buildAvatar, BUILT_IN_PACKS, PROFESSION_GROUPS, selectAvatar } from '@usenavii/core';
 import type { AvatarOptions, BuildSpec, Pack } from '@usenavii/core';
 
 // ---------- constants ----------
@@ -49,7 +49,7 @@ console.log('[navii] ui.ts loaded');
 // ---------- offline awareness ----------
 // `navigator.onLine` is best-effort (false negatives possible) but gives us a
 // fast, library-free way to short-circuit and notify the user instead of
-// failing silently when the avatar/license fetch would otherwise time out.
+// failing silently when the avatar fetch would otherwise time out.
 function isOffline(): boolean {
   return typeof navigator !== 'undefined' && navigator.onLine === false;
 }
@@ -115,6 +115,7 @@ interface MascotPresetUI {
   seed?: string;
   buildSpec?: BuildSpec;
   packs?: string[];
+  job?: string;
   style?: 'masc' | 'femme' | 'neutral';
   mood?: 'happy' | 'serious' | 'sleepy' | 'wink';
   paletteId?: string;
@@ -197,6 +198,8 @@ function currentSeedOptions(): AvatarOptions {
     enabled.includes(seedState.packFocus)
   ) {
     opts.packs = [seedState.packFocus];
+    const job = $<HTMLSelectElement>('profession').value;
+    if (seedState.packFocus === 'professions' && job) opts.job = job;
     // Style hint only meaningful when a pack is active.
     if (seedState.style) opts.style = seedState.style;
   }
@@ -221,7 +224,7 @@ function renderSeedPreview() {
 function currentBuildOptions(size = 200, animated = true): AvatarOptions {
   const opts: AvatarOptions = { size };
   if (animated) opts.animated = true;
-  if (buildSpec.palette === 'brand' && brandPalette && isPaid()) {
+  if (buildSpec.palette === 'brand' && brandPalette) {
     opts.palette = brandPalette;
   }
   return opts;
@@ -277,10 +280,7 @@ function renderSwatchGrid(
     sw.addEventListener('click', () => onPick(id));
     grid.appendChild(sw);
   }
-  // Brand swatch — only inline when Pro + brand set. Otherwise the explicit
-  // "Brand palette" button below the grid handles the CTA (more pronounced
-  // for free users + first-time Pro setup).
-  if (brandPalette && isPaid()) {
+  if (brandPalette) {
     const brandSw = document.createElement('div');
     brandSw.className = 'swatch brand-set' + (selectedId === 'brand' ? ' active' : '');
     brandSw.style.background = `linear-gradient(135deg, ${brandPalette.bodyFrom}, ${brandPalette.bodyTo})`;
@@ -291,21 +291,8 @@ function renderSwatchGrid(
 }
 
 function updateBrandUi() {
-  const freeSec = document.getElementById('free-brand-section');
-  const proBrandSec = document.getElementById('pro-brand-section');
-  const proCustomSec = document.getElementById('pro-custom-section');
-  if (!freeSec || !proBrandSec || !proCustomSec) return;
-  if (isPaid()) {
-    freeSec.style.display = 'none';
-    proBrandSec.style.display = 'block';
-    proCustomSec.style.display = 'block';
-    fetchBrandColors();
-    renderBrandSwatches();
-  } else {
-    freeSec.style.display = 'block';
-    proBrandSec.style.display = 'none';
-    proCustomSec.style.display = 'none';
-  }
+  fetchBrandColors();
+  renderBrandSwatches();
 }
 
 function renderSeedPalettes(opts: { skipBrand?: boolean } = {}) {
@@ -398,12 +385,7 @@ function pushRecent(seed: string) {
 
 // ---------- snippet generation ----------
 const API_BASE = 'https://api.navii.dev';
-// Checkout URL. Points at our own /checkout route (powered by @polar-sh/hono)
-// which redirects to Polar with the product preselected. Lets us swap payment
-// providers later without re-publishing the plugin.
-const POLAR_PURCHASE_URL = `${API_BASE}/checkout`;
-
-// ---------- Brand palette (Pro) ----------
+// ---------- Brand palette ----------
 //
 // Pulls color variables from the user's Figma file → designer picks one →
 // plugin derives a full palette around it (lighter shade for gradient top,
@@ -601,118 +583,6 @@ function handlePrefsList(prefs: Record<string, unknown>) {
   renderSeedPreview();
 }
 
-// ---------- License state ----------
-interface LicenseStatus {
-  ok: boolean;
-  plan?: 'pro';
-  email?: string;
-}
-let licenseStatus: LicenseStatus = { ok: false };
-
-function isPaid(): boolean {
-  return licenseStatus.ok && licenseStatus.plan === 'pro';
-}
-
-function updateProPill() {
-  const pill = document.getElementById('pro-pill');
-  const label = document.getElementById('pro-pill-label');
-  if (!pill || !label) return;
-  if (isPaid()) {
-    pill.classList.add('unlocked');
-    pill.title = `Pro unlocked${licenseStatus.email ? ` (${licenseStatus.email})` : ''}. Click to view account / sign out.`;
-    label.textContent = 'Pro';
-  } else {
-    pill.classList.remove('unlocked');
-    pill.title = 'Unlock Navii Pro';
-    label.textContent = 'Upgrade';
-  }
-  // Sync the upgrade-modal Pro footer too — visible only when Pro.
-  const card = document.getElementById('upgrade-modal-card');
-  const emailEl = document.getElementById('modal-pro-email');
-  if (card) card.classList.toggle('is-pro', isPaid());
-  if (emailEl) emailEl.textContent = licenseStatus.email ? `Signed in as ${licenseStatus.email}` : 'Pro license active on this device';
-}
-
-function openUpgradeModal() {
-  const modal = document.getElementById('upgrade-modal');
-  if (modal) modal.classList.add('show');
-  // Always open on the buy view — the key view is a deliberate next step.
-  setUpgradeModalView('buy');
-  // Populate cast w/ animated mini Naviis on open.
-  const cast = document.getElementById('upgrade-cast');
-  if (cast && cast.children.length === 0) {
-    const seeds = ['aria', 'milo', 'nova', 'kai', 'sage'];
-    for (const seed of seeds) {
-      const tile = document.createElement('div');
-      tile.className = 'cast-tile';
-      setSvgPreview(tile, createAvatar(seed, { size: 44, animated: true }));
-      cast.appendChild(tile);
-    }
-  }
-  // Populate feature icons with mini avatars (replaces emoji glyphs). Each
-  // <li data-seed="..."> gets a tiny seeded avatar so the row reads as Navii
-  // itself rather than generic emoji art.
-  const featureLis = Array.from(document.querySelectorAll<HTMLLIElement>('.upgrade-features li'));
-  for (const li of featureLis) {
-    const icon = li.querySelector<HTMLElement>('.upgrade-feat-icon');
-    if (!icon || icon.firstChild) continue; // already populated
-    const seed = li.getAttribute('data-seed') || 'navii';
-    setSvgPreview(icon, createAvatar(seed, { size: 28 }));
-  }
-  // Reset carousel to slide 0 on each open.
-  setUpgradeCarouselSlide(0);
-}
-
-let upgradeCarouselSlide = 0;
-function setUpgradeCarouselSlide(idx: number) {
-  upgradeCarouselSlide = idx;
-  const slides = document.getElementById('upgrade-slides');
-  if (slides) slides.style.transform = `translateX(${-idx * 100}%)`;
-  const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('.upgrade-dot'));
-  for (const d of dots) {
-    const i = Number.parseInt(d.getAttribute('data-slide') ?? '0', 10);
-    d.classList.toggle('active', i === idx);
-  }
-}
-
-function closeUpgradeModal() {
-  const modal = document.getElementById('upgrade-modal');
-  if (modal) modal.classList.remove('show');
-  const status = document.getElementById('modal-status');
-  if (status) { status.textContent = ''; status.className = 'modal-status'; }
-  // Reset to buy view so next open starts clean.
-  setUpgradeModalView('buy');
-}
-
-function setUpgradeModalView(view: 'buy' | 'key') {
-  const card = document.getElementById('upgrade-modal-card');
-  if (card) card.setAttribute('data-view', view);
-  if (view === 'key') {
-    const input = document.getElementById('modal-key-input') as HTMLInputElement | null;
-    if (input) {
-      // Defer focus past the layout swap.
-      setTimeout(() => input.focus(), 60);
-    }
-  } else {
-    const status = document.getElementById('modal-status');
-    if (status) { status.textContent = ''; status.className = 'modal-status'; }
-  }
-}
-
-function setLicenseStatus(s: LicenseStatus) {
-  licenseStatus = s;
-  updateProPill();
-  // Re-render palettes + packs — locked states depend on Pro status.
-  if (document.getElementById('palette-swatches')) {
-    renderSeedPalettes();
-    renderBuildPalettes();
-  }
-  if (document.getElementById('pack-grid')) {
-    renderPackGrid();
-  }
-  if (s.ok) closeUpgradeModal();
-}
-
 interface VariableEntry {
   id: string;
   name: string;
@@ -725,7 +595,7 @@ let brandColors: VariableEntry[] = [];
 let brandColorsFetched = false;
 
 function fetchBrandColors() {
-  if (!isPaid() || brandColorsFetched) return;
+  if (brandColorsFetched) return;
   brandColorsFetched = true;
   parent.postMessage({ pluginMessage: { type: 'list-variables' } }, '*');
 }
@@ -991,6 +861,10 @@ function currentPreviewUrl(): string {
   const seed = $<HTMLInputElement>('seed-input').value.trim() || 'alice';
   const opts = currentSeedOptions();
   const parts: string[] = [];
+  if (opts.job) parts.push('job=' + encodeURIComponent(opts.job));
+  if (opts.packs) parts.push('packs=' + opts.packs.map(encodeURIComponent).join(','));
+  if (opts.mood) parts.push('mood=' + opts.mood);
+  if (opts.style) parts.push('style=' + opts.style);
   if (opts.size) parts.push(`size=${opts.size}`);
   if (opts.paletteId) parts.push(`palette=${encodeURIComponent(opts.paletteId)}`);
   if (typeof opts.background === 'string' && opts.background) parts.push(`background=${opts.background}`);
@@ -1004,7 +878,10 @@ function buildSnippet(format: string): string {
   switch (format) {
     case 'url':   return url;
     case 'html':  return `<img src="${url}" alt="Avatar" />`;
-    case 'react': return `import { Navii } from '@usenavii/react';\n\n<Navii seed="${seed}" size={${seedState.size}} />`;
+    case 'react': {
+      const job = currentSeedOptions().job;
+      return `import { Navii } from '@usenavii/react';\n\n<Navii seed="${seed}" size={${seedState.size}}${job ? ' job="' + job + '"' : ''} />`;
+    }
     case 'vue':   return `<img src="${url}" alt="Avatar" />`;
     case 'swift': return `let url = URL(string: "${url}")!`;
     case 'curl':  return `curl -o avatar.svg '${url}'`;
@@ -1143,12 +1020,10 @@ function renderPackGrid() {
   for (const pack of BUILT_IN_PACKS) {
     const available = isPackAvailable(pack);
     const active = enabledPackIds.has(pack.id);
-    const locked = !isPaid();
 
     const tile = document.createElement('button');
     tile.className = 'pack-tile';
     if (active) tile.classList.add('active');
-    if (locked) tile.classList.add('locked');
     if (!available) tile.classList.add('coming');
 
     // Coming-soon badge (top-left)
@@ -1184,9 +1059,6 @@ function renderPackGrid() {
     name.appendChild(countSpan);
     tile.appendChild(name);
 
-    // Always open the details modal on click — even for locked (free) users.
-    // We want free users to SEE what they're missing (samples, count, style
-    // hints). The paywall fires only when they actually try to enable.
     tile.addEventListener('click', () => {
       if (!available) return; // 'coming soon' packs stay inert
       openPackModal(pack);
@@ -1329,21 +1201,9 @@ function openPackModal(pack: Pack) {
 
   const toggleBtn = document.createElement('button');
   const isActive = enabledPackIds.has(pack.id);
-  const locked = !isPaid();
   toggleBtn.className = `pack-modal-toggle ${isActive ? 'disable' : 'enable'}`;
-  if (locked && !isActive) toggleBtn.classList.add('locked');
-  // Label hints at the paywall for free users so the click is informed.
-  toggleBtn.textContent = isActive
-    ? 'Disable pack'
-    : locked
-    ? 'Unlock with Pro'
-    : 'Enable pack';
+  toggleBtn.textContent = isActive ? 'Disable pack' : 'Enable pack';
   toggleBtn.addEventListener('click', () => {
-    if (locked && !isActive) {
-      closePackModal();
-      openUpgradeModal();
-      return;
-    }
     togglePack(pack.id);
     closePackModal();
   });
@@ -1414,6 +1274,7 @@ function renderPackFocusRow() {
       ? seedState.packFocus
       : DEFAULT_PACK_FOCUS;
   seedState.packFocus = focus;
+  $('profession').hidden = focus !== 'professions';
 
   const makePill = (value: string, label: string) => {
     const pill = document.createElement('div');
@@ -1522,11 +1383,13 @@ function captureCurrentAvatar(name: string): MascotPresetUI {
       createdAt,
     };
   }
+  const job = currentSeedOptions().job;
   // Default: seed mode capture (Seed / Packs / Mascots tabs all use seed input)
   const seed = $<HTMLInputElement>('seed-input').value.trim() || 'alice';
   return {
     id, name, mode: 'seed',
     seed,
+    ...(job ? { job } : {}),
     ...(effectivePacks.length > 0 ? { packs: effectivePacks } : {}),
     ...(seedState.style ? { style: seedState.style } : {}),
     ...(seedState.mood ? { mood: seedState.mood } : {}),
@@ -1544,6 +1407,7 @@ function renderMascotPreviewSvg(p: MascotPresetUI): string {
   const seed = p.seed || 'alice';
   const opts: AvatarOptions = { size: 96 };
   if (p.packs && p.packs.length > 0) opts.packs = p.packs;
+  if (p.job) opts.job = p.job;
   if (p.style) opts.style = p.style;
   if (p.mood) opts.mood = p.mood;
   if (p.paletteId) opts.paletteId = p.paletteId;
@@ -1656,6 +1520,7 @@ function insertMascot(p: MascotPresetUI, force: 'insert' | 'fill') {
   const seed = p.seed || 'alice';
   const opts: AvatarOptions = { size: 96 };
   if (p.packs && p.packs.length > 0) opts.packs = p.packs;
+  if (p.job) opts.job = p.job;
   if (p.style) opts.style = p.style;
   if (p.mood) opts.mood = p.mood;
   if (p.paletteId) opts.paletteId = p.paletteId;
@@ -1697,6 +1562,8 @@ function currentBuildOptionsFromSpec(_spec: BuildSpec, _preset: MascotPresetUI):
  * presets) and loads into Build tab's manual pickers.
  */
 function editMascot(p: MascotPresetUI) {
+  // The manual Build tab cannot represent a profession overlay.
+  if (p.mode === 'seed' && (p.job || p.packs?.includes('professions'))) return loadMascot(p);
   let spec: BuildSpec;
   if (p.mode === 'build' && p.buildSpec) {
     spec = { ...p.buildSpec };
@@ -1773,6 +1640,7 @@ function loadMascot(p: MascotPresetUI) {
     return;
   }
   // seed mode
+  $<HTMLSelectElement>('profession').value = p.job ?? '';
   if (p.seed) $<HTMLInputElement>('seed-input').value = p.seed;
   if (p.paletteId !== undefined) seedState.seedPaletteId = p.paletteId;
   else seedState.seedPaletteId = '';
@@ -1816,14 +1684,8 @@ function loadMascot(p: MascotPresetUI) {
 //
 // Opened from "+ Add to library" link in Seed / Build (and from the Mascots
 // tab's primary button). Asks for a name + shows a live thumbnail of the
-// avatar currently configured in the active tab. Pro-only — non-Pro click
-// opens the upgrade modal instead.
-
+// avatar currently configured in the active tab.
 function openSaveMascotModal() {
-  if (!isPaid()) {
-    openUpgradeModal();
-    return;
-  }
   const overlay = document.getElementById('save-mascot-modal');
   if (!overlay) return;
   // Render live thumbnail using whichever tab the user is in.
@@ -1863,11 +1725,6 @@ function submitSaveMascotModal() {
     input?.focus();
     return;
   }
-  if (!isPaid()) {
-    closeSaveMascotModal();
-    openUpgradeModal();
-    return;
-  }
   const preset = captureCurrentAvatar(name);
   parent.postMessage({ pluginMessage: { type: 'preset-save', preset } }, '*');
   closeSaveMascotModal();
@@ -1893,37 +1750,6 @@ function bindMascotHandlers() {
     if (e.key === 'Enter') submitSaveMascotModal();
     if (e.key === 'Escape') closeSaveMascotModal();
   });
-}
-
-// ---------- Daily usage chip ----------
-function renderUsageChip(u: { count: number; limit: number; pro: boolean }) {
-  const chip = document.getElementById('usage-chip');
-  const txt = document.getElementById('usage-chip-text');
-  if (!chip || !txt) return;
-  chip.classList.remove('low', 'out', 'pro');
-  if (u.pro) {
-    chip.classList.add('pro');
-    txt.textContent = 'Pro · Unlimited';
-    chip.title = 'Pro license active — no daily limit.';
-    chip.onclick = null;
-    return;
-  }
-  const left = Math.max(0, u.limit - u.count);
-  txt.textContent = left === 0 ? `Daily limit reached` : `${left} of ${u.limit} left today`;
-  chip.title = left === 0
-    ? 'Daily insert budget used. Upgrade to Pro for unlimited inserts.'
-    : `Free tier: ${u.limit} inserts per day. Upgrade to Pro for unlimited.`;
-  if (left === 0) {
-    chip.classList.add('out');
-    chip.onclick = () => openUpgradeModal();
-  } else {
-    if (left <= 3) chip.classList.add('low');
-    chip.onclick = null;
-  }
-}
-
-function requestUsage() {
-  parent.postMessage({ pluginMessage: { type: 'usage-get' } }, '*');
 }
 
 // Build mode primary: rasterize PNG up-front so main thread can either fill
@@ -2053,27 +1879,9 @@ function init() {
       // be gone (silent drop).
       maybeApplyPendingBrandFromVariables();
     }
-    if (msg.type === 'license-status') {
-      setLicenseStatus(msg.license || { ok: false });
-      const status = document.getElementById('modal-status');
-      if (status) {
-        if (msg.license?.ok) {
-          status.textContent = 'Verified. Pro unlocked.';
-          status.className = 'modal-status ok';
-        } else if (status.textContent === 'Verifying…') {
-          status.textContent = 'Key invalid or already used.';
-          status.className = 'modal-status err';
-        }
-      }
-    }
     if (msg.type === 'presets') {
       presets = (msg.presets as MascotPresetUI[]) || [];
       renderMascotGrid();
-    }
-    if (msg.type === 'usage' || msg.type === 'usage-blocked') {
-      const u = msg.usage as { count: number; limit: number; pro: boolean };
-      renderUsageChip(u);
-      if (msg.type === 'usage-blocked') openUpgradeModal();
     }
     if (msg.type === 'onboarding-status') {
       handleOnboardingStatus(msg.seen === true);
@@ -2102,22 +1910,6 @@ function init() {
     }
   });
 
-  // Pro pill + upgrade modal wiring
-  $('pro-pill').addEventListener('click', () => {
-    // Free users get the buy flow. Pro users get the modal too, but it shows
-    // their email + Sign out button (so they can flip to free-mode for testing).
-    openUpgradeModal();
-  });
-  // Sign out — clears cached license + flips UI to free-tier mode.
-  document.getElementById('modal-sign-out')?.addEventListener('click', () => {
-    if (!confirm('Sign out of Pro? Your license key is preserved on Polar — you can re-verify any time.')) return;
-    parent.postMessage({ pluginMessage: { type: 'license-clear' } }, '*');
-    closeUpgradeModal();
-  });
-  $('modal-close').addEventListener('click', closeUpgradeModal);
-  document.getElementById('upgrade-modal')?.addEventListener('click', (e) => {
-    if ((e.target as HTMLElement).id === 'upgrade-modal') closeUpgradeModal();
-  });
   // Pack-detail modal: dismiss when clicking the overlay outside the card.
   document.getElementById('pack-modal')?.addEventListener('click', (e) => {
     if ((e.target as HTMLElement).id === 'pack-modal') closePackModal();
@@ -2127,70 +1919,9 @@ function init() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closePackModal();
   });
-  $('modal-buy').addEventListener('click', () => {
-    window.open(POLAR_PURCHASE_URL, '_blank');
-  });
-  $('modal-have-key').addEventListener('click', () => {
-    setUpgradeModalView('key');
-  });
-  // Carousel navigation — delegated handler on the slides wrapper.
-  // Catches clicks on dots (data-slide) + Next/Back buttons (data-target-slide).
-  const slidesHost = document.getElementById('upgrade-slides');
-  if (slidesHost) {
-    slidesHost.addEventListener('click', (e) => {
-      const target = e.target as HTMLElement;
-      const dot = target.closest('.upgrade-dot');
-      if (dot) {
-        const idx = Number.parseInt(dot.getAttribute('data-slide') ?? '0', 10);
-        setUpgradeCarouselSlide(idx);
-        return;
-      }
-      const nav = target.closest<HTMLElement>('[data-target-slide]');
-      if (nav) {
-        const idx = Number.parseInt(nav.getAttribute('data-target-slide') ?? '0', 10);
-        setUpgradeCarouselSlide(idx);
-      }
-    });
-  }
-  // Left/Right arrows step the carousel when modal is open + on buy view
-  document.addEventListener('keydown', (e) => {
-    const modal = document.getElementById('upgrade-modal');
-    const card = document.getElementById('upgrade-modal-card');
-    if (!modal || !modal.classList.contains('show')) return;
-    if (card?.getAttribute('data-view') !== 'buy') return;
-    if (e.key === 'ArrowRight') setUpgradeCarouselSlide(Math.min(1, upgradeCarouselSlide + 1));
-    else if (e.key === 'ArrowLeft') setUpgradeCarouselSlide(Math.max(0, upgradeCarouselSlide - 1));
-  });
-  $('modal-key-back').addEventListener('click', () => {
-    setUpgradeModalView('buy');
-  });
-  // Enter inside the key input also fires verify.
-  $<HTMLInputElement>('modal-key-input').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      $('modal-key-verify').click();
-    }
-  });
-  $('modal-key-verify').addEventListener('click', () => {
-    const key = $<HTMLInputElement>('modal-key-input').value.trim();
-    const status = document.getElementById('modal-status');
-    if (!key) {
-      if (status) { status.textContent = 'Paste a license key first.'; status.className = 'modal-status err'; }
-      return;
-    }
-    if (isOffline()) {
-      if (status) { status.textContent = 'You are offline. License verification needs a connection.'; status.className = 'modal-status err'; }
-      return;
-    }
-    if (status) { status.textContent = 'Verifying…'; status.className = 'modal-status'; }
-    parent.postMessage({ pluginMessage: { type: 'license-verify', key } }, '*');
-  });
-  updateProPill();
-
   // Brand wiring — brandPalette starts null. It hydrates when prefs-list
   // arrives (manual hex selections restore immediately) or when variables-list
   // arrives (Figma variable selections re-resolve against the fresh list).
-  $('brand-open-btn').addEventListener('click', openUpgradeModal);
 
   // Custom palette: color picker ↔ hex sync + apply
   const colorPicker = $<HTMLInputElement>('brand-color-picker');
@@ -2258,6 +1989,18 @@ function init() {
 
   parent.postMessage({ pluginMessage: { type: 'onboarding-get' } }, '*');
 
+  const picker = $<HTMLSelectElement>('profession');
+  for (const [label, roles] of Object.entries(PROFESSION_GROUPS)) {
+    const group = document.createElement('optgroup');
+    group.label = label;
+    for (const role of roles) {
+      const title = role === 'dj' ? 'DJ' : role.replace(/-/g, ' ').replace(/^it /, 'IT ').replace(/^./, c => c.toUpperCase());
+      group.appendChild(new Option(title, role));
+    }
+    picker.appendChild(group);
+  }
+  picker.addEventListener('change', renderSeedPreview);
+
   // Initial render
   $<HTMLInputElement>('seed-input').value = 'alice';
   renderSeedPalettes();
@@ -2274,17 +2017,8 @@ function init() {
   bindMoodHandlers();
   renderMoodRow();
   requestPresets();
-  requestUsage();
-  // Same race lesson as license-restore: pull enabled packs + UI prefs
-  // explicitly via figma.clientStorage. localStorage in the UI iframe is
-  // wiped by Figma between sessions, so any state saved there was being
-  // lost on every reopen.
   parent.postMessage({ pluginMessage: { type: 'packs-get' } }, '*');
   parent.postMessage({ pluginMessage: { type: 'prefs-get' } }, '*');
-  // Explicit pull of cached license — main thread also pushes on startup,
-  // but that race lost the message before the UI iframe attached its
-  // listener, so users had to re-enter their key on every plugin open.
-  parent.postMessage({ pluginMessage: { type: 'license-restore' } }, '*');
 }
 
 function handleOnboardingStatus(seen: boolean) {

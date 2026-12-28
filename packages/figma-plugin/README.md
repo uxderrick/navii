@@ -5,6 +5,7 @@ Drop deterministic Navii avatars into Figma. Same seed → same mascot.
 ## MVP features
 
 - **Seed mode** — type a user ID/email, get an avatar. Roll for random. Recent seeds saved.
+- **Professions** — enable Professions in Packs. In Seed, choose Professions under Showing from, then select one of 50 jobs. Automatic keeps the original 22 seeded roles.
 - **Build mode** — manual body/eyes/mouth/topper/palette picker. No seed needed.
 - **Bulk mode** — select layers, each layer's name becomes a seed. Avatars placed over each layer.
 - **URL handoff** — every inserted node tagged with `naviiUrl` + `naviiSeed` via plugin data. Sidebar shows the CDN URL after insert; engineers can copy it.
@@ -37,11 +38,10 @@ packages/figma-plugin/
 └── dist/                      # build output (gitignored)
 ```
 
+All packs, brand colors and saved mascots are free. There is no daily insert limit.
+
 ## Roadmap
 
-See parent `docs/private/backlog.md` and `docs/private/monetization.md` for Pro features.
-
-- [ ] Pro license unlock flow (server-validated)
 - [ ] Copy snippet (React/Vue/Swift/HTML)
 - [ ] Replace placeholder shapes (`avatar`/`user`/`profile` named layers)
 - [ ] Fit-to-shape (size avatar to selected ellipse)

@@ -95,7 +95,7 @@ export function renderBody(
   id: BodyShapeId,
   palette: Palette,
   gradId: string,
-  opts?: { flat?: boolean },
+  opts?: { flat?: boolean; sheenScale?: number },
 ): string {
   const d = BODY_PATHS[id];
   const a = ANCHORS[id];
@@ -116,9 +116,10 @@ export function renderBody(
       : `<path d="${d}" fill="url(#${gradId})" stroke="${outlineColor}" stroke-width="0.7" />`,
   );
   if (!flat) {
-    // Sheen — small light spot upper-left, scaled to body
+    const sheen = opts?.sheenScale ?? 1;
+    const x = a.cx - 12 * sheen;
     parts.push(
-      `<ellipse cx="${a.cx - 12}" cy="${a.eyeY - 14}" rx="11" ry="7" fill="#FFFFFF" opacity="0.22" transform="rotate(-18 ${a.cx - 12} ${a.eyeY - 14})" />`,
+      `<ellipse cx="${x}" cy="${a.eyeY - 14}" rx="${11 * sheen}" ry="${7 * sheen}" fill="#FFFFFF" opacity="0.22" transform="rotate(-18 ${x} ${a.eyeY - 14})" />`,
     );
   }
   return parts.join('');

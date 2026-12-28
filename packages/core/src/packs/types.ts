@@ -10,8 +10,8 @@
  * form `<packId>/<localId>` (e.g. `office/suit-body`) to guarantee no
  * collisions with base variants or other packs.
  *
- * Determinism: same `seed` + same enabled `packs` (order-insensitive, by id
- * set) produce byte-identical output. Enabling a new pack will shift seeds
+ * Determinism: same `seed` + same ordered list of enabled `packs`
+ * produce byte-identical output. Enabling a new pack will shift seeds
  * that previously rendered against the base pool — by design (that's the
  * "unlock" value).
  */

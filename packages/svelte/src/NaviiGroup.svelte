@@ -18,6 +18,8 @@
     mood,
     animated,
     packs,
+    job,
+    professionParts,
     styleHint,
     sanitize = false,
     alt,
@@ -39,6 +41,8 @@
     mood?: GroupOptions['mood'];
     animated?: boolean;
     packs?: readonly string[];
+    job?: string;
+    professionParts?: GroupOptions['professionParts'];
     styleHint?: StyleHint;
     sanitize?: boolean;
     alt?: string;
@@ -59,6 +63,8 @@
     if (mood !== undefined) opts.mood = mood;
     if (animated !== undefined) opts.animated = animated;
     if (packs !== undefined) opts.packs = packs;
+    if (job !== undefined) opts.job = job;
+    if (professionParts !== undefined) opts.professionParts = professionParts;
     if (styleHint !== undefined) opts.style = styleHint;
     return opts;
   });

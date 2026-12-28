@@ -13,6 +13,23 @@ function normalizeInstanceIds(markup: string): string {
 }
 
 describe('Navii', () => {
+  it('updates the body without changing the profession', () => {
+    const { container, rerender } = render(<Navii seed="abc" job="chef" as="img" />);
+    const before = container.querySelector('img')!.src;
+    rerender(<Navii seed="abc" job="chef" professionParts={{ body: 'tall' }} as="img" />);
+    const after = container.querySelector('img')!.src;
+    expect(after).not.toBe(before);
+    expect(decodeURIComponent(after)).toContain('data-profession="chef"');
+  });
+
+  it('updates the profession when only the title of the job changes', () => {
+    const { container, rerender } = render(<Navii seed="abc" job="chef" as="img" />);
+    const svg = () => decodeURIComponent(container.querySelector('img')!.src);
+    expect(svg()).toContain('data-profession="chef"');
+    rerender(<Navii seed="abc" job="Senior Frontend Engineer" as="img" />);
+    expect(svg()).toContain('data-profession="developer"');
+  });
+
   it('renders an inline <svg> by default (better-svg path)', async () => {
     const { container } = render(<Navii seed="abc" />);
     await waitFor(() => {

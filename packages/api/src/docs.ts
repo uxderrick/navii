@@ -1,3 +1,8 @@
+import { contributorsPage } from './contributors.js';
+import { codeStyles, copyButton, copyScript, highlightScript, syntaxColors } from './codeBlock.js';
+import { siteTheme } from './siteTheme.js';
+import { siteFooter, siteFooterStyles } from './siteFooter.js';
+import { siteNav, siteNavStyles } from './siteNav.js';
 /**
  * Documentation site served under /docs/*.
  *
@@ -9,6 +14,9 @@
  */
 
 import {
+  createAvatar,
+  PROFESSION_IDS,
+  type Profession,
   selectAvatar,
   renderAvatar,
   type AvatarSpec,
@@ -38,7 +46,7 @@ const SITE_BASE = process.env['NAVII_SITE_BASE'] ?? 'https://navii.dev';
 type CodeToHtmlOptions = Parameters<typeof codeToHtml>[1];
 type ShikiLang = CodeToHtmlOptions['lang'];
 
-const SHIKI_THEME = 'vitesse-dark';
+const SHIKI_THEME = 'github-light';
 const highlightedCode = new Map<string, Promise<string>>();
 const STATIC_CODE_BLOCK_RE = /<pre(?:\s+class="code")?><code>([\s\S]*?)<\/code><\/pre>/g;
 
@@ -55,9 +63,9 @@ const PAGES: DocPage[] = [
   { slug: 'quickstart',  section: 'Start',     title: 'Quickstart',          summary: 'Install and render your first avatar in 60 seconds.', body: pageQuickstart },
   { slug: 'concepts',    section: 'Start',     title: 'Concepts',            summary: 'Determinism, seeds, and the rules that make Navii work.', body: pageConcepts },
   { slug: 'recipes',     section: 'Start',     title: 'Recipes',             summary: 'Battle-tested patterns: SSR, fallbacks, galleries, React Native.', body: pageRecipes },
+  { slug: 'professions', section: 'Reference', title: 'Professions', summary: 'Choose an avatar by job title or role ID.', body: pageProfessions },
   { slug: 'parts',       section: 'Reference', title: 'Parts catalog',       summary: 'Every variant value, rendered.', body: pageParts },
   { slug: 'http-api',    section: 'Reference', title: 'HTTP API',            summary: 'Full endpoint reference for the hosted service.', body: pageHttpApi },
-  { slug: 'pro',         section: 'Reference', title: 'Navii Pro',           summary: 'License keys, Pro-only API options, and upgrade errors.', body: pagePro },
   { slug: 'rate-limits', section: 'Reference', title: 'Rate limits',         summary: 'Per-route quotas, why immutable caching makes Navii cheap to host.', body: pageRateLimits },
   { slug: 'sdk-core',    section: 'SDK',       title: '@usenavii/core',         summary: 'Engine functions, types, and advanced composition.', body: pageSdkCore },
   { slug: 'sdk-react',   section: 'SDK',       title: '@usenavii/react',        summary: 'React component with memoized rendering.', body: pageSdkReact },
@@ -70,6 +78,7 @@ const PAGES: DocPage[] = [
   { slug: 'sdk-flutter', section: 'SDK',       title: 'Flutter',                 summary: 'Flutter widgets and the Dart engine API.', body: pageSdkFlutter },
   { slug: 'deployment',  section: 'Operate',   title: 'Self-hosting',        summary: 'Docker, env vars, reverse proxy notes.', body: pageDeployment },
   { slug: 'changelog',   section: 'Operate',   title: 'Changelog',           summary: 'Version history and breaking changes.', body: pageChangelog },
+  { slug: 'contributors', section: 'Community', title: 'Contributors', summary: 'Meet the people behind Navii and learn how to contribute.', body: () => contributorsPage(API_BASE) },
 ];
 
 export function isDocSlug(slug: string): boolean {
@@ -95,15 +104,18 @@ export function docSlugs(): readonly string[] {
 // ────────────────────────────────────────────────────────────────────────────
 // shell
 
-async function codeBlock(source: string, lang: ShikiLang): Promise<string> {
+export async function codeBlock(source: string, lang: ShikiLang): Promise<string> {
   const code = source.trim();
   const key = `${SHIKI_THEME}:${lang}:${code}`;
   let highlighted = highlightedCode.get(key);
   if (!highlighted) {
-    highlighted = codeToHtml(code, { lang, theme: SHIKI_THEME });
+    highlighted = codeToHtml(code, { lang, theme: SHIKI_THEME, colorReplacements: syntaxColors });
     highlightedCode.set(key, highlighted);
   }
-  return highlighted;
+  return `<div class="code-block"${lang === 'text' ? ' data-plain' : ''} data-code-block>
+    <div class="code-toolbar">${copyButton}</div>
+    ${await highlighted}
+  </div>`;
 }
 
 async function highlightStaticCodeBlocks(content: string): Promise<string> {
@@ -134,7 +146,7 @@ function inferCodeLanguage(source: string): ShikiLang {
   if (!code) return 'text';
   if (/^[{\[]/.test(code)) return 'json';
   if (/^HTTP\/\d|^(GET|POST|PUT|PATCH|DELETE)\s/m.test(code)) return 'http';
-  if (/^(npm|pnpm|yarn|docker|curl)\s|^#\s/m.test(code)) return 'bash';
+  if (/^(npm|pnpm|yarn|docker|curl|flutter)\s|^#\s/m.test(code)) return 'bash';
   if (/^https?:\/\//.test(code)) return 'text';
   if (/^(raw:|encoded:|Cache-Control:|\d)/.test(code)) return 'text';
   if (/<\/?[A-Z][\w.:-]*|<\/?[a-z][\w.:-]*/.test(code)) return 'tsx';
@@ -166,8 +178,8 @@ function shell(title: string, content: string, currentSlug: string, summary: str
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>${pageTitle}</title>
 <meta name="description" content="${desc}" />
-<meta name="theme-color" content="#0a0a0b" />
-<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#fffefb" />
+<meta name="color-scheme" content="light" />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="${url}" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -198,24 +210,10 @@ ${styleBlock()}
 <!-- analytics (umami, self-hosted) -->
 <script defer src="https://analytics.uxderrick.com/script.js" data-website-id="9adc73e7-ce4c-454c-bd2c-663eca5c9abe"></script>
 </head>
-<body>
+<body id="top">
 <a class="skip-link" href="#main-content">Skip to content</a>
+${siteNav(true)}
 <div class="layout">
-
-  <nav class="top">
-    <a class="brand" href="${SITE_BASE}/">
-      <img src="/favicon.svg" alt="navii" />
-      <span>navii</span>
-      <span class="sep">/</span>
-      <span class="sub">docs</span>
-    </a>
-    <div class="links">
-      <a href="${SITE_BASE}/">landing</a>
-      <a href="/blog">blog</a>
-      <a href="https://github.com/uxderrick/navii">github</a>
-    </div>
-  </nav>
-
   <div class="docs">
     <aside class="sidebar">
       ${renderSidebar(currentSlug)}
@@ -229,167 +227,42 @@ ${styleBlock()}
       </nav>
     </main>
   </div>
-
-  <footer class="bottom">
-    <div>navii · deterministic avatars · open source · MIT</div>
-    <div><a href="/privacy">privacy</a> · <a href="/support">support</a> · <a href="https://github.com/uxderrick/navii">github</a> · <a href="/api">/api</a></div>
-  </footer>
-
 </div>
+${siteFooter}
 
 <script>
+${copyScript}
 (function () {
-  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const picker = document.getElementById('doc-page');
+  document.querySelectorAll('.sb-section').forEach(section => {
+    const group = document.createElement('optgroup');
+    group.label = section.querySelector('h5').textContent;
+    section.querySelectorAll('a').forEach(link => {
+      const current = link.hasAttribute('aria-current');
+      group.append(new Option(link.textContent, link.pathname, current, current));
+    });
+    picker.append(group);
+  });
+  picker.addEventListener('change', () => location.assign(picker.value));
+  window.addEventListener('pageshow', () => { picker.value = location.pathname; });
+  picker.classList.add('ready');
 
-  function svgIcon(kind) {
-    const svg = document.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 16 16');
-    svg.setAttribute('fill', 'none');
-    svg.setAttribute('stroke', 'currentColor');
-    svg.setAttribute('stroke-linecap', 'round');
-    svg.setAttribute('stroke-linejoin', 'round');
-    if (kind === 'check') {
-      svg.setAttribute('stroke-width', '1.6');
-      const p = document.createElementNS(SVG_NS, 'path');
-      p.setAttribute('d', 'M3 8.5l3.5 3.5L13 5');
-      svg.appendChild(p);
-    } else {
-      svg.setAttribute('stroke-width', '1.4');
-      const r = document.createElementNS(SVG_NS, 'rect');
-      r.setAttribute('x', '4'); r.setAttribute('y', '4');
-      r.setAttribute('width', '9'); r.setAttribute('height', '9');
-      r.setAttribute('rx', '1.5');
-      svg.appendChild(r);
-      const p = document.createElementNS(SVG_NS, 'path');
-      p.setAttribute('d', 'M3 11V3.5A1.5 1.5 0 0 1 4.5 2H11');
-      svg.appendChild(p);
-    }
-    return svg;
-  }
-
-  function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
-  function span(cls, text) { const s = document.createElement('span'); if (cls) s.className = cls; s.textContent = text; return s; }
-  function setButtonContent(btn, kind, label) {
-    clear(btn);
-    btn.appendChild(svgIcon(kind));
-    btn.appendChild(span('lbl', label));
-  }
-
-  function tokenize(src) {
-    const N = src.length;
-    const marks = new Array(N).fill(null);
-    const stamp = function (start, end, cls) {
-      for (let i = start; i < end; i++) if (marks[i] === null) marks[i] = cls;
-    };
-    const overwrite = function (start, end, cls) {
-      for (let i = start; i < end; i++) marks[i] = cls;
-    };
-
-    for (const m of src.matchAll(/'[^'\\n]*'|"[^"\\n]*"|\`[^\`]*\`/g)) {
-      stamp(m.index, m.index + m[0].length, 'tk-str');
-    }
-    for (const m of src.matchAll(/(\\/\\/[^\\n]*|#[^\\n]*)/g)) {
-      stamp(m.index, m.index + m[0].length, 'tk-comment');
-    }
-    for (const m of src.matchAll(/<\\/?[a-zA-Z][\\w-]*|\\/>/g)) {
-      stamp(m.index, m.index + m[0].length, 'tk-tag');
-    }
-    for (const m of src.matchAll(/\\b([a-zA-Z:][a-zA-Z\\d:_-]*)(?==)/g)) {
-      const prev = src[m.index - 1];
-      if (prev === '.' || prev === '\$') continue;
-      stamp(m.index, m.index + m[1].length, 'tk-attr');
-    }
-    for (const m of src.matchAll(/\\b(import|from|const|let|var|return|await|async|new|function|interface|type|export|default|extends|implements|of|in|true|false|null|undefined|class)\\b/g)) {
-      stamp(m.index, m.index + m[0].length, 'tk-keyword');
-    }
-    for (const m of src.matchAll(/(?:^|\\n)(GET|POST|PUT|PATCH|DELETE)\\b/g)) {
-      const off = m[0].length - m[1].length;
-      overwrite(m.index + off, m.index + off + m[1].length, 'tk-verb');
-    }
-    for (const m of src.matchAll(/\\b\\d+(?:\\.\\d+)?\\b/g)) {
-      stamp(m.index, m.index + m[0].length, 'tk-num');
-    }
-    for (const m of src.matchAll(/https?:\\/\\/[^\\s'"<>)]+/g)) {
-      const start = m.index;
-      const end = start + m[0].length;
-      const protoEnd = m[0].indexOf('//') + 2;
-      const slashAfter = m[0].indexOf('/', protoEnd);
-      const hostEnd = slashAfter < 0 ? end : start + slashAfter;
-      overwrite(start, hostEnd, 'tk-host');
-      const qIdx = m[0].indexOf('?');
-      const pathEndAbs = qIdx < 0 ? end : start + qIdx;
-      overwrite(hostEnd, pathEndAbs, 'tk-path');
-      if (qIdx >= 0) {
-        for (const q of m[0].slice(qIdx).matchAll(/([?&])([a-zA-Z][\\w-]*)(=)([^&\\s'"<>)]*)/g)) {
-          let cur = start + qIdx + q.index;
-          overwrite(cur, cur + q[1].length, 'tk-punct'); cur += q[1].length;
-          overwrite(cur, cur + q[2].length, 'tk-key');   cur += q[2].length;
-          overwrite(cur, cur + q[3].length, 'tk-punct'); cur += q[3].length;
-          const isNum = /^-?\\d+(\\.\\d+)?\$/.test(q[4]);
-          overwrite(cur, cur + q[4].length, isNum ? 'tk-num' : 'tk-val');
-        }
+  const sdk = document.getElementById('sdk-picker');
+  if (sdk) {
+    function showPackage() {
+      for (const panel of document.querySelectorAll('[data-sdk]')) {
+        panel.hidden = panel.dataset.sdk !== sdk.value;
       }
     }
-
-    const out = [];
-    let i = 0;
-    while (i < N) {
-      const cls = marks[i];
-      let j = i + 1;
-      while (j < N && marks[j] === cls) j++;
-      out.push({ cls: cls, text: src.slice(i, j) });
-      i = j;
-    }
-    return out;
+    sdk.hidden = false;
+    sdk.addEventListener('change', showPackage);
+    window.addEventListener('pageshow', showPackage);
+    showPackage();
   }
-
-  function paint(codeEl) {
-    const src = codeEl.textContent;
-    clear(codeEl);
-    for (const tok of tokenize(src)) {
-      if (tok.cls) codeEl.appendChild(span(tok.cls, tok.text));
-      else codeEl.appendChild(document.createTextNode(tok.text));
-    }
-  }
-
-  function makeButton(getText) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'copy-icon';
-    btn.setAttribute('aria-label', 'Copy code');
-    setButtonContent(btn, 'copy', 'copy');
-    btn.addEventListener('click', async function () {
-      try {
-        await navigator.clipboard.writeText(getText());
-        btn.classList.add('ok');
-        setButtonContent(btn, 'check', 'copied');
-        setTimeout(function () {
-          btn.classList.remove('ok');
-          setButtonContent(btn, 'copy', 'copy');
-        }, 1400);
-      } catch (e) {}
-    });
-    return btn;
-  }
-
-  function enhance() {
-    document.querySelectorAll('pre.code, pre.shiki').forEach(function (pre) {
-      if (pre.parentElement && pre.parentElement.classList.contains('code-block')) return;
-      const wrap = document.createElement('div');
-      wrap.className = 'code-block';
-      pre.parentNode.insertBefore(wrap, pre);
-      wrap.appendChild(pre);
-      const codeEl = pre.querySelector('code') || pre;
-      if (!pre.classList.contains('shiki')) paint(codeEl);
-      wrap.appendChild(makeButton(function () { return codeEl.textContent; }));
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', enhance);
-  } else {
-    enhance();
-  }
+  ${content.includes(' data-plain') ? `
+  ${highlightScript}
+  document.querySelectorAll('[data-plain] pre code').forEach(code => highlightCode(code, code.textContent));
+  ` : ''}
 })();
 </script>
 
@@ -638,11 +511,30 @@ await fs.writeFile(\`avatars/\${userId}.svg\`, svg);</code></pre>
 }
 
 function pageQuickstart(): string {
+  const packages = PAGES.filter(page => page.section === 'SDK').map(({ slug, title }) => ({
+    slug,
+    label: slug === 'sdk-core' ? 'Core (JS / TS)' : slug.slice(4).split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' '),
+    command: slug === 'sdk-flutter' ? 'flutter pub add usenavii'
+      : slug === 'sdk-react-native' ? 'npm i @usenavii/react-native react-native-svg'
+      : 'npm i ' + title,
+  }));
   return `
     <header class="page-head">
       <h1>Quickstart</h1>
-      <p class="lede">Three ways to render a deterministic Navii avatar. Pick the one that fits your stack — they all use the same engine, all produce the same SVG for the same seed.</p>
+      <p class="lede">Install a package or <a href="#hosted">use a hosted image URL</a>.</p>
     </header>
+
+    <section>
+      <h2 id="install">Install Navii</h2>
+      <select id="sdk-picker" aria-label="Choose a package" hidden>
+        ${packages.map(({ slug, label }) => `<option value="${slug}">${label}</option>`).join('')}
+      </select>
+      ${packages.map(({ slug, label, command }) => `
+        <div data-sdk="${slug}">
+          <pre class="code"><code>${command}</code></pre>
+          <a href="/docs/${slug}">Open the ${label} guide →</a>
+        </div>`).join('')}
+    </section>
 
     <section>
       <h2 id="hosted">Hosted (zero install)</h2>
@@ -656,7 +548,6 @@ function pageQuickstart(): string {
 
     <section>
       <h2 id="core">@usenavii/core (any JS runtime)</h2>
-      <pre class="code"><code>npm i @usenavii/core</code></pre>
       <pre class="code"><code>import { createAvatar } from '@usenavii/core';
 
 const svg = createAvatar(user.id, { size: 96 });
@@ -666,7 +557,6 @@ document.body.insertAdjacentHTML('beforeend', svg);</code></pre>
 
     <section>
       <h2 id="react">@usenavii/react</h2>
-      <pre class="code"><code>npm i @usenavii/react</code></pre>
       <pre class="code"><code>import { Navii } from '@usenavii/react';
 
 &lt;Navii seed={user.id} size={64} title={user.name} animated /&gt;</code></pre>
@@ -876,7 +766,7 @@ function pageHttpApi(): string {
     <section>
       <h2 id="compatibility">Compatibility promise</h2>
       <p>Every endpoint, query param, response format, and response header documented as of v0.24.x stays available on the hosted API. Existing URLs such as <code>${API_BASE}/avatar/alice</code> keep working unauthenticated.</p>
-      <p>Future Pro features are additive: they use <code>Authorization: Bearer &lt;polar_license_key&gt;</code> only when you request a Pro-only capability. Get a license at <a href="${SITE_BASE}/pro">${SITE_BASE}/pro</a>. The free API remains anonymous, and hosted free-tier rate limits will not tighten beyond the currently published limits.</p>
+      <p>All packs and avatar options are free. The published rate limits still apply.</p>
       <p class="note">Why so strict? Avatar responses use <code>cache-control: public, max-age=31536000, immutable</code>. Once a URL is in customer HTML, browsers and CDNs may hold it for a year. Navii treats those URLs as a public contract.</p>
     </section>
 
@@ -901,7 +791,9 @@ function pageHttpApi(): string {
           <tr><td><code>background</code></td><td>enum</td><td>seeded</td><td><code>none</code> · <code>solid</code> · <code>ring</code>.</td></tr>
           <tr><td><code>tileBg</code></td><td>color</td><td>none</td><td>Opaque circular fill behind avatar. Any CSS color (URL-encoded, e.g. <code>%23ffffff</code>) or <code>auto</code> to use the palette accent.</td></tr>
           <tr><td><code>mood</code></td><td>enum</td><td>seeded</td><td><code>neutral</code> · <code>happy</code> · <code>serious</code> · <code>sleepy</code> · <code>wink</code>. Overrides seed-derived eyes + mouth with a curated pair. Same seed + mood = byte-identical render.</td></tr>
-          <tr><td><code>packs</code></td><td>csv</td><td>none</td><td>Comma-separated pack ids — e.g. <code>halloween</code>, <code>office,mono</code>. Themed bodies, palettes, accessories. Unknown ids are silently skipped. Order doesn't affect cached output.</td></tr>
+          <tr><td><code>job</code></td><td>string</td><td>none</td><td><a href="/docs/professions">Professions</a> (free). A title such as <code>Senior Frontend Engineer</code> selects the developer avatar. Unknown titles get a neutral tie. Use <code>packs=professions</code> alone to choose a role by seed.</td></tr>
+          <tr><td><code>body</code>, <code>eyes</code>, <code>mouth</code>, <code>accessory</code></td><td>string</td><td>role defaults</td><td>Optional <a href="/docs/professions#customize">profession parts</a>. Use one query parameter per feature.</td></tr>
+          <tr><td><code>packs</code></td><td>csv</td><td>none</td><td>Comma-separated pack ids — e.g. <code>halloween</code>, <code>office,mono</code>. Themed bodies, palettes, accessories. Unknown ids are silently skipped. Pack order can affect the palette.</td></tr>
           <tr><td><code>style</code></td><td>enum</td><td>seeded</td><td><code>masc</code> · <code>femme</code> · <code>neutral</code>. Style-hint bias on seeded picks. Only meaningful alongside <code>packs</code>; harmless otherwise.</td></tr>
           <tr><td><code>title</code></td><td>string</td><td>none</td><td>Accessible label. Adds <code>role="img"</code> + <code>aria-label</code> to the SVG root.</td></tr>
           <tr><td><code>animated</code></td><td>0 / 1</td><td>0</td><td>Idle motion (float, blink, antenna sway, spark pulse, twinkle). SVG only — ignored for PNG. Honors <code>prefers-reduced-motion</code>.</td></tr>
@@ -923,7 +815,7 @@ ${API_BASE}/avatar/alice.png?size=512&amp;tileBg=auto</code></pre>
       <p>Returns a fresh avatar inline — same URL, different avatar every refresh. Internally picks a new UUID seed per request and renders directly. <strong>No redirect.</strong> Point an <code>&lt;img src="/random"&gt;</code> at it and every page refresh swaps the avatar.</p>
 
       <h4 id="random-query">Query</h4>
-      <p>All <code>/avatar/:seed</code> params apply (<code>size</code>, <code>palette</code>, <code>background</code>, <code>tileBg</code>, <code>mood</code>, <code>packs</code>, <code>style</code>, <code>title</code>, <code>animated</code>) — same semantics, same clamps, same enums.</p>
+      <p>Use <code>size</code>, <code>palette</code>, <code>background</code>, <code>tileBg</code>, <code>title</code> and <code>animated</code> (SVG only). For Professions, use <code>/avatar/:seed?job=chef</code>.</p>
 
       <h4 id="random-headers">Response headers</h4>
       <ul>
@@ -973,7 +865,6 @@ await db.users.update(user.id, { naviiSeed: seed });</code></pre>
           <tr><td><code>GET /api</code></td><td>Service metadata as JSON. Returns <code>{ "name": "navii", "version": "...", "endpoints": {...} }</code>.</td></tr>
           <tr><td><code>GET /healthz</code></td><td>Liveness probe. Returns <code>{ "ok": true, "pngCacheSize": N }</code>.</td></tr>
           <tr><td><code>GET /gallery</code></td><td>HTML grid of N seeded avatars (visual debug).</td></tr>
-          <tr><td><code>GET /checkout</code></td><td>Redirects to the Polar checkout for Navii Pro. Available when the server has a Polar access token configured.</td></tr>
           <tr><td><code>GET /favicon.svg</code></td><td>Brand favicon. SVG.</td></tr>
           <tr><td><code>GET /apple-touch-icon.png</code></td><td>180×180 dark-tile icon for iOS home-screen.</td></tr>
           <tr><td><code>GET /og.png</code></td><td>1200×630 Open Graph image. No params.</td></tr>
@@ -1036,7 +927,7 @@ encoded: alice%40example.com</code></pre>
       <p>What we promise to keep stable in patch + minor releases:</p>
       <ul>
         <li>Existing seeds' part selections don't shift when new variants are added (new parts append to the PRNG stream, never insert).</li>
-        <li>Endpoint URLs, query params, response formats, and response headers stay backwards-compatible; Pro-only features are additive and gated only when requested.</li>
+        <li>Endpoint URLs, query params, response formats, and response headers stay backwards-compatible.</li>
         <li>SVG markup may change in tiny non-visible ways (formatting, attribute order) — treat as text-content stable, not byte-stable across upgrades.</li>
       </ul>
       <p>What can change in a major release:</p>
@@ -1049,89 +940,117 @@ encoded: alice%40example.com</code></pre>
 
     <section>
       <h2 id="auth">Authentication</h2>
-      <p>None for the documented free API. CORS is wide open (<code>access-control-allow-origin: *</code>) — embed from anywhere, no token, no signup. Future Pro-only capabilities may accept <code>Authorization: Bearer &lt;polar_license_key&gt;</code>, but that auth requirement applies only to the Pro-only capability being requested. Get a license at <a href="${SITE_BASE}/pro">${SITE_BASE}/pro</a>. If you need to lock down a self-hosted deployment, put it behind your own auth layer (Cloudflare Access, BasicAuth via Caddy, etc.).</p>
+      <p>No license key or sign-up is required for avatars. Public CORS lets you embed them directly.</p>
     </section>
   `;
 }
 
-async function pagePro(): Promise<string> {
-  const [
-    authCurl,
-    freeUrl,
-    missingAuthError,
-    invalidLicenseError,
-    unavailableError,
-  ] = await Promise.all([
-    codeBlock(`curl -H "Authorization: Bearer <license_key>" \\
-  "${API_BASE}/avatar/alice?packs=halloween"`, 'bash'),
-    codeBlock(`${API_BASE}/avatar/alice?size=128`, 'text'),
-    codeBlock(`{
-  "error": "pro_auth_required",
-  "message": "This option requires Navii Pro. Get a license at https://navii.dev/pro.",
-  "upgradeUrl": "https://navii.dev/pro"
-}`, 'json'),
-    codeBlock(`{
-  "error": "invalid_license",
-  "message": "The Navii Pro license key is invalid or inactive. Get a license at https://navii.dev/pro.",
-  "upgradeUrl": "https://navii.dev/pro"
-}`, 'json'),
-    codeBlock(`{
-  "error": "license_check_unavailable",
-  "message": "License verification is temporarily unavailable."
-}`, 'json'),
-  ]);
-
+function pageProfessions(): string {
+  const examples: Record<Profession, string> = {
+    'developer': 'Android Developer, iOS Developer, DevOps Engineer',
+    'chef': 'Line Cook, Executive Chef',
+    'construction-worker': 'Bricklayer, Site Foreman',
+    'doctor': 'Cardiologist, Pediatrician, Family Physician',
+    'customer-support': 'Customer Care Agent, Call Center Representative, Customer Service Advisor',
+    'photographer': 'Photojournalist, Portrait Photographer',
+    'data-analyst': 'BI Analyst, Analytics Engineer, Reporting Analyst',
+    'it-technician': 'Desktop Support Technician, Systems Administrator, Network Administrator',
+    'product-manager': 'Product Lead, Product Director',
+    'cybersecurity-analyst': 'SOC Analyst, Information Security Specialist, Penetration Tester',
+    'nurse': 'ICU Nurse, Licensed Practical Nurse',
+    'dentist': 'Endodontist, Periodontist',
+    'pharmacist': 'Hospital Pharmacist, Community Pharmacist',
+    'surgeon': 'Orthopedic Surgeon, Cardiac Surgeon',
+    'electrician': 'Electrical Installer, Electrical Technician',
+    'mechanic': 'Diesel Mechanic, Vehicle Technician',
+    'plumber': 'Pipefitter, Drainage Technician',
+    'carpenter': 'Joiner, Cabinetmaker',
+    'designer': 'Visual Designer, Interaction Designer',
+    'artist': 'Animator, Sculptor',
+    'filmmaker': 'Cinematographer, Video Editor',
+    'musician': 'Pianist, Drummer',
+    'teacher': 'Lecturer, Educator',
+    'lawyer': 'Attorney, Barrister',
+    'accountant': 'Auditor, Bookkeeper',
+    'judge': 'Magistrate, Justice of the Peace',
+    'real-estate-agent': 'Realtor, Estate Agent',
+    'banker': 'Bank Teller, Investment Banker',
+    'pilot': 'Aviator, Airline Captain',
+    'flight-attendant': 'Cabin Crew, Air Hostess',
+    'police-officer': 'Police Constable, Policeman',
+    'firefighter': 'Fire Fighter, Fireman',
+    'soldier': 'Infantryman, Army Officer',
+    'astronaut': 'Cosmonaut, Taikonaut',
+    'scientist': 'Research Scientist, Laboratory Scientist',
+    'architect': 'Building Architect, Architectural Designer',
+    'civil-engineer': 'Structural Engineer, Site Engineer',
+    'veterinarian': 'Vet, Veterinary Doctor',
+    'farmer': 'Crop Grower, Rancher',
+    'footballer': 'Football Player, Soccer Player',
+    'actor': 'Actress, Stage Actor',
+    'journalist': 'Reporter, News Anchor',
+    'content-creator': 'Influencer, YouTuber',
+    'dj': 'Disc Jockey, Disk Jockey',
+    'writer': 'Author, Novelist',
+    'barber': 'Barbershop Owner, Master Barber',
+    'hairdresser': 'Hair Stylist, Hairstylist',
+    'tailor': 'Seamstress, Dressmaker',
+    'delivery-rider': 'Courier, Delivery Driver',
+    'cashier': 'Checkout Operator, Checkout Clerk',
+  };
   return `
     <header class="page-head">
-      <h1>Navii Pro</h1>
-      <p class="lede">Use your Navii Pro license key to unlock premium API options such as themed packs while the free API stays anonymous and backwards-compatible.</p>
+      <h1>Professions</h1>
+      <p class="lede">Give a profile a job title and Navii picks the tools and outfit. <a href="/builder#professions">Try all ${PROFESSION_IDS.length} designs</a>.</p>
     </header>
-
     <section>
-      <h2 id="buy">Get a license</h2>
-      <p>Buy Navii Pro at <a class="license-url" href="${SITE_BASE}/pro">${SITE_BASE}/pro</a>. Today that URL sends you straight to checkout; later it may become a pricing page. API clients should keep linking to it either way.</p>
-      <p>After purchase, Polar emails your license key. The same key unlocks the Figma plugin and Pro-only hosted API options.</p>
-    </section>
+      <h2 id="choose">Choose a role</h2>
+      <p>Keep the user ID as the seed. Set <code>job</code> to a job title or a role ID. For demo data, use the pack alone to pick a repeatable role for each seed.</p>
+      <pre class="code"><code>import { createAvatar, selectAvatar } from '@usenavii/core'
 
-    <section>
-      <h2 id="auth">API auth</h2>
-      <p>Pass the license key as a bearer token when you request a Pro-only option:</p>
-      ${authCurl}
-      <p>Keep using ordinary unauthenticated URLs for free options:</p>
-      ${freeUrl}
-    </section>
+createAvatar('42', { job: 'ICU Nurse' })
+createAvatar('42', { job: 'nurse' })
+createAvatar('42', { packs: ['professions'] })
+selectAvatar('42', { job: 'ICU Nurse' }).profession // 'nurse'</code></pre>
+      <p>In React, use <code>title</code> for the accessible label and <code>job</code> for the illustration.</p>
+      <pre class="code"><code>import { Navii } from '@usenavii/react'
 
-    <section>
-      <h2 id="requires-pro">What requires Pro</h2>
-      <table>
-        <thead><tr><th>Option</th><th>Auth required?</th><th>Notes</th></tr></thead>
-        <tbody>
-          <tr><td><code>packs=...</code></td><td>Yes</td><td>Premium themed packs such as <code>halloween</code>, <code>office</code>, and future pack drops.</td></tr>
-          <tr><td><code>pro=1</code></td><td>Yes</td><td>Auth probe for testing whether a license key is accepted. Renders the same avatar after auth succeeds.</td></tr>
-          <tr><td>Base avatar params</td><td>No</td><td><code>size</code>, <code>palette</code>, <code>background</code>, <code>mood</code>, <code>animated</code>, <code>tileBg</code>, and <code>title</code> stay anonymous.</td></tr>
-        </tbody>
-      </table>
+&lt;Navii seed={user.id} job={user.jobTitle} title={user.name} /&gt;</code></pre>
+      <p>React Native, Vue, Svelte, Solid and Astro also accept <code>job</code>. In Angular, pass <code>[options]="{ job: user.jobTitle }"</code>. Flutter has a separate engine and does not include this pack.</p>
+      <p>Professions takes priority over other packs. You can still set a palette or mood. A group shares one job across its members. Render individual avatars to show different jobs on one team.</p>
     </section>
+    <section>
+      <h2 id="customize">Customize a profession</h2>
+      <p>Choose a job in the <a href="/builder#professions">Builder</a>. Change the shape, color or expression and copy the TypeScript, React, HTML or URL example. Replace the demo seed with your user ID.</p>
+      <pre class="code"><code>createAvatar(user.id, {
+  job: 'ICU Nurse', paletteId: 'mint', mood: 'happy',
+  professionParts: { body: 'pear', eyes: 'star', accessory: 'glasses' },
+  background: 'ring', size: 192, animated: true
+})</code></pre>
+      <p>Choose <code>orb</code>, <code>tall</code>, <code>squat</code>, <code>pear</code>, <code>pebble</code>, <code>dumpling</code>, <code>taro</code> or <code>wisp</code>. The same options work with <code>packs: ['professions']</code>.</p>
+      <p>To keep the same face across jobs, use <code>professionParts: { classic: true }</code> in the SDK or <code>identity=classic</code> in the URL.</p>
+      <p>Each explicit choice overrides only that feature. Here, star eyes replace the happy eyes and the smile stays. Set <code>accessory: 'none'</code> to remove a default accessory. The uniform and tools stay in place, so a surgeon’s mask still covers the mouth.</p>
+    </section>
+    <section>
+      <h2 id="matching">How titles match</h2>
+      <p>Navii checks 50 role names and 267 aliases before looking for whole words and phrases. It ignores case, punctuation and common seniority markers. For example, “Sr. Front-End Engineer II” matches <code>developer</code> and “Regional Customer Care Officer” matches <code>customer-support</code>.</p>
+      <p>Broad terms like “manager” or “engineer” alone give a neutral avatar with a tie. So do unknown titles and matches that point to two different roles. A blank job behaves like an omitted job. For an exact result, pass a role ID.</p>
+      <p>With no job title, the Professions pack still picks from the original 22 roles to preserve existing avatars. Use <code>PROFESSION_GROUPS</code> for categories or <code>PROFESSION_IDS</code> for a flat list. Map local job titles with the <code>Profession</code> type.</p>
+      <pre class="code"><code>import { createAvatar, type Profession } from '@usenavii/core'
 
-    <section>
-      <h2 id="errors">Error responses</h2>
-      <p>Missing Pro auth returns <code>401</code> with an upgrade URL:</p>
-      ${missingAuthError}
-      <p>Invalid, revoked, expired, or wrong-product keys return <code>401</code>:</p>
-      ${invalidLicenseError}
-      <p>If Polar cannot be reached or returns an invalid response, Navii returns <code>502</code>:</p>
-      ${unavailableError}
+const roles = new Map&lt;string, Profession&gt;([['Experience Architect', 'designer']])
+createAvatar(user.id, { job: roles.get(user.jobTitle) ?? user.jobTitle })</code></pre>
+      <table><thead><tr><th>Role ID</th><th>Example titles</th></tr></thead><tbody>
+        ${PROFESSION_IDS.map(id => `<tr><td><img class="role-preview" width="56" height="56" alt="" src="data:image/svg+xml,${encodeURIComponent(createAvatar('demo-' + id, { job: id, size: 112 }))}" /><code>${id}</code></td><td>${examples[id]}</td></tr>`).join('')}
+      </tbody></table>
     </section>
-
     <section>
-      <h2 id="security">Security notes</h2>
-      <ul>
-        <li>Do not put a license key in public frontend code unless you are comfortable with users seeing it.</li>
-        <li>Prefer server-side calls, CLI usage, build scripts, or backend SDK helpers for Pro API requests.</li>
-        <li>License checks are cached in-process for 24 hours to keep rendering fast and avoid hitting Polar on every avatar request.</li>
-      </ul>
-    </section>
-  `;
+      <h2 id="hosted">Hosted SVG and PNG</h2>
+      <p>Use <code>/avatar/:seed</code> with <code>job</code> or <code>packs=professions</code>. All packs are free. No key is required. URL-encode the title or send a role ID to keep the original title out of logs.</p>
+      <pre class="code"><code>curl "${API_BASE}/avatar/42.svg?job=ICU%20Nurse&amp;body=pear&amp;palette=mint&amp;eyes=star"
+curl "${API_BASE}/avatar/42.png?job=nurse"</code></pre>
+      <p>The Builder uses <code>POST /professions/match</code> with a plain text title of up to 120 characters. It returns only a role ID or <code>null</code> in the <code>profession</code> field.</p>
+    </section>`;
 }
 
 function pageRateLimits(): string {
@@ -1288,7 +1207,9 @@ const hashed = seedFromEmail('alice@example.com');
           <tr><td><code>size</code></td><td>number (px)</td><td>96</td><td>Output canvas size. SVG viewBox is fixed at 100×100; size scales it.</td></tr>
           <tr><td><code>paletteId</code></td><td>string</td><td>seeded</td><td>Force a specific palette. Pass any palette id.</td></tr>
           <tr><td><code>palette</code></td><td><code>Palette</code> object</td><td>—</td><td>Runtime/brand palette object (e.g. pulled from Figma variables). Wins over <code>paletteId</code>. No registration in <code>PALETTES</code> required.</td></tr>
-          <tr><td><code>packs</code></td><td><code>readonly string[]</code></td><td>—</td><td>Enable themed packs (premium content). Pack ids resolve against the built-in registry; unknown ids are silently skipped. Their palettes + parts merge into the selection pool, so the same seed renders differently from the base pool. Empty/undefined → base pool only.</td></tr>
+          <tr><td><code>job</code></td><td><code>string</code></td><td>—</td><td><a href="/docs/professions">Job title or role slug</a>, such as <code>product-manager</code>. Professions takes priority over other packs.</td></tr>
+          <tr><td><code>professionParts</code></td><td>object</td><td>—</td><td>Optional <a href="/docs/professions#customize">body, eyes, mouth and accessory</a> for a profession. Choose one of the eight <code>BaseBodyId</code> shapes for <code>body</code>. The broader <code>BodyShapeId</code> type also includes shapes from other packs.</td></tr>
+          <tr><td><code>packs</code></td><td><code>readonly string[]</code></td><td>—</td><td>Enable themed packs for free. Pack ids resolve against the built-in registry; unknown ids are silently skipped. Their palettes + parts merge into the selection pool, so the same seed renders differently from the base pool. Empty/undefined → base pool only.</td></tr>
           <tr><td><code>style</code></td><td><code>StyleHint</code></td><td>—</td><td><code>'masc' | 'femme' | 'neutral'</code>. Biases seeded picks toward a gender expression. Only takes effect when an enabled pack defines <code>styleHints</code>. Determinism preserved: same seed + same style = same output.</td></tr>
           <tr><td><code>background</code></td><td>enum or <code>{ color: string }</code></td><td>seeded</td><td>Override scene fill. Enum form picks from <code>'none' | 'solid' | 'ring'</code>; object form supplies an exact color (SDK-only — URL form accepts enum only).</td></tr>
           <tr><td><code>mood</code></td><td>enum</td><td>seeded</td><td><code>'neutral' | 'happy' | 'serious' | 'sleepy' | 'wink'</code>. Overrides seed-derived eyes + mouth with a curated pair. Same seed + mood = byte-identical. Bypasses pack eye/mouth constraints by design.</td></tr>
@@ -1396,6 +1317,8 @@ export function UserChip({ user }) {
       <table>
         <thead><tr><th>Prop</th><th>Type</th><th>Description</th></tr></thead>
         <tbody>
+          <tr><td><code>job</code></td><td>string</td><td>Job title or <a href="/docs/professions">profession ID</a>.</td></tr>
+          <tr><td><code>professionParts</code></td><td>object</td><td>Optional <a href="/docs/professions#customize">body, eyes, mouth and accessory</a> for a profession.</td></tr>
           <tr><td><code>seed</code></td><td>string</td><td><strong>Required.</strong> See <a href="/docs/concepts#seeds">the seed rule</a>.</td></tr>
           <tr><td><code>className</code></td><td>string</td><td>Class applied to the <code>&lt;img&gt;</code> element.</td></tr>
           <tr><td><code>style</code></td><td>CSSProperties</td><td>Standard React inline style on the <code>&lt;img&gt;</code>. <strong>Note:</strong> this is the React DOM <code>style</code>, not the engine's <code>StyleHint</code> — use <code>styleHint</code> below for engine-level bias.</td></tr>
@@ -1429,7 +1352,7 @@ export function UserChip({ user }) {
           <tr><td><code>tileBg</code></td><td>string</td><td><code>#ffffff</code></td><td>Fill behind each tile (use <code>'transparent'</code> to skip).</td></tr>
           <tr><td><code>counterFill</code></td><td>string</td><td><code>#E5E7EB</code></td><td>Background of the <code>+N</code> tile.</td></tr>
           <tr><td><code>counterInk</code></td><td>string</td><td><code>#374151</code></td><td>Text color of the <code>+N</code> tile.</td></tr>
-          <tr><td><code>paletteId</code> / <code>palette</code> / <code>mood</code> / <code>background</code> / <code>animated</code> / <code>packs</code> / <code>styleHint</code></td><td colspan="2">—</td><td>Forwarded to every tile. Same semantics as <code>&lt;Navii&gt;</code>.</td></tr>
+          <tr><td><code>paletteId</code> / <code>palette</code> / <code>mood</code> / <code>background</code> / <code>animated</code> / <code>packs</code> / <code>job</code> / <code>styleHint</code></td><td colspan="2">—</td><td>Forwarded to every tile. Same semantics as <code>&lt;Navii&gt;</code>.</td></tr>
         </tbody>
       </table>
     </section>
@@ -1689,6 +1612,18 @@ function pageChangelog(): string {
     </header>
 
     <section>
+      <h2 id="more-professions">v0.32.0</h2>
+      <p>Choose from 50 <a href="/docs/professions">professions</a>, including teacher, lawyer, accountant and pilot. Browse by category or match a job title in the <a href="/builder#professions">Builder</a>.</p>
+      <h2 id="custom-professions">v0.31.0</h2>
+      <p>All avatar packs are free. <a href="/docs/professions#customize">Customize a profession</a> with eight shapes, colors and facial features. <a href="/blog/v0.31.0">Release notes</a></p>
+    </section>
+
+    <section>
+      <h2 id="professions">v0.30.0</h2>
+      <p><a href="/docs/professions">Professions</a> adds 22 designs, 99 job title aliases and keyword matching to the JavaScript SDKs and hosted API. <a href="/blog/v0.30.0">Release notes</a></p>
+    </section>
+
+    <section>
       <h2 id="unreleased">Unreleased</h2>
       <ul>
         <li>Dedicated <a href="/docs/rate-limits">/docs/rate-limits</a> page covering hosted quotas, cache rationale, and self-host tunables.</li>
@@ -1732,22 +1667,8 @@ function pageChangelog(): string {
 
 function styleBlock(): string {
   return `<style>
-:root {
-  --bg: #0a0a0b;
-  --bg-2: #131316;
-  --bg-3: #18181b;
-  --ink: #f5f5f5;
-  --muted: #a1a1aa;
-  --muted-2: #a1a1aa;
-  --line: #1f1f24;
-  --accent: #c084fc;
-  --accent-2: #a855f7;
-  --good: #86efac;
-  --warn: #fbbf24;
-  --bad: #f87171;
-  --radius: 12px;
-  color-scheme: dark;
-}
+${siteTheme}
+${codeStyles}
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
 body {
@@ -1762,40 +1683,48 @@ a:hover { color: var(--accent); }
 code, pre, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; }
 :not(pre) > code { background: var(--bg-2); border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; font-size: 12.5px; }
 
-.layout { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+.layout { max-width: 1280px; margin: 0 auto; padding: 0 var(--gutter); }
 
 /* top nav */
-nav.top {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 16px 24px;
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: rgba(10, 10, 11, 0.72);
-  backdrop-filter: saturate(140%) blur(10px);
-  -webkit-backdrop-filter: saturate(140%) blur(10px);
-  border-bottom: 1px solid var(--line);
-  margin: 0 -24px 36px;
-}
-nav.top .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.01em; }
-nav.top .brand img { width: 26px; height: 26px; border-radius: 50%; background: var(--bg-2); }
-nav.top .brand .sep { color: var(--line); margin: 0 2px; }
-nav.top .brand .sub { color: var(--muted-2); font-weight: 500; }
-nav.top .links { display: flex; gap: 20px; font-size: 14px; color: var(--muted-2); }
-nav.top .links a:hover { color: var(--ink); }
-
+${siteNavStyles}
+${siteFooterStyles}
+nav.top { margin-bottom: 36px; }
+#doc-page { display: none; }
+html { scroll-padding-top: 84px; }
 /* docs layout */
-.docs { display: grid; grid-template-columns: 220px 1fr; gap: 56px; align-items: start; min-height: 60vh; }
+.docs { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 56px; align-items: start; min-height: 60vh; }
+#doc-page.ready, #sdk-picker:not([hidden]) {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 72px;
+  padding: 0 42px 0 20px;
+  border: 2px solid var(--ink);
+  border-radius: 48px;
+  background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23211e29' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 18px center / 18px;
+  color: var(--ink);
+  font: 650 20px system-ui, sans-serif;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+#doc-page:focus-visible, #sdk-picker:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#sdk-picker { margin-bottom: 16px; }
 @media (max-width: 900px) {
-  .docs { grid-template-columns: 1fr; gap: 24px; }
-  .sidebar { position: static !important; max-height: none !important; padding-bottom: 0 !important; border-bottom: 1px solid var(--line); padding-bottom: 16px !important; }
+  html { scroll-padding-top: 168px; }
+  #doc-page.ready { display: block; }
+  nav.top { flex-wrap: wrap; row-gap: 12px; margin-bottom: 24px; padding-block: 12px; background: var(--bg); }
+
+  .docs { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .sidebar { position: static !important; max-height: none !important; }
+  body:has(#doc-page.ready) .sidebar { display: none; }
 }
 
 /* sidebar */
 .sidebar {
   position: sticky;
-  top: 24px;
-  max-height: calc(100vh - 48px);
+  top: 84px;
+  max-height: calc(100vh - 108px);
   overflow-y: auto;
   padding-right: 8px;
   padding-bottom: 24px;
@@ -1844,7 +1773,7 @@ a:focus-visible, button:focus-visible {
 .skip-link:focus { transform: translateY(0); outline: none; }
 
 /* content */
-.content { max-width: 760px; min-width: 0; }
+.content { max-width: 760px; min-width: 0; overflow-wrap: anywhere; }
 .content .page-head { margin-bottom: 48px; }
 .content .page-head h1 {
   font-size: clamp(32px, 4vw, 44px);
@@ -1882,21 +1811,6 @@ a:focus-visible, button:focus-visible {
   color: var(--muted-2);
 }
 .content p { margin: 0 0 14px; color: var(--ink); }
-.content a.license-url {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border: 1px solid rgba(192, 132, 252, 0.42);
-  border-radius: 6px;
-  background: rgba(192, 132, 252, 0.12);
-  color: var(--ink);
-  font: 12.5px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-.content a.license-url:hover {
-  border-color: var(--accent);
-  background: rgba(192, 132, 252, 0.18);
-  color: var(--ink);
-}
 .content p.note {
   background: var(--bg-2);
   border: 1px solid var(--line);
@@ -1908,75 +1822,28 @@ a:focus-visible, button:focus-visible {
 .content ul { margin: 0 0 14px; padding-left: 22px; color: var(--ink); }
 .content ul li { margin-bottom: 6px; }
 
-/* code blocks */
-.code-block { position: relative; margin: 0 0 16px; }
-.code-block pre.code,
-.code-block pre.shiki { margin: 0; }
-pre.code {
-  background: var(--bg-2);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 14px 44px 14px 16px;
-  overflow-x: auto;
-  margin: 0 0 16px;
-  font-size: 13px;
-  line-height: 1.55;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-pre.code code { background: transparent; border: 0; padding: 0; font-size: inherit; font-family: inherit; color: var(--ink); }
-pre.shiki {
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 14px 44px 14px 16px;
-  overflow-x: auto;
-  margin: 0 0 16px;
-  font-size: 13px;
-  line-height: 1.55;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-pre.shiki code { background: transparent; border: 0; padding: 0; font-size: inherit; font-family: inherit; color: inherit; }
+.code-block { margin-bottom: 16px; }
 
-.copy-icon {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  background: var(--bg-3);
-  border: 1px solid var(--line);
-  color: var(--muted);
-  padding: 4px 8px;
-  border-radius: 6px;
-  cursor: pointer;
-  opacity: 0.5;
-  transition: opacity .15s, color .15s, border-color .15s, background .15s;
-  font: 10.5px ui-monospace, SFMono-Regular, Menlo, monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  z-index: 2;
+.contributors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px; margin-bottom: 20px; }
+.contributor {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 20px 12px; text-align: center; border: 1px solid var(--line); border-radius: 22px;
+  background: #fff; color: var(--ink); text-decoration: none;
 }
-.code-block:hover .copy-icon,
-.code-block:focus-within .copy-icon,
-.copy-icon:focus-visible { opacity: 1; }
-.copy-icon:hover { color: var(--ink); border-color: var(--muted-2); background: var(--bg-2); }
-.copy-icon.ok { color: var(--good); border-color: var(--good); opacity: 1; }
-.copy-icon svg { width: 12px; height: 12px; flex-shrink: 0; }
-
-/* syntax tokens */
-pre.code .tk-tag     { color: #f472b6; }
-pre.code .tk-attr    { color: #93c5fd; }
-pre.code .tk-str     { color: #fbbf24; }
-pre.code .tk-keyword { color: var(--accent); }
-pre.code .tk-num     { color: var(--good); }
-pre.code .tk-comment { color: var(--muted-2); font-style: italic; }
-pre.code .tk-verb    { color: var(--accent); font-weight: 600; }
-pre.code .tk-host    { color: var(--muted-2); }
-pre.code .tk-path    { color: var(--ink); }
-pre.code .tk-punct   { color: var(--muted-2); }
-pre.code .tk-key     { color: #93c5fd; }
-pre.code .tk-val     { color: #fbbf24; }
-pre.code .tk-type    { color: #93c5fd; }
+.contributor:hover, .contributor:focus-within { border-color: var(--accent); }
+.contributor a { color: var(--ink); }
+.portrait { display: grid; padding: 0; border: 0; border-radius: 50%; margin: 0 0 8px; background: #eee9ff; cursor: pointer; }
+.portrait img { grid-area: 1 / 1; border-radius: 50%; }
+.portrait:disabled { cursor: default; }
+.portrait[aria-pressed="true"] .github-photo { opacity: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .portrait:hover .github-photo { opacity: 0; }
+}
+.contributor:nth-child(3n+2) .portrait { background: #d7f9ee; }
+.contributor:nth-child(3n) .portrait { background: #ffedce; }
+.contributor span { font-size: 14px; color: var(--muted); }
+.contributor small { color: var(--accent); margin-bottom: 8px; }
+.contributor span:last-child { margin-top: auto; padding-top: 8px; }
 
 /* tables */
 .content table {
@@ -2009,6 +1876,7 @@ pre.code .tk-type    { color: #93c5fd; }
 .content table.rules .bad { color: var(--bad); font-weight: 600; }
 
 /* parts grid */
+.role-preview { display: block; margin-bottom: 4px; }
 .pgrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
@@ -2028,7 +1896,7 @@ pre.code .tk-type    { color: #93c5fd; }
 }
 .ptile:hover { border-color: var(--accent); transform: translateY(-2px); }
 .ptile-art { width: 100px; height: 100px; display: grid; place-items: center; }
-.ptile-art svg { width: 100%; height: 100%; }
+.ptile-art img { width: 100%; height: 100%; }
 .ptile-label {
   font: 11.5px ui-monospace, SFMono-Regular, Menlo, monospace;
   color: var(--muted);
@@ -2061,19 +1929,11 @@ nav.pager {
 .pager-link .ttl { color: var(--ink); font-weight: 500; }
 .pager-link.next { align-items: flex-end; text-align: right; }
 
-/* footer */
-footer.bottom {
-  margin-top: 80px;
-  padding: 24px 0 48px;
-  border-top: 1px solid var(--line);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: var(--muted-2);
-  font-size: 13px;
+@media (max-width: 900px) {
+  .content table { display: block; overflow-x: auto; }
+  .content table td { min-width: 100px; }
+  .pager-link { min-width: 0; flex: 1; }
 }
-footer.bottom a { color: var(--muted-2); }
-footer.bottom a:hover { color: var(--ink); }
 </style>`;
 }
 

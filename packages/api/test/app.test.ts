@@ -1,5 +1,7 @@
+import { BUILT_IN_PACKS, createAvatar, PROFESSION_IDS } from '@usenavii/core';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { createApp } from '../src/app.js';
+import { examples, exampleTemplates } from '../src/landingTemplates.js';
 import { docSlugs } from '../src/docs.js';
 
 const app = createApp();
@@ -19,6 +21,33 @@ afterEach(() => {
 });
 
 describe('api', () => {
+  it('keeps release headlines readable and the full Builder link in the article', async () => {
+    for (const path of ['/blog', '/blog/v0.31.0']) {
+      const html = await (await get(path)).text();
+      expect(html).toContain('<h2 class="bl-headline">Customize all 22 professions in the Builder.</h2>');
+      expect(html).toContain('<a href="https://navii.dev/builder#professions">Builder</a>');
+    }
+  });
+
+  it('shares the homepage navigation and footer across page templates', async () => {
+    const nav = /<nav class="top" aria-label="Main">[\s\S]*?<\/nav>/g;
+    const footer = /<footer class="bottom" id="footer">[\s\S]*?<\/footer>/g;
+    const html = await (await get('/')).text();
+    const home = html.match(nav);
+    const homeFooter = html.match(footer);
+    expect(homeFooter).toHaveLength(1);
+    expect(home).toHaveLength(1);
+    for (const path of [
+      '/partners', '/integrations', '/builder', '/docs/professions', '/blog', '/blog/v0.30.0', '/privacy', '/support',
+      '/thanks', '/gallery', '/accra-packs', '/lagos-packs', '/nairobi-packs', '/command-center-packs',
+    ]) {
+      const body = await (await get(path)).text();
+      expect(body.match(footer), path).toEqual(homeFooter);
+      expect(body, path).toContain('id="top"');
+      expect(body.replace(/<select id="doc-page"[^>]*><\/select>/, '').match(nav), path).toEqual(home);
+    }
+  });
+
   it('GET / returns landing HTML', async () => {
     const res = await get('/');
     expect(res.status).toBe(200);
@@ -27,13 +56,147 @@ describe('api', () => {
     expect(body).toContain('<title>Navii');
   });
 
-  it('GET / landing links Pro in the top nav and Blog in the footer', async () => {
+  it('GET / landing omits Pro from navigation and keeps Blog in the footer', async () => {
     const res = await get('/');
     expect(res.status).toBe(200);
     const body = await res.text();
-    expect(body).toContain('<a href="/docs/pro">pro</a>');
-    expect(body).toContain('<a href="/blog">blog</a>');
+    expect(body).not.toContain('href="/docs/pro"');
+    expect(body).not.toContain('href="/pro"');
+    const footer = body.match(/<footer[^>]*>([\s\S]*?)<\/footer>/)?.[1] ?? '';
+    expect(footer).toContain('<a href="/blog">Blog</a>');
+    for (const href of ['/privacy', '/support', '/api', 'https://github.com/uxderrick/navii', '#top']) {
+      expect(footer).toContain(`href="${href}"`);
+    }
+    expect(footer).toContain('Open source · MIT');
+    expect(body).toContain('id="top"');
     expect(body).not.toContain('<a href="/blog">blog</a>\n      <a href="https://github.com/uxderrick/navii">github</a>');
+  });
+
+  it('uses the light palette and places all 36 mascots in three rows inside the hero', async () => {
+    for (const path of ['/', '/docs/professions', '/builder', '/blog', '/privacy', '/support']) {
+      const html = await (await get(path)).text();
+      expect(html, path).toContain('color-scheme: light');
+      expect(html, path).not.toContain('color-scheme: dark');
+      if (path === '/') {
+        expect(html.split('</header>')[0]!.match(/class="tile"/g)).toHaveLength(36);
+        expect(html.match(/viewBox%3D%22-8%20-8%20116%20116%22/g)).toHaveLength(36);
+        expect(html).toContain('left:54%;--center:22.5cqw;--size:15cqw;--lean:-5deg');
+        expect(html).toContain('left:67%;--center:13cqw;--size:14cqw;--lean:10deg');
+        expect(html).toContain('left:53%;--center:3.5cqw;--size:15cqw;--lean:-3deg');
+        expect(html).not.toContain('class="eyebrow"');
+      }
+    }
+  });
+
+  it('offers a free avatar preview, matching secondary actions and four documentation shortcuts', async () => {
+    const html = await (await get('/')).text();
+    expect(html).toContain('class="secondary" href="/builder"');
+    expect(html).toContain('class="secondary" href="/figma"');
+    expect(html.match(/class="doc-card"/g)).toHaveLength(4);
+    expect(html).toContain('id="copy-avatar" type="button" aria-label="Copy avatar URL"');
+    expect(html).toContain('id="copy-status" role="status"></span>');
+    expect(html).toContain('<path class="link"');
+    expect(html).not.toContain('Open Builder');
+    expect(html).toContain('data-builder>Try the Builder →');
+    expect(html).not.toContain('logo-motion');
+    expect(html).toMatch(/<\/header>\s*<section id="trusted" aria-labelledby="trusted-title">/);
+    expect(html).toContain('<h2 id="trusted-title">Built with Navii</h2>');
+    expect(html).toContain('class="logos-rows"');
+    expect(html).not.toContain('grayscale(');
+    expect(html.match(/class="logo"/g)).toHaveLength(14);
+    expect(html).toContain('<option value="developer">Developer</option>');
+    expect((await get('/logos/navii-figma-v5.png')).headers.get('content-type')).toBe('image/png');
+  });
+
+  it('keeps the same personal features across jobs and varies them by name', async () => {
+    const classic = await (await get('/avatar/Derrick.svg')).text();
+    expect(classic).not.toBe(createAvatar('Aria'));
+    for (const job of PROFESSION_IDS) {
+      const svg = await (await get('/avatar/Derrick.svg?identity=classic&job=' + job)).text();
+      expect(svg).toContain('data-profession="' + job + '"');
+      expect(svg.replace(/<g data-profession=[\s\S]*<\/g>/, '')).toBe(classic);
+    }
+  });
+
+  it('offers a five-avatar randomizer and a compact navigation menu', async () => {
+    const home = await (await get('/')).text();
+    expect(home.match(/data-look="/g)).toHaveLength(4);
+    expect(home).toContain('id="mascot"');
+    expect(home).toContain('id="shuffle" type="button">Randomize');
+    for (const html of [home, await (await get('/docs/overview')).text()]) {
+      expect(html).toContain('popovertarget="nav-menu"');
+      expect(html).toContain('id="nav-menu" popover');
+      expect(html).toContain('class="nav-builder" href="/builder"');
+    }
+  });
+
+  it('pairs each app example with the same profession images in every copy format', async () => {
+    const html = await (await get('/')).text();
+    expect(html).not.toContain('Meet the team');
+    expect(html.match(/id="usecases"/g)).toHaveLength(1);
+    expect(html).toContain('data-usecase="team" aria-pressed="true"');
+    expect(html.indexOf('id="preview-wrap"')).toBeLessThan(html.indexOf('class="editor-card"'));
+    expect(examples.map(e => e.label)).toEqual(['Team directory', 'Job board', 'Chat', 'Profile', 'Group']);
+    const templates = exampleTemplates('https://api.navii.dev');
+    for (const { id, people } of examples) {
+      expect(html).toContain(`data-pv="${id}"`);
+      const { urls, ...formats } = templates[id]!;
+      expect(urls).toHaveLength(people.length);
+      for (const [i, url] of urls.entries()) {
+        expect(url).toContain(`job=${people[i]!.job}&identity=classic`);
+        for (const snippet of Object.values(formats)) expect(snippet).toContain(url);
+      }
+    }
+  });
+
+  it('keeps desktop docs navigation as the source for the mobile picker', async () => {
+    const html = await (await get('/docs/professions')).text();
+    expect(html).toContain('id="doc-page" aria-label="Documentation page"');
+    expect(html).toContain('href="/docs/professions" aria-current="page"');
+    expect(html.match(/class="sb-item/g)).toHaveLength(docSlugs().length);
+  });
+
+  it('shows the 50 profession samples and links the usage guide', async () => {
+    const home = await (await get('/')).text();
+    expect(home).not.toContain('id="job-form"');
+    expect(home.match(/class="tile"/g)).toHaveLength(36);
+    for (const path of ['builder#professions/chef', 'accra-packs', 'lagos-packs', 'nairobi-packs', 'command-center-packs']) {
+      expect(home).toContain(`class="tile" href="/${path}"`);
+    }
+    const builder = await (await get('/builder')).text();
+    expect(builder.match(/data-job="/g)).toHaveLength(50);
+    expect(builder).toContain('href="/docs/professions"');
+    expect(builder).toContain('id="btn-random"');
+    const guide = await (await get('/docs/professions')).text();
+    expect(guide).toContain('ICU Nurse');
+    expect(guide).toContain('PROFESSION_IDS');
+    expect(guide).toContain('All packs are free');
+    expect(guide).toContain('href="/builder#professions"');
+    expect(guide.match(/class="role-preview"/g)).toHaveLength(50);
+    expect(await (await get('/blog/v0.30.0')).text()).toContain('Professions');
+  });
+
+  it('renders the same custom profession as the SDK without a license', async () => {
+    const path = '/avatar/demo.svg?job=ICU%20Nurse&body=pear&eyes=star&mouth=flat&accessory=glasses&palette=mint&mood=happy&background=ring&animated=1&size=192';
+    expect(await (await get(path)).text()).toBe(createAvatar('demo', {
+      job: 'ICU Nurse', size: 192, animated: true, paletteId: 'mint', mood: 'happy', background: 'ring',
+      professionParts: { body: 'pear', eyes: 'star', mouth: 'flat', accessory: 'glasses' },
+    }));
+    const invalid = await get('/avatar/demo.svg?job=nurse&body=constructor&eyes=unknown');
+    expect(await invalid.text()).toBe(createAvatar('demo', { job: 'nurse' }));
+    expect(await (await get('/avatar/demo.svg?body=tall')).text()).toBe(createAvatar('demo'));
+  });
+
+  it('matches demo titles without returning artwork, credentials or user input', async () => {
+    const match = (body: string) => app.request('/professions/match', { method: 'POST', body });
+    expect(await (await match('Regional Customer Care Officer')).json()).toEqual({ profession: 'customer-support' });
+    expect(await (await match('Senior Lecturer')).json()).toEqual({ profession: 'teacher' });
+    expect(await (await match('Teacher / Pilot')).json()).toEqual({ profession: null });
+    expect(await (await match('ICU Nurse')).json()).toEqual({ profession: 'nurse' });
+    expect(await (await match('<script>alert(1)</script>')).json()).toEqual({ profession: null });
+    expect((await match('  ')).status).toBe(400);
+    expect((await match('a'.repeat(121))).status).toBe(400);
+    expect((await match('a'.repeat(1025))).status).toBe(413);
   });
 
   it('GET /api returns JSON metadata', async () => {
@@ -44,9 +207,16 @@ describe('api', () => {
       name: 'navii',
       compatibility: {
         freeApi: expect.stringContaining('documented endpoints'),
-        proFeatures: expect.stringContaining('additive'),
+        proFeatures: expect.stringContaining('free'),
       },
     });
+  });
+
+  it('preserves gallery settings and safely displays the seed prefix', async () => {
+    const html = await (await get('/gallery?prefix=a%22%26b&count=12&size=72&animated=1')).text();
+    expect(html).toContain('alt="a&quot;&amp;b-0"');
+    expect(html).toContain('href="?count=12&amp;size=72&amp;prefix=a%22%26b">Static');
+    expect(html).toContain('href="?count=24&amp;size=192&amp;prefix=a%22%26b&amp;animated=1"');
   });
 
   it('GET /command-center-packs renders gallery and product use-case tabs', async () => {
@@ -74,34 +244,38 @@ describe('api', () => {
     );
   });
 
-  it('GET /pro redirects to checkout', async () => {
-    const res = await get('/pro');
-    expect(res.status).toBe(302);
-    expect(res.headers.get('location')).toBe('/checkout');
+  it('retires purchase links even with a checkout token configured', async () => {
+    const configured = createApp({ polarAccessToken: 'test' });
+    const network = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Unexpected purchase'));
+    for (const path of ['/pro', '/docs/pro', '/checkout?products=old']) {
+      const res = await configured.request(path);
+      expect(res.status).toBe(302);
+      expect(res.headers.get('location')).toBe('/builder');
+    }
+    expect(network).not.toHaveBeenCalled();
+    expect(docSlugs()).not.toContain('pro');
+    const guide = await (await get('/docs/professions')).text();
+    expect(guide).toContain('professionParts');
+    expect(guide).not.toContain('Bearer');
+    expect(guide).toContain('class="shiki');
   });
 
-  it('GET /docs/pro documents Pro API auth', async () => {
-    const res = await get('/docs/pro');
-    expect(res.status).toBe(200);
-    const body = await res.text();
-    expect(body).toContain('Navii Pro');
-    expect(body).toContain('Authorization: Bearer');
-    expect(body).toContain('https://navii.dev/pro');
-  });
-
-  it('GET /docs/pro highlights the license URL callout', async () => {
-    const res = await get('/docs/pro');
-    expect(res.status).toBe(200);
-    const body = await res.text();
-    expect(body).toContain('<a class="license-url" href="https://navii.dev/pro">https://navii.dev/pro</a>');
-  });
-
-  it('GET /docs/pro renders Shiki-highlighted code blocks', async () => {
-    const res = await get('/docs/pro');
-    expect(res.status).toBe(200);
-    const body = await res.text();
-    expect(body).toContain('class="shiki');
-    expect(body).toContain('Authorization: Bearer');
+  it('takes Install Navii to Quickstart with a command and guide for every SDK', async () => {
+    const home = await (await get('/')).text();
+    expect(home).toContain('href="/docs/quickstart">Install Navii →</a>');
+    const html = await (await get('/docs/quickstart')).text();
+    const sdks = docSlugs().filter(slug => slug.startsWith('sdk-'));
+    expect(html.match(/<div data-sdk=/g)).toHaveLength(sdks.length);
+    expect(html.indexOf('id="sdk-picker"')).toBeLessThan(html.indexOf('id="hosted"'));
+    for (const slug of sdks) {
+      expect(html).toContain(`<option value="${slug}">`);
+      const panel = html.split(`<div data-sdk="${slug}">`)[1]?.split('</a>')[0] ?? '';
+      expect(panel).toContain(`href="/docs/${slug}"`);
+      const command = panel.match(/<pre[^>]*>([\s\S]*?)<\/pre>/)?.[1]?.replace(/<[^>]*>/g, '');
+      const name = slug.slice(4);
+      expect(command).toBe(name === 'flutter' ? 'flutter pub add usenavii'
+        : 'npm i @usenavii/' + name + (name === 'react-native' ? ' react-native-svg' : ''));
+    }
   });
 
   it('GET /docs/quickstart renders all static code blocks with Shiki', async () => {
@@ -112,12 +286,18 @@ describe('api', () => {
     expect(body).not.toContain('<pre class="code"><code>');
   });
 
-  it('GET /docs/* does not render legacy static code blocks', async () => {
-    for (const slug of docSlugs()) {
-      const res = await get(`/docs/${slug}`);
+  it('pairs every code block with one shared toolbar and Copy action', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 503 }));
+    for (const path of ['/', '/builder', ...docSlugs().map(slug => '/docs/' + slug)]) {
+      const res = await get(path);
       expect(res.status).toBe(200);
       const body = await res.text();
       expect(body).not.toContain('<pre class="code"><code>');
+      const count = body.match(/<pre\b/g)?.length ?? 0;
+      if (['/', '/builder', '/docs/quickstart'].includes(path)) expect(count).toBeGreaterThan(0);
+      expect(body.match(/<div [^>]*data-code-block>/g) ?? [], path).toHaveLength(count);
+      expect(body.match(/<div class="[^"]*code-toolbar"/g) ?? [], path).toHaveLength(count);
+      expect(body.match(/<button type="button" class="copy-icon" aria-label="Copy code">/g) ?? [], path).toHaveLength(count);
     }
   });
 
@@ -165,77 +345,63 @@ describe('api', () => {
     expect(body.startsWith('<svg')).toBe(true);
   });
 
-  it('GET /avatar/:seed?pro=1 requires Pro auth', async () => {
-    const res = await get('/avatar/alice?pro=1');
-    expect(res.status).toBe(401);
-    const body = await res.json();
-    expect(body).toMatchObject({
-      error: 'pro_auth_required',
-      upgradeUrl: 'https://navii.dev/pro',
-    });
-    expect(body.message).toContain('https://navii.dev/pro');
+  it('renders every pack and legacy Pro request without contacting billing', async () => {
+    const network = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Unexpected billing request'));
+    const configured = createApp({ polarOrganizationId: POLAR_ORG, polarBenefitId: POLAR_BENEFIT });
+    for (const pack of BUILT_IN_PACKS) {
+      const res = await configured.request('/avatar/demo.svg?packs=' + pack.id);
+      expect(res.status).toBe(200);
+      expect(await res.text()).toBe(createAvatar('demo', { packs: [pack.id] }));
+    }
+    for (const flag of ['1','true']) {
+      const res = await configured.request('/avatar/demo.svg?pro=' + flag, { headers: { authorization: 'Bearer expired' } });
+      expect(await res.text()).toBe(createAvatar('demo'));
+    }
+    const existing = await configured.request('/avatar/demo.svg?job=chef&body=pear', { headers: { authorization: 'Bearer existing' } });
+    expect(await existing.text()).toBe(createAvatar('demo', { job: 'chef', professionParts: { body: 'pear' } }));
+    expect((await configured.request('/avatar/demo.png?packs=office,mono')).status).toBe(200);
+    expect((await configured.request('/avatar/demo.png?job=nurse&packs=office')).status).toBe(200);
+    expect(network).not.toHaveBeenCalled();
   });
 
-  it('GET /avatar/:seed with packs requires Pro auth', async () => {
-    const res = await get('/avatar/alice?packs=halloween');
-    expect(res.status).toBe(401);
-    const body = await res.json();
-    expect(body).toMatchObject({
-      error: 'pro_auth_required',
-      upgradeUrl: 'https://navii.dev/pro',
-    });
+  it('caches each pack order independently when palettes differ', async () => {
+    const png = async (server: typeof app, packs: string) => {
+      const res = await server.request('/avatar/ordered.png?packs=' + packs);
+      expect(res.headers.get('content-type')).toBe('image/png');
+      return Buffer.from(await res.arrayBuffer());
+    };
+    const first = await png(app, 'neon,mono');
+    const reversed = await png(createApp(), 'mono,neon');
+    expect(reversed.equals(first)).toBe(false);
+    expect((await png(app, 'mono,neon')).equals(reversed)).toBe(true);
+    expect((await png(app, 'neon,mono')).equals(first)).toBe(true);
+  });
+
+  it('keeps professions and their custom parts separate in the public PNG cache', async () => {
+    const request = (path: string) => get('/avatar/' + path);
+    const svg = await request('alice.svg?job=Senior%20Frontend%20Engineer');
+    expect(await svg.text()).toContain('data-profession="developer"');
+    const png = async (job: string) => {
+      const response = await request('alice.png?job=' + job);
+      expect(response.headers.get('content-type')).toBe('image/png');
+      return new Uint8Array(await response.arrayBuffer());
+    };
+    const chef = await png('chef');
+    for (const change of ['identity=classic', 'body=tall', 'eyes=star', 'mouth=flat', 'accessory=glasses']) {
+      expect(await png('chef&' + change)).not.toEqual(chef);
+    }
+    const custom = await request('alice.svg?job=chef&body=wisp&eyes=star&mouth=grin&accessory=none');
+    expect(await custom.text()).toBe(createAvatar('alice', { job: 'chef',
+      professionParts: { body: 'wisp', eyes: 'star', mouth: 'grin', accessory: 'none' },
+    }));
+    expect(await png('nurse')).not.toEqual(chef);
+    expect(await png('chef')).toEqual(chef);
   });
 
   it('GET /avatar/:seed without pro query remains anonymous', async () => {
     const res = await get('/avatar/alice');
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toContain('image/svg+xml');
-  });
-
-  it('GET /avatar/:seed?pro=1 rejects invalid Pro auth', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      new Response(JSON.stringify({ detail: 'License key not found' }), {
-        status: 404,
-        headers: { 'content-type': 'application/json' },
-      }),
-    );
-    const proApp = createApp({ polarOrganizationId: POLAR_ORG, polarBenefitId: POLAR_BENEFIT });
-
-    const res = await proApp.fetch(new Request('http://test/avatar/alice?pro=1', {
-      headers: { authorization: 'Bearer KEY-NOPE' },
-    }));
-
-    expect(res.status).toBe(401);
-    const body = await res.json();
-    expect(body).toMatchObject({
-      error: 'invalid_license',
-      upgradeUrl: 'https://navii.dev/pro',
-    });
-  });
-
-  it('GET /avatar/:seed?pro=1 renders with valid Pro auth', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      new Response(JSON.stringify({
-        id: 'license-pro',
-        organization_id: POLAR_ORG,
-        benefit_id: POLAR_BENEFIT,
-        status: 'granted',
-        expires_at: null,
-      }), {
-        status: 200,
-        headers: { 'content-type': 'application/json' },
-      }),
-    );
-    const proApp = createApp({ polarOrganizationId: POLAR_ORG, polarBenefitId: POLAR_BENEFIT });
-
-    const res = await proApp.fetch(new Request('http://test/avatar/alice?pro=1', {
-      headers: { authorization: 'Bearer KEY-OK' },
-    }));
-
-    expect(res.status).toBe(200);
-    expect(res.headers.get('content-type')).toContain('image/svg+xml');
-    const body = await res.text();
-    expect(body.startsWith('<svg')).toBe(true);
   });
 
   it('sets x-navii-warning when seed looks like an email', async () => {

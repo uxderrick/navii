@@ -20,12 +20,43 @@ The Flutter SDK in [`packages/flutter`](./packages/flutter) versions **independe
 
 ### Changed
 
-- Framework SDKs now depend on `@mhaadi/svg` `^0.5.0`. React, Vue, Solid, and Angular load their installed SVG adapters, so compatible fixes can reach apps through dependency updates.
+- Framework SDKs now depend on `@mhaadi/svg` `^0.5.1`. React, Vue, Solid, and Angular load their installed SVG adapters, so compatible fixes can reach apps through dependency updates.
 - The React Native SDK requires the New Architecture on React Native 0.87 through 0.89 and loads its installed Better SVG adapter.
 
 ### Security
 
 - Require Node.js 22.23.5, 24.22.3, or 26.13.1 at minimum, following the [November Node.js security release](https://nodejs.org/en/blog/vulnerability/november-2026-security-releases/).
+
+## [0.32.0] - 2026-12-27
+
+### Added
+
+- 28 new [professions](https://navii.dev/docs/professions) and 168 more job titles. Use `job` to select any of 50 roles. With no job title, the Professions pack still picks from the original 22 roles to preserve existing avatars.
+- Browse professions by category in the [Builder](https://navii.dev/builder#professions) or import `PROFESSION_GROUPS` from `@usenavii/core` to build a picker.
+
+## [0.31.0] - 2026-12-27
+
+### Added
+
+- Customize all 22 professions in the [Builder](https://navii.dev/builder#professions). Choose a body shape, palette, expression, accessory, background, size and animation. Copy a URL, HTML, React or TypeScript example.
+- Use `professionParts` in the JavaScript SDKs or pass `body`, `eyes`, `mouth` and `accessory` as hosted avatar parameters. Existing avatars keep their appearance unless you override a feature.
+
+### Changed
+
+- All hosted avatar packs and job titles are free. No license key is required. Existing traffic limits still apply.
+- Old Pro and checkout links open the Builder. Previous customers can still get [purchase support](https://navii.dev/support).
+
+## [0.30.0] - 2026-12-26
+
+### Added
+
+- **Professions** gives job boards and team profiles 22 illustrated roles. Pass a job title with `job`, or use `packs: ['professions']` to choose a role from a seed.
+- The JavaScript SDKs recognise 99 aliases and match whole words in longer titles. Unknown or conflicting matches get a neutral avatar. Use `PROFESSION_IDS` and the `Profession` type to build a picker.
+- The [interactive demo](https://navii.dev/builder#professions) and [Professions guide](https://navii.dev/docs/professions) show how to use the pack. Hosted SVG and PNG requests with a job or pack require Pro authentication.
+
+### Compatibility
+
+- Upgrade the eight JavaScript packages together from 0.10.0 to 0.30.0 to align with the project tag. Existing seeds keep their appearance unless you opt into Professions. The Flutter SDK remains on its own release cycle.
 
 ## [0.29.0] - 2026-10-22
 
@@ -416,7 +447,10 @@ Deployment-only release. No changes to `@usenavii/core` or `@usenavii/react` (bo
 - React binding: `<Navii seed="..." />`.
 - Dual ESM/CJS build via tsup. TypeScript types included.
 
-[Unreleased]: https://github.com/uxderrick/navii/compare/v0.29.0...HEAD
+[Unreleased]: https://github.com/uxderrick/navii/compare/v0.32.0...HEAD
+[0.32.0]: https://github.com/uxderrick/navii/compare/v0.31.0...v0.32.0
+[0.31.0]: https://github.com/uxderrick/navii/compare/v0.30.0...v0.31.0
+[0.30.0]: https://github.com/uxderrick/navii/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/uxderrick/navii/compare/v0.28.2...v0.29.0
 [0.28.2]: https://github.com/uxderrick/navii/compare/v0.28.1...v0.28.2
 [0.28.1]: https://github.com/uxderrick/navii/compare/v0.28.0...v0.28.1

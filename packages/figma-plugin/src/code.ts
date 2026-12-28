@@ -36,20 +36,6 @@ type FillRandomMsg = {
   options: AvatarOptions;
 };
 
-type LicenseVerifyMsg = {
-  type: 'license-verify';
-  key: string;
-  email?: string;
-};
-
-type LicenseRestoreMsg = {
-  type: 'license-restore';
-};
-
-type LicenseClearMsg = {
-  type: 'license-clear';
-};
-
 type ListVariablesMsg = {
   type: 'list-variables';
 };
@@ -81,6 +67,7 @@ export interface MascotPreset {
   buildSpec?: BuildSpec;
   /** shared — at-save snapshot of options */
   packs?: string[];
+  job?: string;
   style?: 'masc' | 'femme' | 'neutral';
   mood?: 'happy' | 'serious' | 'sleepy' | 'wink';
   paletteId?: string;
@@ -92,7 +79,6 @@ type PresetListMsg = { type: 'preset-list' };
 type PresetSaveMsg = { type: 'preset-save'; preset: MascotPreset };
 type PresetDeleteMsg = { type: 'preset-delete'; id: string };
 
-type UsageGetMsg = { type: 'usage-get' };
 
 type OnboardingGetMsg = { type: 'onboarding-get' };
 type OnboardingSetMsg = { type: 'onboarding-set'; seen: boolean };
@@ -107,16 +93,12 @@ type Msg =
   | InsertMsg
   | InsertBuildMsg
   | FillRandomMsg
-  | LicenseVerifyMsg
-  | LicenseRestoreMsg
-  | LicenseClearMsg
   | ListVariablesMsg
   | CopyUrlMsg
   | NotifyMsg
   | PresetListMsg
   | PresetSaveMsg
   | PresetDeleteMsg
-  | UsageGetMsg
   | OnboardingGetMsg
   | OnboardingSetMsg
   | PacksGetMsg
@@ -132,16 +114,12 @@ figma.ui.onmessage = async (msg: Msg) => {
     case 'insert':         return doInsert(msg);
     case 'insert-build':   return doInsertBuild(msg);
     case 'fill-random':    return doFillRandom(msg);
-    case 'license-verify': return doLicenseVerify(msg);
-    case 'license-restore':return doLicenseRestore();
-    case 'license-clear':  return doLicenseClear();
     case 'list-variables': return doListVariables();
     case 'copy-url':       return doCopyUrl(msg);
     case 'notify':         return figma.notify(msg.message, msg.error ? { error: true } : undefined);
     case 'preset-list':    return doPresetList();
     case 'preset-save':    return doPresetSave(msg);
     case 'preset-delete':  return doPresetDelete(msg);
-    case 'usage-get':      return doUsageGet();
     case 'onboarding-get': return doOnboardingGet();
     case 'onboarding-set': return doOnboardingSet(msg);
     case 'packs-get':      return doPacksGet();
@@ -151,9 +129,6 @@ figma.ui.onmessage = async (msg: Msg) => {
     case 'close':          return figma.closePlugin();
   }
 };
-
-// On startup, restore cached license + revalidate if stale (>24h).
-void doLicenseRestore();
 
 function buildUrl(seed: string, opts: AvatarOptions, ext = ''): string {
   // QuickJS (Figma main thread) lacks URLSearchParams — build manually.
@@ -165,6 +140,7 @@ function buildUrl(seed: string, opts: AvatarOptions, ext = ''): string {
   if (opts.paletteId) parts.push(`palette=${encodeURIComponent(opts.paletteId)}`);
   if (typeof opts.background === 'string') parts.push(`background=${opts.background}`);
   if (opts.tileBg) parts.push(`tileBg=${encodeURIComponent(opts.tileBg)}`);
+  if (opts.job) parts.push('job=' + encodeURIComponent(opts.job));
   if (opts.mood) parts.push(`mood=${opts.mood}`);
   if (opts.packs && opts.packs.length > 0) {
     parts.push(`packs=${opts.packs.map(encodeURIComponent).join(',')}`);
@@ -214,95 +190,6 @@ function placeAt(node: SceneNode, x: number, y: number) {
   node.y = y;
 }
 
-// ---------- Daily usage cap (free tier) ----------
-//
-// Free users get a soft daily insert budget. Pro skips the check entirely.
-// Counter lives in figma.clientStorage so it follows the user across files.
-// Reset is local-midnight by ISO date string (YYYY-MM-DD).
-//
-// Client-side counter is a deterrent, not a vault — a determined user could
-// clear clientStorage or uninstall to reset. Sufficient for nudging the
-// curious / casual user toward Pro. Hard cap belongs server-side (future
-// API-key gate). v1 keeps it light.
-
-const USAGE_STORAGE_KEY = 'navii.usage';
-const FREE_DAILY_LIMIT = 10;
-
-interface UsageRecord {
-  date: string; // YYYY-MM-DD
-  count: number;
-}
-
-function today(): string {
-  // Use device-local YYYY-MM-DD so the reset feels right wherever the user is.
-  const d = new Date();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${m}-${day}`;
-}
-
-async function readUsage(): Promise<UsageRecord> {
-  try {
-    const stored = await figma.clientStorage.getAsync(USAGE_STORAGE_KEY);
-    if (!stored || typeof stored !== 'object') return { date: today(), count: 0 };
-    const rec = stored as UsageRecord;
-    if (rec.date !== today()) return { date: today(), count: 0 };
-    return rec;
-  } catch {
-    return { date: today(), count: 0 };
-  }
-}
-
-async function writeUsage(rec: UsageRecord): Promise<void> {
-  try {
-    await figma.clientStorage.setAsync(USAGE_STORAGE_KEY, rec);
-  } catch {
-    // clientStorage rarely fails; non-fatal.
-  }
-}
-
-function isProActive(): boolean {
-  return cachedLicenseOk;
-}
-
-let cachedLicenseOk = false;
-
-/**
- * Check + reserve one insert against the daily budget. Returns true if the
- * action is allowed; false (and pings UI to show the upgrade modal) otherwise.
- * Pro users always pass.
- */
-async function checkAndIncrementUsage(): Promise<boolean> {
-  if (isProActive()) return true;
-  const rec = await readUsage();
-  if (rec.count >= FREE_DAILY_LIMIT) {
-    figma.notify(
-      `Daily limit reached (${FREE_DAILY_LIMIT}). Upgrade to Pro for unlimited inserts.`,
-      { error: true },
-    );
-    figma.ui.postMessage({
-      type: 'usage-blocked',
-      usage: { ...rec, limit: FREE_DAILY_LIMIT, pro: false },
-    });
-    return false;
-  }
-  const next = { date: rec.date, count: rec.count + 1 };
-  await writeUsage(next);
-  figma.ui.postMessage({
-    type: 'usage',
-    usage: { ...next, limit: FREE_DAILY_LIMIT, pro: false },
-  });
-  return true;
-}
-
-async function doUsageGet() {
-  const rec = await readUsage();
-  figma.ui.postMessage({
-    type: 'usage',
-    usage: { ...rec, limit: FREE_DAILY_LIMIT, pro: isProActive() },
-  });
-}
-
 // ---------- Onboarding seen-flag ----------
 //
 // Figma plugin UI iframe localStorage is unreliable across sessions, so the
@@ -338,7 +225,6 @@ async function doOnboardingSet(msg: OnboardingSetMsg) {
 //
 // Pack toggles previously used UI-iframe localStorage, which Figma wipes
 // between plugin sessions. Move to figma.clientStorage on the main thread
-// (same pattern as onboarding + usage + license).
 
 const PACKS_STORAGE_KEY = 'navii.enabled-packs';
 
@@ -420,7 +306,6 @@ async function doPrefsSet(msg: PrefsSetMsg) {
 }
 
 async function doInsert(msg: InsertMsg) {
-  if (!(await checkAndIncrementUsage())) return;
   // Routing:
   // - force='fill'    → must fill selection (error if none)
   // - force='insert'  → always create new node, ignore selection
@@ -462,7 +347,6 @@ async function doInsert(msg: InsertMsg) {
 }
 
 async function doInsertBuild(msg: InsertBuildMsg) {
-  if (!(await checkAndIncrementUsage())) return;
   // Routing — see InsertMsg.force docs. Build flow can only fill when raster
   // bytes are present (Figma image fills require PNG, not SVG).
   const fillable = fillableSelection();
@@ -524,10 +408,6 @@ async function doFillRandom(msg: FillRandomMsg) {
     figma.notify('Select shapes or frames first', { error: true });
     return;
   }
-  // Fill counts as one usage tick regardless of shape count — a single user
-  // action. Casual designers can still test 50-cell grids on free tier.
-  if (!(await checkAndIncrementUsage())) return;
-
   figma.notify(`Generating ${fillable.length} random avatars…`);
 
   let count = 0;
@@ -552,140 +432,6 @@ async function doFillRandom(msg: FillRandomMsg) {
 
   const failMsg = failed > 0 ? ` (${failed} failed)` : '';
   figma.notify(`Filled ${count} shape${count === 1 ? '' : 's'} with random avatars${failMsg}`);
-}
-
-// ---------- License (Pro) ----------
-//
-// Source of truth lives on navii-api. We cache the result in clientStorage so
-// the user doesn't need to re-paste on every plugin open, but we re-verify
-// against the server every 24h to catch refunds, chargebacks, or revocations.
-
-const LICENSE_STORAGE_KEY = 'navii.license';
-const LICENSE_REVALIDATE_MS = 24 * 60 * 60 * 1000;
-
-interface LicenseRecord {
-  ok: boolean;
-  plan?: 'pro';
-  purchaseId?: string;
-  email?: string;
-  verifiedAt: number;
-  key: string;
-}
-
-async function readLicense(): Promise<LicenseRecord | null> {
-  try {
-    const stored = await figma.clientStorage.getAsync(LICENSE_STORAGE_KEY);
-    if (!stored || typeof stored !== 'object') return null;
-    return stored as LicenseRecord;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Sanitized view of a LicenseRecord for posting to the UI iframe.
- *
- * The raw license key stays in the main thread (we need it to re-verify on
- * restore + stale cache refresh). The UI never needs the key string — it
- * only renders status + email. Stripping `key` here is defense-in-depth so a
- * future UI logger or DOM dump can't accidentally leak it.
- */
-function publicLicenseView(rec: LicenseRecord | { ok: false } | null) {
-  if (!rec || !('ok' in rec) || !rec.ok) return { ok: false } as const;
-  return {
-    ok: true as const,
-    ...(rec.plan ? { plan: rec.plan } : {}),
-    ...(rec.purchaseId ? { purchaseId: rec.purchaseId } : {}),
-    ...(rec.email ? { email: rec.email } : {}),
-    ...(rec.verifiedAt ? { verifiedAt: rec.verifiedAt } : {}),
-  };
-}
-
-async function writeLicense(rec: LicenseRecord | null) {
-  try {
-    if (rec) await figma.clientStorage.setAsync(LICENSE_STORAGE_KEY, rec);
-    else await figma.clientStorage.deleteAsync(LICENSE_STORAGE_KEY);
-  } catch {
-    // clientStorage rarely fails; non-fatal.
-  }
-}
-
-async function verifyLicenseRemote(key: string, email?: string): Promise<LicenseRecord> {
-  const body: Record<string, string> = { key };
-  if (email) body.email = email;
-  try {
-    const response = await fetch(`${API_BASE}/license/verify`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    const data = (await response.json()) as {
-      ok: boolean;
-      plan?: 'pro';
-      purchaseId?: string;
-      email?: string;
-      reason?: string;
-    };
-    return {
-      ok: data.ok,
-      ...(data.plan ? { plan: data.plan } : {}),
-      ...(data.purchaseId ? { purchaseId: data.purchaseId } : {}),
-      ...(data.email ? { email: data.email } : {}),
-      verifiedAt: Date.now(),
-      key,
-    };
-  } catch (err) {
-    console.error('navii: license verify request failed', err);
-    return { ok: false, verifiedAt: Date.now(), key };
-  }
-}
-
-async function doLicenseVerify(msg: LicenseVerifyMsg) {
-  const result = await verifyLicenseRemote(msg.key.trim(), msg.email?.trim());
-  await writeLicense(result.ok ? result : null);
-  cachedLicenseOk = result.ok;
-  figma.ui.postMessage({ type: 'license-status', license: publicLicenseView(result) });
-  // Push fresh usage state so UI removes / shows the daily counter promptly.
-  void doUsageGet();
-  if (result.ok) {
-    figma.notify('Navii Pro unlocked. Thanks!');
-  } else {
-    figma.notify('License key invalid or expired', { error: true });
-  }
-}
-
-async function doLicenseRestore() {
-  const cached = await readLicense();
-  if (!cached) {
-    cachedLicenseOk = false;
-    figma.ui.postMessage({ type: 'license-status', license: { ok: false } });
-    void doUsageGet();
-    return;
-  }
-  const stale = Date.now() - cached.verifiedAt > LICENSE_REVALIDATE_MS;
-  if (!stale) {
-    cachedLicenseOk = true;
-    figma.ui.postMessage({ type: 'license-status', license: publicLicenseView(cached) });
-    // Push a fresh usage snapshot now that we know Pro state — otherwise the
-    // UI's earlier usage-get could've raced ahead of license restore and
-    // reported pro:false, leaving the chip stuck on "10 of 10 left today".
-    void doUsageGet();
-    return;
-  }
-  // Stale — re-verify silently using the cached key (kept main-thread only).
-  const fresh = await verifyLicenseRemote(cached.key);
-  await writeLicense(fresh.ok ? fresh : null);
-  cachedLicenseOk = fresh.ok;
-  figma.ui.postMessage({ type: 'license-status', license: publicLicenseView(fresh) });
-  void doUsageGet();
-}
-
-async function doLicenseClear() {
-  await writeLicense(null);
-  cachedLicenseOk = false;
-  figma.ui.postMessage({ type: 'license-status', license: { ok: false } });
-  void doUsageGet();
-  figma.notify('Pro license removed from this device');
 }
 
 // ---------- Brand mode: list local color variables ----------
@@ -870,9 +616,7 @@ async function doCopyUrl(msg: CopyUrlMsg) {
 
 // ---------- Saved mascot presets ----------
 //
-// Per-user storage via figma.clientStorage. Persists across files. Pro-only —
-// the gate lives in the UI iframe (isPaid() check) since the storage itself is
-// inert without a way to load presets back into a renderable spec.
+// Per-user storage persists across files.
 
 const PRESETS_STORAGE_KEY = 'navii.presets';
 const PRESETS_MAX = 100;

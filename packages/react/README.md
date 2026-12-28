@@ -50,6 +50,7 @@ Renders as an inline `<svg>` via [`@mhaadi/svg`](https://svg.mhaadi.dev) so CSS 
 | `palette`    | `Palette` object — runtime/brand palette, wins over `paletteId` | none |
 | `background` | `'none' \| 'solid' \| 'ring'` or `{ color }`          | seed-derived |
 | `mood`       | `'neutral' \| 'happy' \| 'serious' \| 'sleepy' \| 'wink'` — overrides seed-derived eyes + mouth. Same seed + mood = byte-identical. | `'neutral'` |
+| `job` | Job title or [profession ID](https://navii.dev/docs/professions) | none |
 | `packs`      | `string[]` — premium pack ids, e.g. `['accra-gallery']` | none |
 | `styleHint`  | `'masc' \| 'femme' \| 'neutral'` — biases pack picks when supported | none |
 | `tileBg`     | CSS color or `'auto'` (palette accent)                | none         |
@@ -105,6 +106,7 @@ import { NaviiGroup } from '@usenavii/react';
 | `paletteId`   | known palette id — applies to every tile              | seed-derived |
 | `palette`     | `Palette` object override — applies to every tile     | none         |
 | `mood`        | mood overlay — applies to every tile                  | `'neutral'`  |
+| `job` | Job title or [profession ID](https://navii.dev/docs/professions) | none |
 | `packs`       | `string[]` — premium pack ids, e.g. `['command-center']` | none |
 | `background`  | `'none' \| 'solid' \| 'ring'` or `{ color }`          | seed-derived |
 | `animated`    | `boolean` — idle motion per tile                      | `false`      |
@@ -183,7 +185,7 @@ Or render `<Navii>` directly when `photoUrl` is null — no fetch needed, determ
 
 ## Determinism guarantee
 
-Same seed + same options → byte-identical SVG. Memoized on `seed + size + paletteId + palette + background + mood + title + animated + styleHint + packs`. Re-renders with same props don't re-run the engine. `@mhaadi/svg` also caches parsed SVG markup by source string, so identical avatars across the tree deduplicate automatically.
+Same seed + same options → byte-identical SVG. Memoized on `seed + size + paletteId + palette + background + mood + title + animated + styleHint + packs + job`. Re-renders with same props don't re-run the engine. `@mhaadi/svg` also caches parsed SVG markup by source string, so identical avatars across the tree deduplicate automatically.
 
 ## License
 

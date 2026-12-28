@@ -1,3 +1,6 @@
+import { siteFooter, siteFooterStyles } from './siteFooter.js';
+import { siteNav, siteNavStyles } from './siteNav.js';
+import { siteTheme } from './siteTheme.js';
 /**
  * Legal + support pages served under /privacy and /support.
  *
@@ -52,7 +55,7 @@ function privacyBody(): string {
   <ul>
     <li>Navii does not require an account. No sign-up, no tracking cookie, no analytics inside the Figma plugin.</li>
     <li>Seeds you type (names, emails, IDs) are sent to <code>api.navii.dev</code> only when you click <strong>Insert</strong> or <strong>Fill</strong>. They are used to render the avatar and are never stored, logged with PII, or shared with third parties.</li>
-    <li>If you buy Navii Pro, your purchase is handled by Polar.sh. Navii only receives a license key, used for verification.</li>
+    <li>All avatar features are free. Polar.sh handled previous Navii Pro purchases.</li>
   </ul>
 </section>
 
@@ -67,12 +70,12 @@ function privacyBody(): string {
   <p>Seeds are processed in-memory to generate the SVG/PNG response. The rendered image is cached at the CDN edge by URL hash. We do not log seeds together with IP addresses or any other identifier that would let us recover who requested what. Access logs are kept for up to 30 days for abuse detection and aggregate traffic counts, then rotated out.</p>
 
   <h3>Pro licenses</h3>
-  <p>If you upgrade, payment is processed by Polar.sh — see <a href="https://polar.sh/legal/privacy" rel="noopener">Polar's privacy policy</a>. Navii receives:</p>
+  <p>For previous purchases, payment was processed by Polar.sh — see <a href="https://polar.sh/legal/privacy" rel="noopener">Polar's privacy policy</a>. Older versions of the plugin may still send:</p>
   <ul>
     <li>The license key (returned by Polar).</li>
     <li>The email you optionally enter when verifying inside the plugin.</li>
   </ul>
-  <p>These are sent to <code>POST /license/verify</code>, forwarded to Polar's license-key validation API, and the result is cached for 24 hours in your local Figma <code>clientStorage</code>. We do not maintain a separate user database. To remove the cached license, click <em>Sign out</em> in the plugin's Pro modal.</p>
+  <p>These are sent to <code>POST /license/verify</code>, forwarded to Polar's license-key validation API, and the result is cached for 24 hours in your local Figma <code>clientStorage</code>. We do not maintain a separate user database. Older versions with a Pro modal let you remove the cached license with <em>Sign out</em>.</p>
 
   <h3>Website analytics</h3>
   <p>The public marketing site at <code>navii.dev</code> uses self-hosted Umami for aggregate page-view counts. No cross-site tracking, no fingerprinting, no third-party ad networks. The Figma plugin itself does not load any analytics.</p>
@@ -172,8 +175,8 @@ function shell(meta: PageMeta, content: string): string {
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>${pageTitle}</title>
 <meta name="description" content="${escapeHtml(meta.description)}" />
-<meta name="theme-color" content="#0a0a0b" />
-<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#fffefb" />
+<meta name="color-scheme" content="light" />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="${url}" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -182,52 +185,22 @@ function shell(meta: PageMeta, content: string): string {
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet" />
 ${styleBlock()}
 </head>
-<body>
+<body id="top">
 <a class="skip-link" href="#main-content">Skip to content</a>
+${siteNav()}
 <div class="layout">
-
-  <nav class="top">
-    <a class="brand" href="${SITE_BASE}/">
-      <img src="/favicon.svg" alt="navii" />
-      <span>navii</span>
-    </a>
-    <div class="links">
-      <a href="${SITE_BASE}/docs">docs</a>
-      <a href="${SITE_BASE}/privacy">privacy</a>
-      <a href="${SITE_BASE}/support">support</a>
-      <a href="${GITHUB_URL}" rel="noopener">github</a>
-    </div>
-  </nav>
-
   <main class="content" id="main-content" tabindex="-1">
     ${content}
   </main>
-
-  <footer class="bottom">
-    <div>navii · deterministic avatars · open source · MIT</div>
-    <div>
-      <a href="${SITE_BASE}/privacy">privacy</a> ·
-      <a href="${SITE_BASE}/support">support</a> ·
-      <a href="${GITHUB_URL}" rel="noopener">github</a>
-    </div>
-  </footer>
-
 </div>
+${siteFooter}
 </body>
 </html>`;
 }
 
 function styleBlock(): string {
   return `<style>
-:root {
-  --bg: #0a0a0b;
-  --bg-2: #131316;
-  --ink: #f5f5f5;
-  --muted: #a1a1aa;
-  --line: #1f1f24;
-  --accent: #c084fc;
-  color-scheme: dark;
-}
+${siteTheme}
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
 body {
@@ -240,22 +213,10 @@ a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--
 a:hover { color: var(--accent); text-decoration-color: var(--accent); }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; background: var(--bg-2); border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; }
 
-.layout { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+.layout { max-width: 760px; margin: 0 auto; padding: 36px var(--gutter) 0; overflow-wrap: anywhere; }
 
-nav.top {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 18px 24px; margin: 0 -24px 36px;
-  position: sticky; top: 0; z-index: 50;
-  background: rgba(10, 10, 11, 0.72);
-  backdrop-filter: saturate(140%) blur(10px);
-  -webkit-backdrop-filter: saturate(140%) blur(10px);
-  border-bottom: 1px solid var(--line);
-}
-nav.top .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; }
-nav.top .brand img { width: 26px; height: 26px; border-radius: 50%; background: var(--bg-2); }
-nav.top .links { display: flex; gap: 20px; font-size: 14px; color: var(--muted); }
-nav.top .links a { color: var(--muted); text-decoration: none; }
-nav.top .links a:hover { color: var(--ink); }
+${siteNavStyles}
+${siteFooterStyles}
 
 .skip-link {
   position: absolute; top: 8px; left: 8px;
@@ -269,9 +230,9 @@ nav.top .links a:hover { color: var(--ink); }
 }
 .skip-link:focus { transform: translateY(0); outline: none; }
 
-.content { min-height: 60vh; padding-bottom: 72px; }
+.content { min-height: 60vh; }
 .content .page-head { margin-bottom: 36px; }
-.content .page-head h1 { font-size: clamp(28px, 4vw, 38px); letter-spacing: -0.02em; margin: 0 0 12px; }
+.content .page-head h1 { font-size: clamp(32px, 4vw, 44px); letter-spacing: -0.02em; margin: 0 0 12px; }
 .content .page-head .lede { color: var(--muted); font-size: 16px; margin: 0; }
 .content section { margin-bottom: 32px; }
 .content section h2 { font-size: 19px; letter-spacing: -0.01em; margin: 0 0 12px; }
@@ -281,15 +242,6 @@ nav.top .links a:hover { color: var(--ink); }
 .content section li { margin: 4px 0; }
 .content section li::marker { color: var(--muted); }
 
-footer.bottom {
-  display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between;
-  padding: 24px 0 32px;
-  margin-top: 32px;
-  border-top: 1px solid var(--line);
-  font-size: 13px; color: var(--muted);
-}
-footer.bottom a { color: var(--muted); }
-footer.bottom a:hover { color: var(--ink); }
 </style>`;
 }
 
