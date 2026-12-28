@@ -206,6 +206,7 @@ export function createApp(options: AppOptions = {}) {
   app.get('/integrations', async c => c.html(await integrationsHtml()));
 
   app.get('/r/registry.json', c => c.json(registry));
+  app.get('/r/navii-registry.json', c => c.json(registry));
   app.get('/r/:file', c => {
     const item = registryFiles.get(c.req.param('file'));
     return item ? c.json(item) : c.json({ error: 'Unknown registry item' }, 404);

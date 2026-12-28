@@ -65,15 +65,18 @@ export const components = [
   url: site + '/r/navii-' + name + '.json',
 }));
 
-const items = components.map(({ name, title, description }) => ({
+const legacyItems = components.map(({ name, title, description }) => ({
   name, title, description, type: 'registry:component',
   registryDependencies: name === 'navii-avatar' ? ['avatar'] : [site + '/r/navii-avatar.json'],
   ...(name === 'navii-avatar' ? { dependencies: ['@usenavii/react@^0.32.0'] } : {}),
   files: [{ path: 'components/' + name + '.tsx', type: 'registry:component' }],
 }));
 
+// Canonical item names match the namespace suffixes. Retain the original
+// prefixed items for existing direct URLs and manually configured namespaces.
+const items = legacyItems.map(item => ({ ...item, name: item.name.slice('navii-'.length) }));
 export const registry = { $schema: schema + '/registry.json', name: 'navii', homepage: site, items };
-export const registryFiles = new Map(items.map((item, i) => [item.name + '.json', {
+export const registryFiles = new Map([...items, ...legacyItems].map((item, i) => [item.name + '.json', {
   $schema: schema + '/registry-item.json', ...item,
-  files: item.files.map(file => ({ ...file, content: components[i]!.content })),
+  files: item.files.map(file => ({ ...file, content: components[i % components.length]!.content })),
 }]));
