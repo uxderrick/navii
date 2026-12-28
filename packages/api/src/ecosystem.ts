@@ -80,9 +80,13 @@ export default function Example() {
 const partnerLink = '<p class="center">Building an integration? <a href="/partners">Partner with Navii →</a></p>';
 
 function playground(name: 'shadcn' | 'makerkit', title: string, description: string) {
+  const cast = name === 'makerkit'
+    ? [face('ama', { packs: ['office-bright'] }), face('chef', { job: 'chef' }),
+       face('developer', { job: 'developer' }), face('teacher', { packs: ['office-bright'] })]
+    : ['pilot','chef','developer','teacher'].map(job => face(job, { job }));
   return `
     <header class="demo-hero">
-      <div class="cast" aria-hidden="true">${['pilot','chef','developer','teacher'].map(seed => face(seed, name === 'makerkit' ? { packs: ['office-bright'] } : { job: seed })).join('')}</div>
+      <div class="cast" aria-hidden="true">${cast.join('')}</div>
       <h1>${title}</h1>
       <p>${description}</p>
     </header>
