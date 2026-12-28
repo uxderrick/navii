@@ -1,3 +1,4 @@
+import { createAvatar } from '@usenavii/core';
 import { expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
 import { registry, registryFiles } from '../src/registry.js';
@@ -35,6 +36,13 @@ it('links the working install commands, docs, partner contact and sitemap', asyn
   const makerkit = await (await app.request('/makerkit')).text();
   expect(makerkit).toContain('No official affiliation');
   expect(makerkit).toContain('office-bright');
+  const cast = makerkit.match(/<div class="cast"[^>]*>(.*?)<\/div>/)?.[1];
+  for (const seed of ['ama', 'teacher']) {
+    expect(cast).toContain(encodeURIComponent(createAvatar(seed, { size: 240, packs: ['office-bright'] })));
+  }
+  for (const job of ['chef', 'developer']) {
+    expect(cast).toContain(encodeURIComponent(createAvatar(job, { size: 240, job })));
+  }
   expect(makerkit).toContain('href="/docs/sdk-react"');
   expect(makerkit.match(/data-code-block>/g)).toHaveLength(2);
   expect(directory).toContain('href="/figma"');
