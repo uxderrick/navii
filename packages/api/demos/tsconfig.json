@@ -1,0 +1,8 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "paths": { "@/components/ui/avatar": ["./avatar.tsx"] }
+  },
+  "include": ["*.tsx", "*.d.ts"]
+}
