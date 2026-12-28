@@ -1,4 +1,4 @@
-import { createAvatar } from '@usenavii/core';
+import { createAvatar, type AvatarOptions } from '@usenavii/core';
 import { codeStyles, copyScript } from './codeBlock.js';
 import { codeBlock } from './docs.js';
 import { components, site } from './registry.js';
@@ -11,8 +11,8 @@ const members = [
   { id: 'kofi', name: 'Kofi Owusu', job: 'Developer' },
   { id: 'ada', name: 'Ada Okafor', job: 'Photographer' },
 ];
-function face(id: string, job?: string, paletteId?: string) {
-  const svg = createAvatar(id, { size: 240, ...(job && { job }), ...(paletteId && { paletteId }) });
+function face(id: string, options: AvatarOptions) {
+  const svg = createAvatar(id, { size: 240, ...options });
   return `<img alt="" width="80" height="80" src="data:image/svg+xml,${encodeURIComponent(svg)}">`;
 }
 
@@ -28,17 +28,17 @@ export function partnersHtml() {
         <a class="pill outline" href="/integrations">Integrations →</a></div>
       </div>
       <div class="art" aria-hidden="true">
-        ${['pilot','developer','teacher'].map(job => `<div>${face(job, job)}</div>`).join('')}
+        ${['pilot','developer','teacher'].map(job => `<div>${face(job, { job })}</div>`).join('')}
         <span>✦</span><span>✦</span><span>✧</span>
       </div>
     </header>
     <section><h2>Ways to work together</h2>
       <div class="ways">
-        <article><div class="scene"><b>AM</b> → ${face('ama','designer')}</div>
+        <article><div class="scene"><b>AM</b> → ${face('ama', { job: 'designer' })}</div>
           <h3>App integrations</h3><p>Use Navii in place of initials until someone uploads a photo. The same user ID keeps their avatar consistent across screens.</p></article>
-        <article><div class="scene stack">${members.map(m => face(m.id, m.job)).join('')}</div>
+        <article><div class="scene stack">${members.map(m => face(m.id, { job: m.job })).join('')}</div>
           <h3>Starter kits</h3><p>Ship a working profile, team list or avatar group in your template. Developers can edit the source to fit their app.</p></article>
-        <article><div class="scene">${['sky','indigo','violet'].map(p => face('ama','pilot',p)).join('')}</div>
+        <article><div class="scene">${['sky','indigo','violet'].map(p => face('ama', { job: 'pilot', paletteId: p })).join('')}</div>
           <h3>Brand collections</h3><p>Explore a collection in your colors using Navii’s existing shapes, expressions and accessories.</p></article>
       </div>
     </section>
@@ -82,7 +82,7 @@ const partnerLink = '<p class="center">Building an integration? <a href="/partne
 function playground(name: 'shadcn' | 'makerkit', title: string, description: string) {
   return `
     <header class="demo-hero">
-      <div class="cast" aria-hidden="true">${['pilot','chef','developer','teacher'].map(job => face(job, job)).join('')}</div>
+      <div class="cast" aria-hidden="true">${['pilot','chef','developer','teacher'].map(seed => face(seed, name === 'makerkit' ? { packs: ['office-bright'] } : { job: seed })).join('')}</div>
       <h1>${title}</h1>
       <p>${description}</p>
     </header>
@@ -107,7 +107,7 @@ export function AccountAvatar({ account }: { account: Account }) {
       <AvatarImage src={account.picture_url || undefined} alt={account.name} />
       <AvatarFallback>
         {account.id
-          ? <Navii seed={account.id} alt={account.name} size={32} as="img" />
+          ? <Navii seed={account.id} packs={["office-bright"]} alt={account.name} size={32} as="img" />
           : account.name.slice(0, 1)}
       </AvatarFallback>
     </Avatar>
@@ -170,12 +170,12 @@ export function integrationsHtml() {
     <header class="center"><h1>Integrations</h1><p>${description}</p></header>
     <section class="catalog split" aria-label="Featured integrations">
       <a id="shadcn" href="/shadcn">
-        <div class="scene stack">${members.map(m => face(m.id, m.job)).join('')}</div>
+        <div class="scene stack">${members.map(m => face(m.id, { job: m.job })).join('')}</div>
         <h2>shadcn/ui <span>↗</span></h2>
         <p>Customize an avatar, a group and a team directory.</p>
       </a>
       <a id="makerkit" href="/makerkit">
-        <div class="scene"><b>J</b> → ${face('james','pilot')}</div>
+        <div class="scene"><b>J</b> → ${face('james', { packs: ['office-bright'] })}</div>
         <h2>Makerkit <span>↗</span></h2>
         <p>Try a photo fallback in an independent starter example.</p>
       </a>

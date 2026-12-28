@@ -34,6 +34,7 @@ it('links the working install commands, docs, partner contact and sitemap', asyn
   const page = await (await app.request('/shadcn')).text();
   const makerkit = await (await app.request('/makerkit')).text();
   expect(makerkit).toContain('No official affiliation');
+  expect(makerkit).toContain('office-bright');
   expect(makerkit).toContain('href="/docs/sdk-react"');
   expect(makerkit.match(/data-code-block>/g)).toHaveLength(2);
   expect(directory).toContain('href="/figma"');

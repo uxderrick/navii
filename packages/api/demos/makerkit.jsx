@@ -14,7 +14,7 @@ function Face({user, size, enabled}) {
   return <Avatar.Root className="face" style={{width:size,height:size,fontSize:size*.4}}>
     {user.photo && <Avatar.Image src={user.photo} alt={user.name} className="image"/>}
     <Avatar.Fallback>{enabled && user.id
-      ? <Navii seed={user.id} size={size} alt={user.name} as="img" className="navii"/>
+      ? <Navii seed={user.id} packs={["office-bright"]} size={size} alt={user.name} as="img" className="navii"/>
       : user.name[0]}</Avatar.Fallback>
   </Avatar.Root>
 }
