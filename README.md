@@ -42,7 +42,7 @@ seed in  →  same avatar out, every time.
 | `@usenavii/react` | Thin React component. `<Navii seed="alice" />`.             |
 | [`@usenavii/vue`](./packages/vue) | Vue 3 avatar and group components. |
 | [`@usenavii/svelte`](./packages/svelte) | Svelte 5 avatar and group components. |
-| [`@usenavii/react-native`](./packages/react-native) | Native avatar and group components. |
+| [`@usenavii/react-native`](./packages/react-native) | Native avatars and groups. [Check the new native dependencies before upgrading from 0.32.0](./packages/react-native/README.md#install). |
 | [`@usenavii/solid`](./packages/solid) | Reactive Solid avatar and group components. |
 | [`@usenavii/angular`](./packages/angular) | Standalone Angular avatar and group components. |
 | [`@usenavii/astro`](./packages/astro) | Server-rendered Astro avatar and group components. |

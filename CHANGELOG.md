@@ -21,7 +21,7 @@ The Flutter SDK in [`packages/flutter`](./packages/flutter) versions **independe
 ### Changed
 
 - Framework SDKs now depend on `@mhaadi/svg` `^0.5.1`. React, Vue, Solid, and Angular load their installed SVG adapters, so compatible fixes can reach apps through dependency updates.
-- The React Native SDK requires the New Architecture on React Native 0.87 through 0.89 and loads its installed Better SVG adapter.
+- **Breaking change for React Native.** All avatars require React Native 0.87–0.89 with the New Architecture, React `^19.2.3`, React Native SVG `^15.16.1`, Reanimated 4.8.x and Worklets 0.14.x. Follow the [migration instructions](./packages/react-native/README.md#install) or stay on 0.32.0.
 
 ### Security
 

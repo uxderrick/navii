@@ -16,6 +16,12 @@ because tsup and Svelte tooling use the TypeScript 6 compiler API.
 The Flutter package and example require Flutter 3.35 or newer and Dart 3.9
 or newer. Run their existing analysis and test commands with Flutter stable.
 
+For React Native changes, run `pnpm --filter @usenavii/react-native test`.
+The tests simulate native frames and accessibility events. Before releasing motion changes,
+check the [native setup](./packages/react-native/README.md#install) on iOS and Android.
+Toggle Reduce Motion while an animated group is visible. Check that the avatars stop
+and resume, the overflow count stays still and scrolling remains smooth.
+
 ## Versioning
 
 All packages follow [SemVer](https://semver.org) and ship in **lockstep** — they always have the same version, and each framework package depends on the matching `@usenavii/core` via `workspace:^<version>`.
@@ -61,7 +67,7 @@ To un-deprecate, re-run with an empty message.
 
 Before pushing a `vX.Y.Z` tag (npm packages):
 
-- [ ] All `packages/{core,react,react-native,vue,svelte}/package.json` versions match and are bumped
+- [ ] All `packages/{core,react,react-native,vue,svelte,solid,angular,astro}/package.json` versions match and are bumped
 - [ ] Each framework package's `dependencies."@usenavii/core"` is `workspace:^<new version>`
 - [ ] `CHANGELOG.md` has a finalized section for the new version (move from `[Unreleased]`, add date, add compare link)
 - [ ] `pnpm -r run build && pnpm -r run typecheck && pnpm -r run test` is clean

@@ -372,6 +372,9 @@ function pageOverview(): string {
   `;
 }
 
+const nativeInstall = 'npm i @usenavii/react-native react-native-svg@^15.16.1 react-native-reanimated@~4.8.0 react-native-worklets@~0.14.0';
+const nativeSetup = '<p>Use React Native 0.87–0.89 with the New Architecture and React ^19.2.3. Even static avatars need Reanimated and Worklets. For a custom Babel config, put <code>react-native-worklets/plugin</code> last. Rebuild the native app after installation.</p>';
+
 function pageRecipes(): string {
   return `
     <header class="page-head">
@@ -465,12 +468,13 @@ await db.users.update(user.id, { naviiSeed: seed });
     <section>
       <h2 id="react-native">React Native</h2>
       <p>Use the dedicated adapter. It renders Navii's SVG as native <code>react-native-svg</code> components:</p>
-      <pre class="code"><code>npm i @usenavii/react-native react-native-svg
+      <pre class="code"><code>${nativeInstall}
 
 import { Navii } from '@usenavii/react-native';
 
 &lt;Navii seed={user.id} size={64} alt={user.name} /&gt;</code></pre>
-      <p>The React Native SDK uses the New Architecture and Reanimated for optional avatar animation. See the <a href="/docs/sdk-react-native">React Native SDK guide</a>.</p>
+      ${nativeSetup}
+      <p>See the <a href="/docs/sdk-react-native">React Native SDK guide</a> for animation and upgrade instructions.</p>
     </section>
 
     <section>
@@ -515,7 +519,7 @@ function pageQuickstart(): string {
     slug,
     label: slug === 'sdk-core' ? 'Core (JS / TS)' : slug.slice(4).split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' '),
     command: slug === 'sdk-flutter' ? 'flutter pub add usenavii'
-      : slug === 'sdk-react-native' ? 'npm i @usenavii/react-native react-native-svg'
+      : slug === 'sdk-react-native' ? nativeInstall
       : 'npm i ' + title,
   }));
   return `
@@ -532,6 +536,7 @@ function pageQuickstart(): string {
       ${packages.map(({ slug, label, command }) => `
         <div data-sdk="${slug}">
           <pre class="code"><code>${command}</code></pre>
+          ${slug === 'sdk-react-native' ? nativeSetup : ''}
           <a href="/docs/${slug}">Open the ${label} guide →</a>
         </div>`).join('')}
     </section>
@@ -1378,8 +1383,9 @@ function pageSdkReactNative(): string {
     </header>
     <section>
       <h2 id="install">Install</h2>
-      <pre class="code"><code>npm i @usenavii/react-native react-native-svg@^15.16.1 react-native-reanimated@~4.8.0 react-native-worklets@~0.14.0</code></pre>
-      <p>Use React Native 0.87 through 0.89 with the New Architecture. Add <code>react-native-worklets/plugin</code> as the last Babel plugin, then rebuild the app. <code>@mhaadi/svg</code> and <code>@usenavii/core</code> install with the package.</p>
+      <pre class="code"><code>${nativeInstall}</code></pre>
+      ${nativeSetup}
+      <p>Upgrading from 0.32.0? If your app still uses the old architecture or an unsupported React Native version, keep <code>@usenavii/react-native@0.32.0</code> until you can migrate. The previous version renders static avatars.</p>
     </section>
     <section>
       <h2 id="usage">Usage</h2>

@@ -13,7 +13,9 @@ Drop a `<Navii seed={user.id} />` and every user has a face, no uploads.
 pnpm add @usenavii/react-native react-native-svg@^15.16.1 react-native-reanimated@~4.8.0 react-native-worklets@~0.14.0
 ```
 
-Use React Native 0.87 through 0.89 with the New Architecture. Add `react-native-worklets/plugin` as the last plugin in your Babel config, then rebuild the native app. Follow the [Reanimated installation guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started/) for your app's setup.
+**Upgrading from 0.32.0** — This release requires React Native 0.87 through 0.89 with the New Architecture and React `^19.2.3`. The SDK imports Reanimated even for static avatars. If your app cannot migrate yet, pin `@usenavii/react-native@0.32.0` and keep your existing SVG setup.
+
+If you configure Babel yourself, add `react-native-worklets/plugin` as the last plugin in your Babel config, then rebuild the native app. Follow the [Reanimated installation guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/getting-started/) for your app's setup.
 
 ## Usage
 
@@ -41,7 +43,7 @@ Reanimated runs the motion on the UI thread. Navii renders a static avatar when 
 | `palette`    | `Palette` object — runtime/brand palette              | none         |
 | `background` | `'none' \| 'solid' \| 'ring'` or `{ color }`          | seed-derived |
 | `mood`       | `'neutral' \| 'happy' \| 'serious' \| 'sleepy' \| 'wink'` | `'neutral'` |
-| `packs`      | `string[]` — premium pack ids                         | none         |
+| `packs`      | `string[]` — pack IDs                         | none         |
 | `styleHint`  | `'masc' \| 'femme' \| 'neutral'`                      | none         |
 | `title`      | accessible label (maps to `accessibilityLabel`)       | none         |
 | `animated`   | `boolean` — opt into idle animation                   | `false`      |

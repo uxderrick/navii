@@ -274,7 +274,7 @@ describe('api', () => {
       const command = panel.match(/<pre[^>]*>([\s\S]*?)<\/pre>/)?.[1]?.replace(/<[^>]*>/g, '');
       const name = slug.slice(4);
       expect(command).toBe(name === 'flutter' ? 'flutter pub add usenavii'
-        : 'npm i @usenavii/' + name + (name === 'react-native' ? ' react-native-svg' : ''));
+        : 'npm i @usenavii/' + name + (name === 'react-native' ? ' react-native-svg@^15.16.1 react-native-reanimated@~4.8.0 react-native-worklets@~0.14.0' : ''));
     }
   });
 
@@ -298,6 +298,15 @@ describe('api', () => {
       expect(body.match(/<div [^>]*data-code-block>/g) ?? [], path).toHaveLength(count);
       expect(body.match(/<div class="[^"]*code-toolbar"/g) ?? [], path).toHaveLength(count);
       expect(body.match(/<button type="button" class="copy-icon" aria-label="Copy code">/g) ?? [], path).toHaveLength(count);
+    }
+  });
+
+  it('shows the same native setup in Quickstart, Recipes and the SDK guide', async () => {
+    for (const slug of ['quickstart', 'recipes', 'sdk-react-native']) {
+      const html = await (await get('/docs/' + slug)).text();
+      expect(html.replace(/<[^>]*>/g, '')).toContain('npm i @usenavii/react-native react-native-svg@^15.16.1 react-native-reanimated@~4.8.0 react-native-worklets@~0.14.0');
+      expect(html).toContain('react-native-worklets/plugin');
+      expect(html).toContain('New Architecture');
     }
   });
 
