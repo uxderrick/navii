@@ -287,6 +287,7 @@ describe('api', () => {
   });
 
   it('pairs every code block with one shared toolbar and Copy action', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 503 }));
     for (const path of ['/', '/builder', ...docSlugs().map(slug => '/docs/' + slug)]) {
       const res = await get(path);
       expect(res.status).toBe(200);

@@ -1,3 +1,4 @@
+import { contributorFaces } from './contributors.js';
 import { codeStyles, copyButton, copyScript, highlightScript } from './codeBlock.js';
 import { siteTheme } from './siteTheme.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
@@ -390,6 +391,10 @@ ${siteFooterStyles}
   .sample.chat small { padding: 6px 10px; border-radius: 4px 14px 14px; background: #eee9ff; color: var(--ink); }
   .sample.jobs .person::after { content: 'New'; color: var(--good); font-size: 12px; margin-left: auto; }
   .plugin { display: block; width: 100%; border-radius: 10px; }
+  .contributors-link { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 44px auto; width: fit-content; color: var(--ink); font-weight: 600; }
+  .contributors-link span { display: flex; }
+  .contributors-link img { border-radius: 50%; border: 2px solid var(--bg); }
+  .contributors-link img + img { margin-left: -10px; }
   #reference > a { color: var(--accent); font-size: 14px; }
   .playground > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
   @media (max-width: 1000px) {
@@ -769,6 +774,9 @@ ${siteNav()}
     </div>
     <a href="/docs/overview">View all documentation →</a>
   </section>
+  <a class="contributors-link" href="/docs/contributors">
+    <span>${contributorFaces(API_BASE)}</span> Meet our contributors →
+  </a>
 </div>
 
 ${siteFooter}
