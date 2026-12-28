@@ -94,7 +94,7 @@ export async function integrationsHtml() {
       ${(await Promise.all(components.map((_,i) => example(i)))).join('')}
       <details class="namespace"><summary>Set up the @navii shortcut</summary>
         <p>Add this entry to the registries in <code>components.json</code>.</p>
-        ${await codeBlock(JSON.stringify({ registries: { '@navii': site + '/r/navii-{name}.json' } }, null, 2), 'json')}
+        ${await codeBlock(JSON.stringify({ registries: { '@navii': site + '/r/{name}.json' } }, null, 2), 'json')}
         ${await codeBlock('npx shadcn@latest add @navii/avatar', 'bash')}
       </details>
     </section>
