@@ -1,3 +1,4 @@
+import { careerGear } from './careerGear.js';
 import type { BodyShapeId } from '../types.js';
 import { ANCHORS } from './anchor.js';
 import type { Profession } from '../packs/professions.js';
@@ -20,6 +21,7 @@ export function renderProfession(job: Profession, body: BodyShapeId): string {
 
 // Approved overlays in the orb's 100 × 100 coordinate space.
 export const professionArt: Record<Profession, string> = {
+  ...careerGear,
   'developer': `<path d="M19 48C16 5 84 5 81 48" fill="none" stroke="#332359" stroke-width="5"/>
     <rect x="12" y="42" width="10" height="21" rx="5" fill="#332359"/>
     <rect x="78" y="42" width="10" height="21" rx="5" fill="#332359"/>

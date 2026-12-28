@@ -105,9 +105,10 @@ createAvatar(user.id, {
 
 A nonblank `job` enables Professions automatically. It accepts a role slug or a
 title. Matching ignores case, punctuation and common seniority markers. Navii checks
-22 role names and 99 aliases before matching whole words and phrases.
+50 role names and 267 aliases before matching whole words and phrases.
 For example, `Regional Customer Care Officer` maps to `customer-support`.
-Use `PROFESSION_IDS` from `@usenavii/core` to build a picker.
+With no job title, the Professions pack still picks from the original 22 roles to preserve existing avatars.
+Use `PROFESSION_GROUPS` or `PROFESSION_IDS` from `@usenavii/core` to build a picker.
 Unmatched titles and conflicting matches get a neutral
 avatar with a tie. Blank titles behave like an omitted job. The pack takes
 priority over other packs so the equipment fits. Use `professionParts` to change the body, eyes, mouth or accessory.

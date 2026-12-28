@@ -156,7 +156,7 @@ describe('api', () => {
     expect(html.match(/class="sb-item/g)).toHaveLength(docSlugs().length);
   });
 
-  it('shows the 22 profession samples and links the usage guide', async () => {
+  it('shows the 50 profession samples and links the usage guide', async () => {
     const home = await (await get('/')).text();
     expect(home).not.toContain('id="job-form"');
     expect(home.match(/class="tile"/g)).toHaveLength(36);
@@ -164,7 +164,7 @@ describe('api', () => {
       expect(home).toContain(`class="tile" href="/${path}"`);
     }
     const builder = await (await get('/builder')).text();
-    expect(builder.match(/data-job="/g)).toHaveLength(22);
+    expect(builder.match(/data-job="/g)).toHaveLength(50);
     expect(builder).toContain('href="/docs/professions"');
     expect(builder).toContain('id="btn-random"');
     const guide = await (await get('/docs/professions')).text();
@@ -172,7 +172,7 @@ describe('api', () => {
     expect(guide).toContain('PROFESSION_IDS');
     expect(guide).toContain('All packs are free');
     expect(guide).toContain('href="/builder#professions"');
-    expect(guide.match(/class="role-preview"/g)).toHaveLength(22);
+    expect(guide.match(/class="role-preview"/g)).toHaveLength(50);
     expect(await (await get('/blog/v0.30.0')).text()).toContain('Professions');
   });
 
@@ -190,6 +190,8 @@ describe('api', () => {
   it('matches demo titles without returning artwork, credentials or user input', async () => {
     const match = (body: string) => app.request('/professions/match', { method: 'POST', body });
     expect(await (await match('Regional Customer Care Officer')).json()).toEqual({ profession: 'customer-support' });
+    expect(await (await match('Senior Lecturer')).json()).toEqual({ profession: 'teacher' });
+    expect(await (await match('Teacher / Pilot')).json()).toEqual({ profession: null });
     expect(await (await match('ICU Nurse')).json()).toEqual({ profession: 'nurse' });
     expect(await (await match('<script>alert(1)</script>')).json()).toEqual({ profession: null });
     expect((await match('  ')).status).toBe(400);

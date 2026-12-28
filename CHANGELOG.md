@@ -12,6 +12,13 @@ The Flutter SDK in [`packages/flutter`](./packages/flutter) versions **independe
 | -------------------- | --------------------------------------- |
 | `0.1.0-dev.1`        | `0.9.x` – `0.10.0`                      |
 
+## [0.32.0] - 2026-12-27
+
+### Added
+
+- 28 new [professions](https://navii.dev/docs/professions) and 168 more job titles. Use `job` to select any of 50 roles. With no job title, the Professions pack still picks from the original 22 roles to preserve existing avatars.
+- Browse professions by category in the [Builder](https://navii.dev/builder#professions) or import `PROFESSION_GROUPS` from `@usenavii/core` to build a picker.
+
 ## [0.31.0] - 2026-12-27
 
 ### Added
@@ -425,7 +432,8 @@ Deployment-only release. No changes to `@usenavii/core` or `@usenavii/react` (bo
 - React binding: `<Navii seed="..." />`.
 - Dual ESM/CJS build via tsup. TypeScript types included.
 
-[Unreleased]: https://github.com/uxderrick/navii/compare/v0.31.0...HEAD
+[Unreleased]: https://github.com/uxderrick/navii/compare/v0.32.0...HEAD
+[0.32.0]: https://github.com/uxderrick/navii/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/uxderrick/navii/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/uxderrick/navii/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/uxderrick/navii/compare/v0.28.2...v0.29.0
