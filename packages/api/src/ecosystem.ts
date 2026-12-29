@@ -80,12 +80,13 @@ export default function Example() {
 
 const partnerLink = '<p class="center">Building an integration? <a href="/partners">Partner with Navii →</a></p>';
 
-type Demo = 'filament' | 'framer' | 'shadcn' | 'makerkit' | keyof typeof starters;
+type Demo = 'lovable-v0' | 'filament' | 'framer' | 'shadcn' | 'makerkit' | keyof typeof starters;
 
 function playground(name: Demo, title: string, description: string, hasGuide = true) {
   const office = (id: string) => face(id, { packs: ['office-bright'] });
   const job = (role: string) => face(role, { job: role });
   const cast = {
+    'lovable-v0': () => ['chef', 'astronaut', 'musician', 'artist'].map(job),
     shadcn: () => ['pilot','chef','developer','teacher'].map(job),
     'framer': () => ['artist', 'designer', 'photographer', 'chef'].map(job),
     makerkit: () => [office('ama'), job('chef'), job('developer'), office('teacher')],
@@ -230,6 +231,14 @@ export function filamentHtml() {
   `, 'filament');
 }
 
+export function reviewerPickerHtml() {
+  const description = 'Choose reviewers and use your selection to start an app.';
+  return page('Lovable and v0', description, `
+    ${playground('lovable-v0', 'Navii for <em>Lovable and v0</em>', description, false)}
+    <p class="center"><a href="/integrations#lovable-v0">← All integrations</a></p>
+  `, 'lovable-v0');
+}
+
 export function integrationsHtml() {
   const description = 'Try Navii in your stack, then copy the code into your project.';
   return page('Integrations', description, `
@@ -239,6 +248,11 @@ export function integrationsHtml() {
         ${cardArt('shadcn.png', ['artist', 'designer', 'musician', 'aria'])}
         <h2>shadcn/ui</h2>
         <p>Customize an avatar, a group and a team directory.</p>
+      </a>
+      <a id="lovable-v0" href="/lovable-v0">
+        ${cardArt('lovable-v0.svg', ['chef', 'astronaut', 'musician', 'artist'])}
+        <h2>Lovable and v0</h2>
+        <p>Choose reviewers and use your selection to start an app.</p>
       </a>
       <a id="makerkit" href="/makerkit">
         ${cardArt('makerkit.png', ['ama', 'chef', 'customer-support', 'teacher'])}
@@ -377,6 +391,8 @@ main > .catalog { margin-top:34px; align-items:start; gap:34px 24px }
 #framer .cover .mark { width:18%; border-radius:0 }
 #filament .cover { background:#fff0d5 }
 #filament .cover .mark { width:32%; border-radius:0 }
+#lovable-v0 .cover { background:#ffe6ef }
+#lovable-v0 .cover .mark { width:31%; border-radius:0 }
 .cover img,.cover svg { position:absolute; display:block }
 .cover .mark { width:22%; height:auto; inset:50% auto auto 50%; transform:translate(-50%,-50%); border-radius:5cqw }
 #nextjs .mark { width:23%; border-radius:50% }

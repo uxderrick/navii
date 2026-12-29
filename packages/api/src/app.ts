@@ -11,7 +11,7 @@ import { svgToPng } from './raster.js';
 import { rateLimit, type RateLimitOptions } from './middleware/rateLimit.js';
 import { LruCache } from './middleware/lruCache.js';
 import { log } from './log.js';
-import { framerHtml, filamentHtml, partnersHtml, integrationsHtml, makerkitHtml, starterHtml, shadcnHtml } from './ecosystem.js';
+import { framerHtml, filamentHtml, reviewerPickerHtml, partnersHtml, integrationsHtml, makerkitHtml, starterHtml, shadcnHtml } from './ecosystem.js';
 import { registry, registryFiles } from './registry.js';
 import { publicNumbers } from './numbers.js';
 import { landingHtml } from './landing.js';
@@ -215,6 +215,7 @@ export function createApp(options: AppOptions = {}) {
   });
   app.get('/partners', c => c.html(partnersHtml()));
   app.get('/integrations', c => c.html(integrationsHtml()));
+  app.get('/lovable-v0', c => c.html(reviewerPickerHtml()));
   app.get('/shadcn', async c => c.html(await shadcnHtml()));
   app.get('/framer', c => c.html(framerHtml()));
   app.get('/makerkit', async c => c.html(await makerkitHtml()));
@@ -228,7 +229,7 @@ export function createApp(options: AppOptions = {}) {
   app.get('/supabase', async c => c.html(await starterHtml('supabase')));
   app.get('/playgrounds/:file', async c => {
     const file = c.req.param('file');
-    if (!/^(shadcn|framer|makerkit|nextjs|supabase|better-auth|nuxt-ui|laravel|clerk|appwrite|filament|million)\.(js|css)$/.test(file)) return c.text('not found', 404);
+    if (!/^(shadcn|framer|makerkit|nextjs|supabase|better-auth|nuxt-ui|laravel|clerk|appwrite|filament|lovable-v0|million)\.(js|css)$/.test(file)) return c.text('not found', 404);
     const asset = new URL('../dist/playgrounds/' + file, import.meta.url);
     const type = file.endsWith('.css') ? 'text/css' : 'text/javascript';
     return c.body(await readFile(asset), 200, { 'content-type': type + '; charset=utf-8' });
@@ -522,6 +523,7 @@ export function createApp(options: AppOptions = {}) {
       `${SITE}/builder`,
       `${SITE}/partners`,
       `${SITE}/integrations`,
+      `${SITE}/lovable-v0`,
       `${SITE}/shadcn`,
       `${SITE}/framer`,
       `${SITE}/makerkit`,
