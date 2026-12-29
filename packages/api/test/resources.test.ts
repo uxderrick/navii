@@ -1,0 +1,36 @@
+import { expect, it } from 'vitest';
+import { createApp } from '../src/app.js';
+
+const app = createApp();
+
+it('links the three published kits to Community, with search and reuse terms', async () => {
+  const response = await app.request('/resources');
+  expect(response.status).toBe(200);
+  const html = await response.text();
+  expect(html).toContain('<link rel="canonical" href="https://navii.dev/resources">');
+  expect(html).toContain('type="search" aria-label="Search resources"');
+  expect(html).toContain('https://creativecommons.org/licenses/by/4.0/');
+  expect(html).toContain('Derrick Tsorme');
+  expect(html.match(/class="kit" href="https:\/\/www\.figma\.com\/community\/file\/[^"]+"/g)).toEqual([
+    'class="kit" href="https://www.figma.com/community/file/1719825594195339087/navii-people-kit-50-profession-avatars"',
+    'class="kit" href="https://www.figma.com/community/file/1719832059313671009/navii-healthcare-avatar-kit"',
+    'class="kit" href="https://www.figma.com/community/file/1719841311796624254/navii-education-avatar-kit"',
+  ]);
+  expect(html).not.toContain('figma.com/design/');
+  expect((await (await app.request('/')).text()).match(/href="\/resources"/g)).toHaveLength(3);
+  expect(await (await app.request('/sitemap.xml')).text()).toContain('<loc>https://navii.dev/resources</loc>');
+});
+
+it('serves the three full-size PNG previews and rejects unknown files', async () => {
+  const html = await (await app.request('/resources')).text();
+  for (const file of ['people', 'healthcare', 'education']) {
+    const url = `/resources/${file}.png`;
+    expect(html).toContain(`src="${url}"`);
+    const response = await app.request(url);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('image/png');
+    const bytes = new DataView(await response.arrayBuffer());
+    expect([bytes.getUint32(16), bytes.getUint32(20)]).toEqual([1920, 1080]);
+  }
+  expect((await app.request('/resources/unknown.png')).status).toBe(404);
+});
