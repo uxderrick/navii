@@ -56,9 +56,17 @@ it('links the working install commands, docs, partner contact and sitemap', asyn
   }
   expect(nextjs).toContain('nextjs/saas-starter');
   expect(supabase).toContain('supabase/supabase/tree/master/examples/user-management');
-  for (const [slug, html] of [['shadcn', page], ['makerkit', makerkit], ['nextjs', nextjs], ['supabase', supabase]] as const) {
+  const betterAuth = await (await app.request('/better-auth')).text();
+  const nuxt = await (await app.request('/nuxt-ui')).text();
+  expect(betterAuth).toContain('UserAvatar');
+  expect(betterAuth).toContain('href="/docs/sdk-react"');
+  expect(nuxt).toContain('UAvatar');
+  expect(nuxt).toContain('@usenavii/vue');
+  expect(nuxt).toContain('href="/docs/sdk-vue"');
+  for (const [slug, html] of [['shadcn', page], ['makerkit', makerkit], ['nextjs', nextjs], ['supabase', supabase],
+    ['better-auth', betterAuth], ['nuxt-ui', nuxt]] as const) {
     const card = directory.split(`id="${slug}" href="/${slug}">`)[1]?.split('</a>')[0];
-    const logo = `/logos/${slug}.${['nextjs', 'supabase'].includes(slug) ? 'svg' : 'png'}`;
+    const logo = `/logos/${slug}.${['nextjs', 'supabase', 'better-auth', 'nuxt-ui'].includes(slug) ? 'svg' : 'png'}`;
     expect(card).toContain(`src="${logo}"`);
     expect(card?.match(/class="friend /g)).toHaveLength(4);
     expect((await app.request(logo)).status).toBe(200);
@@ -92,7 +100,7 @@ it('links the working install commands, docs, partner contact and sitemap', asyn
   for (const item of registry.items) {
     expect(plain).toContain('npx shadcn@latest add ' + registry.homepage + '/r/navii-' + item.name + '.json');
   }
-  for (const path of ['/integrations','/partners','/shadcn','/makerkit','/nextjs','/supabase']) {
+  for (const path of ['/integrations','/partners','/shadcn','/makerkit','/nextjs','/supabase','/better-auth','/nuxt-ui']) {
     expect(sitemap).toContain('https://navii.dev' + path);
     expect(page + directory).toContain('href="' + path + '"');
   }

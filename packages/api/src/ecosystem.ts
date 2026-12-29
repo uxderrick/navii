@@ -89,6 +89,8 @@ function playground(name: Demo, title: string, description: string) {
     shadcn: () => ['pilot','chef','developer','teacher'].map(job),
     makerkit: () => [office('ama'), job('chef'), job('developer'), office('teacher')],
     nextjs: () => [office('41'), job('designer'), job('developer'), office('82')],
+    'better-auth': () => [office('avery'), job('designer'), job('pilot'), office('sam')],
+    'nuxt-ui': () => [office('m_842'), job('chef'), job('developer'), office('m_901')],
     supabase: () => [office('bea'), job('photographer'), job('pilot'), office('eli')],
   }[name]();
   return `
@@ -103,17 +105,18 @@ function playground(name: Demo, title: string, description: string) {
 
 export async function starterHtml(name: keyof typeof starters) {
   const guide = starters[name];
+  const sdk = name === 'nuxt-ui' ? 'vue' : 'react';
   return page(guide.title, guide.description, `
     ${playground(name, guide.hero, guide.description)}
     <p class="center">Independent example for <a href="https://github.com/${guide.repo}">${guide.title}</a>. No official affiliation.</p>
     <section id="install" class="guide">
       <h2>Add Navii to your app</h2>
-      ${await codeBlock('npm install @usenavii/react', 'bash')}
+      ${await codeBlock(`npm install @usenavii/${sdk}`, 'bash')}
       <h3>Keep the uploaded photo</h3>
       <p>${guide.intro}</p>
-      ${await codeBlock(guide.usage, 'tsx')}
+      ${await codeBlock(guide.usage, sdk === 'vue' ? 'vue' : 'tsx')}
       <p>${guide.detail}</p>
-      <p><a href="/docs/sdk-react">React options →</a></p>
+      <p><a href="/docs/sdk-${sdk}">${sdk === 'vue' ? 'Vue' : 'React'} options →</a></p>
     </section>
     ${partnerLink}
     <script>${copyScript}</script>`, name);
@@ -230,6 +233,16 @@ export function integrationsHtml() {
         ${cardArt('supabase.svg', ['astronaut', 'photographer', 'pilot', 'data-analyst'])}
         <h2>Supabase</h2>
         <p>Test profile photos, failed uploads and missing files.</p>
+      </a>
+      <a id="better-auth" href="/better-auth">
+        ${cardArt('better-auth.svg', ['teacher', 'photographer', 'artist', 'james'])}
+        <h2>Better Auth UI</h2>
+        <p>Replace a profile photo and see your account menu update.</p>
+      </a>
+      <a id="nuxt-ui" href="/nuxt-ui">
+        ${cardArt('nuxt-ui.svg', ['41', 'chef', 'developer', 'ama'])}
+        <h2>Nuxt UI</h2>
+        <p>Give each teammate a familiar face when a photo fails.</p>
       </a>
     </section>
     <section><h2>SDKs and API</h2><div class="links">

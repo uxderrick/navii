@@ -1,4 +1,9 @@
+import { betterAuthGuide } from './betterAuthGuide.js';
+import { nuxtUiGuide } from './nuxtUiGuide.js';
+
 export const starters = {
+  'better-auth': betterAuthGuide,
+  'nuxt-ui': nuxtUiGuide,
   nextjs: {
     title: 'Next.js SaaS Starter',
     hero: 'Navii for <em>Next.js</em>',
