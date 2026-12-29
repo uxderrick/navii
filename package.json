@@ -2,13 +2,14 @@
   "name": "navii",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Deterministic mascot avatars from a seed.",
   "type": "module",
   "packageManager": "pnpm@12.8.1",
   "scripts": {
     "build": "pnpm -r --filter './packages/*' run build",
     "test": "pnpm -r --filter './packages/*' run test",
-    "test:artifacts": "node scripts/test-framework-artifacts.mjs",
+    "test:artifacts": "node scripts/test-framework-artifacts.mjs && node scripts/test-sdk-licenses.mjs",
     "typecheck": "pnpm -r --filter './packages/*' run typecheck",
     "dev:api": "pnpm --filter @usenavii/api run dev"
   },

@@ -14,7 +14,7 @@ seed in  →  same avatar out, every time.
 
 [![npm](https://img.shields.io/npm/v/@usenavii/core?label=%40usenavii%2Fcore)](https://www.npmjs.com/package/@usenavii/core)
 [![npm](https://img.shields.io/npm/v/@usenavii/react?label=%40usenavii%2Freact)](https://www.npmjs.com/package/@usenavii/react)
-[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](#license)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![Live demo](https://img.shields.io/badge/demo-navii.dev-c084fc)](https://navii.dev)
 
 [Live demo](https://navii.dev) · [API playground](https://navii.dev#playground) · [Gallery](https://api.navii.dev/gallery) · [Docs](https://navii.dev/docs)
@@ -503,4 +503,4 @@ Release policy: published versions are never rewritten — any change after publ
 
 ## License
 
-MIT.
+[MIT License](./LICENSE)

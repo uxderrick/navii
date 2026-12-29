@@ -12,6 +12,20 @@ The Flutter SDK in [`packages/flutter`](./packages/flutter) versions **independe
 | -------------------- | --------------------------------------- |
 | `0.1.0-dev.1`        | `0.9.x` – `0.10.0`                      |
 
+## [0.33.1] - 2026-12-29
+
+### Added
+
+- Set `AvatarSpec.mascotFrame` to center and scale the foreground independently of the background.
+
+### Changed
+
+- Updated the Core and React package descriptions and examples.
+
+### Fixed
+
+- Include the MIT license in the core, React, React Native, Vue and Svelte npm packages. All eight npm SDKs now ship the same notice as the Flutter SDK.
+
 ## [0.33.0] - 2026-12-28
 
 ### Upgrading React Native apps
@@ -456,7 +470,8 @@ Deployment-only release. No changes to `@usenavii/core` or `@usenavii/react` (bo
 - React binding: `<Navii seed="..." />`.
 - Dual ESM/CJS build via tsup. TypeScript types included.
 
-[Unreleased]: https://github.com/uxderrick/navii/compare/v0.33.0...HEAD
+[Unreleased]: https://github.com/uxderrick/navii/compare/v0.33.1...HEAD
+[0.33.1]: https://github.com/uxderrick/navii/compare/v0.33.0...v0.33.1
 [0.33.0]: https://github.com/uxderrick/navii/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/uxderrick/navii/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/uxderrick/navii/compare/v0.30.0...v0.31.0
