@@ -80,13 +80,14 @@ export default function Example() {
 
 const partnerLink = '<p class="center">Building an integration? <a href="/partners">Partner with Navii →</a></p>';
 
-type Demo = 'filament' | 'shadcn' | 'makerkit' | keyof typeof starters;
+type Demo = 'filament' | 'framer' | 'shadcn' | 'makerkit' | keyof typeof starters;
 
 function playground(name: Demo, title: string, description: string, hasGuide = true) {
   const office = (id: string) => face(id, { packs: ['office-bright'] });
   const job = (role: string) => face(role, { job: role });
   const cast = {
     shadcn: () => ['pilot','chef','developer','teacher'].map(job),
+    'framer': () => ['artist', 'designer', 'photographer', 'chef'].map(job),
     makerkit: () => [office('ama'), job('chef'), job('developer'), office('teacher')],
     nextjs: () => [office('41'), job('designer'), job('developer'), office('82')],
     'better-auth': () => [office('avery'), job('designer'), job('pilot'), office('sam')],
@@ -213,6 +214,14 @@ function cardArt(logo: string, cast: [string, string, string, string]) {
     ${friends.join('')}${sparkle.repeat(3)}</div>`;
 }
 
+export function framerHtml() {
+  const description = 'Edit a team section and copy it into Framer.';
+  return page('Framer', description, `
+    ${playground('framer', 'Navii for <em>Framer</em>', description, false)}
+    <p class="center"><a href="/integrations#framer">← All integrations</a></p>
+  `, 'framer');
+}
+
 export function filamentHtml() {
   const description = 'Keep saved photos and give everyone else a mascot in Filament 5.';
   return page('Filament', description, `
@@ -235,6 +244,11 @@ export function integrationsHtml() {
         ${cardArt('makerkit.png', ['ama', 'chef', 'customer-support', 'teacher'])}
         <h2>MakerKit</h2>
         <p>Try a photo fallback in an independent starter example.</p>
+      </a>
+      <a id="framer" href="/framer">
+        ${cardArt('framer.svg', ['artist', 'designer', 'photographer', 'chef'])}
+        <h2>Framer</h2>
+        <p>Edit a team section and copy it into Framer.</p>
       </a>
       <a id="nextjs" href="/nextjs">
         ${cardArt('nextjs.svg', ['41', 'developer', 'civil-engineer', 'james'])}
@@ -359,6 +373,8 @@ main > .catalog { margin-top:34px; align-items:start; gap:34px 24px }
 #makerkit .cover { background:#fff0cf }
 #nextjs .cover { background:#eeeff3 }
 #supabase .cover { background:#d9f8eb }
+#framer .cover { background:#e3efff }
+#framer .cover .mark { width:18%; border-radius:0 }
 #filament .cover { background:#fff0d5 }
 #filament .cover .mark { width:32%; border-radius:0 }
 .cover img,.cover svg { position:absolute; display:block }
