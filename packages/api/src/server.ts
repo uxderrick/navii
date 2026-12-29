@@ -1,3 +1,4 @@
+import { watchNumbers } from './numbers.js';
 import { serve } from '@hono/node-server';
 import { createApp } from './app.js';
 import { log } from './log.js';
@@ -14,7 +15,9 @@ const polarServerEnv = process.env['POLAR_SERVER'];
 const polarServer: 'production' | 'sandbox' | undefined =
   polarServerEnv === 'sandbox' || polarServerEnv === 'production' ? polarServerEnv : undefined;
 
+const numbersPath = process.env['NAVII_NUMBERS_FILE'];
 const app = createApp({
+  ...(numbersPath ? { numbers: await watchNumbers(numbersPath) } : {}),
   rateLimit: {
     windowMs: 60_000,
     max: Number.parseInt(process.env['RATE_LIMIT_PER_MIN'] ?? '120', 10),

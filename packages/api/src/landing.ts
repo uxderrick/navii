@@ -1,3 +1,4 @@
+import { numbersSection, numbersStyles } from './numbers.js';
 import { contributorFaces } from './contributors.js';
 import { codeStyles, copyButton, copyScript, highlightScript } from './codeBlock.js';
 import { siteTheme } from './siteTheme.js';
@@ -66,7 +67,7 @@ const styleOption = (id: string) => `<option value="${id}">${id === 'dj' ? 'DJ' 
 const templates = exampleTemplates(API_BASE);
 const templatesJson = JSON.stringify(templates).replaceAll('<', '\\u003c');
 
-export function landingHtml(): string {
+export function landingHtml(numbers?: unknown): string {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -367,6 +368,7 @@ ${siteFooterStyles}
   .blurb a { color: var(--accent); }
   .blurb { max-width: none; margin: 14px 0 22px; }
   #examples { scroll-margin-top: 80px; }
+  ${numbersStyles}
   .stage {
     background: #e2f6ed;
     padding: 8%; border-radius: 32px;
@@ -764,6 +766,7 @@ ${siteNav()}
     <div class="stage"><img class="plugin" loading="lazy" src="/logos/navii-figma-v5.png" alt="Navii plugin with the Professions pack enabled in Figma"></div>
   </section>
   <hr class="rule" />
+  ${numbersSection(numbers)}
   <section id="reference">
     <h2>Documentation</h2>
     <div class="docs-cards">

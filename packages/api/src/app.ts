@@ -13,6 +13,7 @@ import { LruCache } from './middleware/lruCache.js';
 import { log } from './log.js';
 import { partnersHtml, integrationsHtml, makerkitHtml, shadcnHtml } from './ecosystem.js';
 import { registry, registryFiles } from './registry.js';
+import { publicNumbers } from './numbers.js';
 import { landingHtml } from './landing.js';
 import { builderHtml, parseBuildQuery, parseProfessionParts, parseMood, buildSpecToSvg } from './builder.js';
 import { renderCast, DEFAULT_CAST_SEEDS } from './cast.js';
@@ -27,6 +28,7 @@ import { CustomerPortal, Webhooks } from '@polar-sh/hono';
 const FIGMA_PLUGIN_URL = 'https://www.figma.com/community/plugin/1640037999835658823';
 
 export interface AppOptions {
+  numbers?: () => unknown;
   rateLimit?: RateLimitOptions;
   cache?: { max: number };
   trustProxy?: boolean;
@@ -137,8 +139,13 @@ export function createApp(options: AppOptions = {}) {
     }));
   }
 
+  app.get('/numbers.json', c => {
+    c.header('Cache-Control', 'public, max-age=60');
+    return c.json(publicNumbers(options.numbers?.()));
+  });
+
   app.get('/', (c) => {
-    return new Response(landingHtml(), {
+    return new Response(landingHtml(options.numbers?.()), {
       status: 200,
       headers: {
         'content-type': 'text/html; charset=utf-8',

@@ -35,3 +35,5 @@ build/
 
 # Astro generated types
 .astro/
+
+/deploy/numbers/

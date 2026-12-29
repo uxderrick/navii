@@ -14,6 +14,7 @@ services:
     restart: unless-stopped
     environment:
       NODE_ENV: production
+      NAVII_NUMBERS_FILE: /run/navii/numbers.json
       PORT: "8787"
       HOST: "0.0.0.0"
       TRUST_PROXY: "1"
@@ -28,6 +29,8 @@ services:
       POLAR_SUCCESS_URL: ${POLAR_SUCCESS_URL:-}
       POLAR_WEBHOOK_SECRET: ${POLAR_WEBHOOK_SECRET:-}
       POLAR_SERVER: ${POLAR_SERVER:-production}
+    volumes:
+      - ./numbers:/run/navii:ro
     ports:
       - "127.0.0.1:8787:8787"
     deploy:
