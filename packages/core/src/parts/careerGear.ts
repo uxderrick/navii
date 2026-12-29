@@ -37,7 +37,44 @@ const openBook = path('M22 69Q35 65 50 73Q65 65 78 69L74 89Q61 86 50 92Q39 86 26
 const suit = path('M20 67L35 72L50 86L65 72L80 67Q70 87 50 87Q30 87 20 67', navy);
 const caps = path('M22 33Q50 25 78 33', 'none', gold, 2.4);
 
+const mortarboard = path('M29 19H71V35Q50 28 29 35Z', navy, ink)
+  + path('M14 17L50 6L86 17L50 29Z', '#454b98', ink)
+  + line('M50 17L77 24V37', gold, 2.5) + dot(50, 17, 3, gold)
+  + path('M77 34Q80 34 81 44H73Q74 34 77 34', gold) + dot(77, 35, 2.5, '#ff9826');
+const straps = 'M19 60Q29 61 32 81M81 60Q71 61 68 81';
+const notebook = tilt(11, 68, 82,
+  box(54, 68, 28, 29, 4, ink) + box(56, 70, 24, 25, 2, mint)
+  + box(63, 74, 13, 7, 1, white) + line('M66 77.5H73', blue)
+  + line('M53 74H58M53 81H58M53 88H58', ink, 2.5));
+
 export const careerGear = {
+  'data-engineer': line('M32 79H66V66H80M66 79V89H80', navy, 8)
+    + line('M32 79H66V66H80M66 79V89H80', mint, 3)
+    + dot(81, 66, 8, navy) + dot(81, 66, 5, gold)
+    + dot(81, 89, 8, navy) + dot(81, 89, 5, '#ff7990')
+    + path('M10 65H42V88C42 97 10 97 10 88Z', blue, navy, 2.5)
+    + line('M11 73C11 81 41 81 41 73M11 81C11 89 41 89 41 81', white, 2.5)
+    + path('M10 65C10 56 42 56 42 65S10 74 10 65Z', mint, navy, 2.5),
+  'qa-engineer': tilt(-10, 24, 77, box(9, 59, 31, 37, 4, ink) + box(12, 62, 25, 31, 2, white)
+    + box(16, 56, 17, 9, 3, ink) + box(18, 58, 13, 5, 2, gold)
+    + line('M16 72L19 75L24 69M16 83L19 86L24 80', '#008459', 3)
+    + line('M28 73H33M28 84H33', navy, 2.5))
+    + line('M79 80L90 92', ink, 10) + line('M79 80L90 92', gold, 5)
+    + dot(72, 72, 16, ink) + dot(72, 72, 12, '#91e8ff')
+    + line('M65 71Q66 66 72 65', white, 3),
+  'cloud-devops': path('M31 35C14 35 15 14 32 15C36 0 62 0 66 17C82 12 89 35 71 35Z', white, navy, 2.5)
+    + path('M25 28Q51 34 76 27Q76 33 69 33H31Q26 33 25 28', '#91e8ff')
+    + box(16, 69, 68, 26, 13, navy)
+    + line('M50 82C65 65 78 74 76 83Q75 91 64 89', mint, 4)
+    + path('M59 88L68 83L66 94Z', mint)
+    + line('M50 82C35 99 22 90 24 81Q25 73 36 75', gold, 4)
+    + path('M41 76L32 81L34 70Z', gold)
+    + line('M44 76L56 88', white, 4),
+  student: mortarboard + line(straps, ink, 10) + line(straps, red, 6)
+    + tilt(-24, 28, 76, box(24, 66, 8, 24, 2, gold)
+      + path('M24 67L28 57L32 67Z', '#ffd5a2') + path('M26 62L28 57L30 62Z', ink)
+      + box(24, 85, 8, 6, 1, '#ff7797') + box(24, 82, 8, 3, 0, white))
+    + notebook,
   teacher: openBook
     + path('M22 72L50 78L78 72L74 89L50 94L26 89Z', red, ink)
     + line('M50 79V92', '#b51a42') + box(57, 79, 11, 4, 1, gold)

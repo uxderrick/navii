@@ -1,6 +1,6 @@
 {
   "name": "@usenavii/vue",
-  "version": "0.33.1",
+  "version": "0.34.0",
   "description": "Vue 3 binding for Navii deterministic avatars — <Navii seed=\"...\" />.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -52,7 +52,7 @@
   },
   "dependencies": {
     "@mhaadi/svg": "^0.5.1",
-    "@usenavii/core": "workspace:^0.33.1"
+    "@usenavii/core": "workspace:^0.34.0"
   },
   "peerDependencies": {
     "vue": ">=3.5"

@@ -1,4 +1,4 @@
-import { createAvatar } from '@usenavii/core';
+import { createAvatar, PROFESSION_IDS } from '@usenavii/core';
 import { expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
 import { guides } from '../src/avatarGuides.js';
@@ -19,6 +19,9 @@ it('serves the same five guides to readers and assistants', async () => {
   const sitemap = await (await get('/sitemap.xml')).text();
   const index = await (await get('/llms.txt')).text();
   const combined = await (await get('/llms-full.txt')).text();
+  for (const text of [index, combined, await (await get('/docs/job-board')).text()]) {
+    expect(text).toContain(`${PROFESSION_IDS.length} professions`);
+  }
   for (const g of guides) {
     const path = '/docs/' + g.slug;
     const html = await (await get(path)).text();

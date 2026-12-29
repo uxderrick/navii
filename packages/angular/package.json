@@ -1,6 +1,6 @@
 {
   "name": "@usenavii/angular",
-  "version": "0.33.1",
+  "version": "0.34.0",
   "description": "Angular components for Navii deterministic avatars.",
   "type": "module",
   "main": "./dist/index.js",
@@ -44,7 +44,7 @@
   },
   "dependencies": {
     "@mhaadi/svg": "^0.5.1",
-    "@usenavii/core": "workspace:^0.33.1"
+    "@usenavii/core": "workspace:^0.34.0"
   },
   "peerDependencies": {
     "@angular/common": ">=20",

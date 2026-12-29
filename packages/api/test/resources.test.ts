@@ -11,6 +11,7 @@ it('links the published kits to Community, with search and reuse terms', async (
   expect(html).toContain('type="search" aria-label="Search resources"');
   expect(html).toContain('https://creativecommons.org/licenses/by/4.0/');
   expect(html).toContain('Derrick Tsorme');
+  expect(html).toContain('Build a team directory with 50 profession avatars');
   expect(html.match(/class="kit" href="https:\/\/www\.figma\.com\/community\/file\/[^"]+"/g)).toEqual([
     'class="kit" href="https://www.figma.com/community/file/1719825594195339087/navii-people-kit-50-profession-avatars"',
     'class="kit" href="https://www.figma.com/community/file/1719832059313671009/navii-healthcare-avatar-kit"',

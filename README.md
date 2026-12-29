@@ -151,11 +151,19 @@ Omit `classic` to use the role's default design.
 
 A nonblank `job` enables Professions automatically. It accepts a role slug or a
 title. Matching ignores case, punctuation and common seniority markers. Navii checks
-50 role names and 267 aliases before matching whole words and phrases.
+56 role names and 267 aliases before matching whole words and phrases.
+`Student`, `CS Major` and `Graduate Student` select the Student design.
+`Student Advisor` stays neutral.
 For example, `Regional Customer Care Officer` maps to `customer-support`.
+If there is no match, Navii checks the full title for software and IT roles.
+`Fullstack Developer`, `Python Developer` and `React Native Developer` map to
+`developer`. `Python Student` and `Business Developer` stay neutral.
 With no job title, the Professions pack still picks from the original 22 roles to preserve existing avatars.
 Use `PROFESSION_GROUPS` or `PROFESSION_IDS` from `@usenavii/core` to build a picker.
-Unmatched titles and conflicting matches get a neutral
+Use `developer-data` or `developer-designer` to show both roles explicitly.
+When a title has no single match, Navii also recognizes pairs such as
+`Software Engineer / Data Scientist` and `Web Developer and Designer`.
+Other conflicting matches and unknown titles get a neutral
 avatar with a tie. Blank titles behave like an omitted job. The pack takes
 priority over other packs so the equipment fits. Use `professionParts` to change the body, eyes, mouth or accessory.
 An explicit eye or mouth choice overrides that part of the mood. Leave a field
@@ -178,13 +186,15 @@ const roles = new Map<string, Profession>([
 const avatar = createAvatar(user.id, { job: roles.get(user.jobTitle) ?? user.jobTitle })
 ```
 
-| Field | Role slugs |
-| --- | --- |
-| Technology | `developer`, `data-analyst`, `it-technician`, `product-manager`, `cybersecurity-analyst` |
-| Healthcare | `doctor`, `nurse`, `dentist`, `pharmacist`, `surgeon` |
-| Trades | `construction-worker`, `electrician`, `mechanic`, `plumber`, `carpenter` |
-| Creative | `photographer`, `designer`, `artist`, `filmmaker`, `musician` |
-| Services | `chef`, `customer-support` |
+| Field | Count | Role slugs |
+| --- | ---: | --- |
+| Technology | 10 | `developer`, `developer-data`, `developer-designer`, `data-engineer`, `qa-engineer`, `cloud-devops`, `data-analyst`, `it-technician`, `product-manager`, `cybersecurity-analyst` |
+| Health and science | 7 | `doctor`, `nurse`, `dentist`, `surgeon`, `pharmacist`, `veterinarian`, `scientist` |
+| Education, law and business | 7 | `teacher`, `student`, `lawyer`, `judge`, `accountant`, `banker`, `real-estate-agent` |
+| Aviation and public service | 6 | `pilot`, `flight-attendant`, `astronaut`, `police-officer`, `firefighter`, `soldier` |
+| Engineering and trades | 8 | `architect`, `civil-engineer`, `construction-worker`, `electrician`, `mechanic`, `plumber`, `carpenter`, `farmer` |
+| Arts, media and sport | 11 | `artist`, `designer`, `photographer`, `filmmaker`, `musician`, `dj`, `actor`, `journalist`, `writer`, `content-creator`, `footballer` |
+| Services | 7 | `chef`, `customer-support`, `barber`, `hairdresser`, `tailor`, `delivery-rider`, `cashier` |
 
 For the hosted API, request `/avatar/42.svg?job=product-manager&body=tall&palette=mint` or
 `/avatar/42.png?job=Senior%20Frontend%20Engineer` from your server.

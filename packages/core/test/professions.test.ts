@@ -33,7 +33,7 @@ it('renders all approved roles with distinct gear', () => {
     expect(svg).toContain(`data-profession="${job}"`);
     return svg.split(`data-profession="${job}"`)[1];
   });
-  expect(new Set(art).size).toBe(50);
+  expect(new Set(art).size).toBe(56);
 });
 
 it('keeps the pack deterministic and honors an explicit title over other packs', () => {
@@ -120,6 +120,41 @@ it.each([
   'Website Builder', 'House Painter', 'Pianist and Photographer',
 ])('keeps ambiguous or unrelated title %s neutral', job => {
   expect(selectAvatar('ama', { job }).outfit).toBe('tie');
+});
+
+it.each([
+  'Senior Fullstack Developer II', 'FullStack', 'Fullstack JS', 'JavaScript Fullstack', 'Java Fullstack Engineer',
+  'MERN Stack Developer', 'React Native Developer', 'Python / Django Developer',
+  'Node.js Developer', 'C# Developer', 'C++ Developer', '.NET Engineer',
+  'WebDeveloper', 'JavaScript Engineer', 'Ruby on Rails Developer',
+  'Mobile App Developer', 'Mobile App Engineer', 'Application Developer', 'Java Application Engineer',
+  'Software Development Engineer', 'AI/ML Engineer',
+  'Machine Learning Engineer', 'Flutter Developer', 'WordPress Developer',
+])('uses developer gear for %s without changing the classic identity', job => {
+  const options = { professionParts: { classic: true } };
+  expect(selectAvatar('sample', { job }).profession).toBe('developer');
+  expect(createAvatar('sample', { ...options, job }))
+    .toBe(createAvatar('sample', { ...options, job: 'developer' }));
+});
+
+it.each([
+  'Real Estate Developer', 'Freelancer', 'Product Engineer', 'Manufacturing Test Engineer',
+  'Application Engineer', 'Senior Application Engineer II', 'Mobile Engineer',
+  'Automation Engineer', 'Engineer C', 'Desktop Engineer', 'React Developer and', 'and React Developer',
+  'QA Consultant', 'Cloud Architect', 'Student Advisor', 'Python Student', 'Machine Learning Enthusiast',
+  'JavaScript', 'React Native', 'Python Developer / Recruiter', 'Business Developer React',
+  'Fullstack Consultant', 'MERN Stack', 'Data Engineering Enthusiast', 'Net Engineer', 'Pythonic Developer',
+  'Chef / Photographer / Fullstack Developer',
+])('does not infer a software job from %s', job => {
+  expect(selectAvatar('sample', { job }).profession).toBeUndefined();
+  expect(selectAvatar('sample', { job }).outfit).toBe('tie');
+});
+
+it('preserves existing matches when a title also mentions a software specialty', () => {
+  expect(chooseProfession('sample', 'Python Developer / Data Scientist')).toBe('data-analyst');
+  expect(chooseProfession('sample', 'UI Designer and MERN Stack Developer')).toBe('designer');
+  expect(chooseProfession('sample', 'Senior IT Tech')).toBe('it-technician');
+  expect(chooseProfession('sample', 'Technology Support Analyst')).toBe('it-technician');
 });
 
 it('fits every role to the eight base shapes without changing its default look', () => {

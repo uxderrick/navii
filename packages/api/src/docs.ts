@@ -973,7 +973,7 @@ encoded: alice%40example.com</code></pre>
 
 function pageProfessions(): string {
   const examples: Record<Profession, string> = {
-    'developer': 'Android Developer, iOS Developer, DevOps Engineer',
+    'developer': 'Fullstack Developer, Python Developer, React Native Developer',
     'chef': 'Line Cook, Executive Chef',
     'construction-worker': 'Bricklayer, Site Foreman',
     'doctor': 'Cardiologist, Pediatrician, Family Physician',
@@ -1023,6 +1023,12 @@ function pageProfessions(): string {
     'tailor': 'Seamstress, Dressmaker',
     'delivery-rider': 'Courier, Delivery Driver',
     'cashier': 'Checkout Operator, Checkout Clerk',
+    'student': 'CS Major, Graduate Student',
+    'developer-data': 'Software Engineer / Data Scientist',
+    'developer-designer': 'Web Developer and Designer',
+    'data-engineer': 'Big Data Engineer',
+    'qa-engineer': 'Software QA Engineer, QA Lead / SDET',
+    'cloud-devops': 'Cloud Engineer, DevOps Practitioner',
   };
   return `
     <header class="page-head">
@@ -1061,8 +1067,11 @@ selectAvatar('42', { job: 'ICU Nurse' }).profession // 'nurse'</code></pre>
     </section>
     <section>
       <h2 id="matching">How titles match</h2>
-      <p>Navii checks 50 role names and 267 aliases before looking for whole words and phrases. It ignores case, punctuation and common seniority markers. For example, “Sr. Front-End Engineer II” matches <code>developer</code> and “Regional Customer Care Officer” matches <code>customer-support</code>.</p>
-      <p>Broad terms like “manager” or “engineer” alone give a neutral avatar with a tie. So do unknown titles and matches that point to two different roles. A blank job behaves like an omitted job. For an exact result, pass a role ID.</p>
+      <p>Navii checks 56 role names and 267 aliases before looking for whole words and phrases. It ignores case, punctuation and common seniority markers. For example, “Sr. Front-End Engineer II” matches <code>developer</code> and “Regional Customer Care Officer” matches <code>customer-support</code>.</p>
+      <p>Use <code>student</code> for a student profile. “CS Major” and “Graduate Student” also select this design. “Student Advisor” stays neutral.</p>
+      <p>If those checks find no match, Navii checks the full title for a software specialty or IT support role. “Fullstack Developer” and “Python Developer” match <code>developer</code>. “Python Student” and “Business Developer” stay neutral.</p>
+      <p>Navii keeps titles that already match one role. For some unmatched pairs it can show both roles. “Software Engineer / Data Scientist” selects <code>developer-data</code> and “Web Developer and Designer” selects <code>developer-designer</code>. Use these IDs to request a combined design directly.</p>
+      <p>Broad terms like “manager” or “engineer” alone give a neutral avatar with a tie. So do unknown titles and unsupported combinations. A blank job behaves like an omitted job. For an exact result, pass a role ID.</p>
       <p>With no job title, the Professions pack still picks from the original 22 roles to preserve existing avatars. Use <code>PROFESSION_GROUPS</code> for categories or <code>PROFESSION_IDS</code> for a flat list. Map local job titles with the <code>Profession</code> type.</p>
       <pre class="code"><code>import { createAvatar, type Profession } from '@usenavii/core'
 
@@ -1641,6 +1650,8 @@ function pageChangelog(): string {
     </header>
 
     <section>
+      <h2 id="technology-roles">v0.34.0</h2>
+      <p>The <a href="/docs/professions">Professions pack</a> now includes Student, Developer + Data, Developer + Designer, Data Engineer, QA Engineer and Cloud &amp; DevOps. More job titles match automatically. Pack-only assignments stay the same.</p>
       <h2 id="native-motion">v0.33.0</h2>
       <p>React Native avatars and groups now support idle animation. Even static avatars need the new native dependencies. <a href="/docs/sdk-react-native#install">Check the upgrade steps</a> before updating from 0.32.0.</p>
       <h2 id="more-professions">v0.32.0</h2>
