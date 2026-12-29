@@ -1,7 +1,9 @@
 import { betterAuthGuide } from './betterAuthGuide.js';
 import { nuxtUiGuide } from './nuxtUiGuide.js';
+import { profileGuides } from './profileGuides.js';
 
 export const starters = {
+  ...profileGuides,
   'better-auth': betterAuthGuide,
   'nuxt-ui': nuxtUiGuide,
   nextjs: {

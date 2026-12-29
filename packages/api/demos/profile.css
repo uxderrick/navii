@@ -1,0 +1,9 @@
+#playground .starter.profile {
+  &.laravel { --tint:#ffe8df; --action:#b22b19 }
+  &.clerk { --tint:#eee7ff; --action:#5730be }
+  &.appwrite { --tint:#ffe3ee; --action:#aa1549 }
+  .controls button[aria-pressed=true] { background:var(--action) }
+  fieldset:last-child .options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .options button {padding-inline:8px}
+  .identity {min-height:265px}
+}
