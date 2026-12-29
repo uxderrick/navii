@@ -68,6 +68,10 @@ npm add @usenavii/react
 
 ## Quick start
 
+[Five avatar guides](https://navii.dev/docs/guides) cover job boards, team directories,
+React chat, offline accounts and no-code tools. AI assistants can read the
+[guide index](https://navii.dev/llms.txt) or [all five examples in Markdown](https://navii.dev/llms-full.txt).
+
 ### Node / browser (vanilla TS)
 
 ```ts
@@ -89,7 +93,10 @@ import { Navii } from '@usenavii/react';
 
 [Try the pack](https://navii.dev/builder#professions) · [Professions guide](https://navii.dev/docs/professions)
 
-Keep the user ID as the seed. Pass a job title to choose the tools and uniform.
+Use one stable public ID per person. For [job boards](https://navii.dev/docs/job-board),
+keep the same face across jobs with `identity=classic` in the URL or
+`professionParts: { classic: true }` in the JavaScript SDK. Change only `job` to switch outfits.
+
 Use the pack alone when you want a repeatable mix of roles for demo profiles.
 
 ```tsx
