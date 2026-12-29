@@ -19,9 +19,9 @@ import { resourcesHtml, kits } from './resources.js';
 import { landingHtml } from './landing.js';
 import { builderHtml, parseBuildQuery, parseProfessionParts, parseMood, buildSpecToSvg } from './builder.js';
 import { renderCast, DEFAULT_CAST_SEEDS } from './cast.js';
-import { docSlugs } from './docs.js';
+import { assistantIndex, guides, guideMarkdown } from './avatarGuides.js';
 import { ogPng, ogSvg } from './og.js';
-import { docsHtml, isDocSlug, defaultDocSlug } from './docs.js';
+import { docSlugs, docsHtml, isDocSlug, defaultDocSlug } from './docs.js';
 import { blogIndexHtml, blogReleaseHtml, blogReleaseVersions, blogReleaseOgPng } from './blog.js';
 import { privacyHtml, supportHtml } from './legal.js';
 import { createLicenseRoutes, createLicenseValidator, type LicenseValidator } from './license.js';
@@ -180,14 +180,16 @@ export function createApp(options: AppOptions = {}) {
         gallery: '/gallery',
         health: '/healthz',
         docs: '/docs',
+        guides: '/docs/guides',
+        assistantDocs: '/llms.txt',
       },
       seed: {
         rule: 'Same seed in → same avatar out. Pass a stable unique identifier per user.',
-        recommended: ['user.id', 'UUID', 'user.email'],
-        avoid: ['display name (collides — two "Alice"s get the same avatar)', 'Date.now() at render time (breaks reproducibility)'],
-        helper: 'use @usenavii/core seed({ id, email, name, createdAt }) to pick the most-unique field automatically',
+        recommended: ['opaque public user ID', 'public UUID'],
+        avoid: ['email addresses or secrets in URLs', 'display name (collides — two "Alice"s get the same avatar)', 'Date.now() at render time (breaks reproducibility)'],
+        helper: 'Use @usenavii/core locally when the ID must stay private.',
       },
-      determinism: 'Same seed + same query → byte-identical response, forever. Safe to cache, safe to mirror.',
+      determinism: 'The same seed and options give the same avatar within a release.',
       compatibility: {
         freeApi: 'All documented endpoints and query params as of v0.24.x stay available, unauthenticated, with the same response formats.',
         proFeatures: 'All packs and avatar options are free. Legacy pro flags are ignored.',
@@ -274,10 +276,18 @@ export function createApp(options: AppOptions = {}) {
     });
   });
 
+  const assistantDocs = (body: string, format = 'text/plain') => new Response(body, {
+    headers: { 'content-type': format + '; charset=utf-8', 'cache-control': 'public, max-age=300' },
+  });
+  app.get('/llms.txt', () => assistantDocs(assistantIndex()));
+  app.get('/llms-full.txt', () => assistantDocs(guides.map(guideMarkdown).join('\n')));
+
   app.get('/docs', (c) => c.redirect(`/docs/${defaultDocSlug()}`, 302));
 
   app.get('/docs/:slug', async (c) => {
     const slug = c.req.param('slug');
+    const guide = guides.find(g => slug === g.slug + '.md');
+    if (guide) return assistantDocs(guideMarkdown(guide), 'text/markdown');
     if (!isDocSlug(slug)) {
       return new Response(await docsHtml(slug), {
         status: 404,

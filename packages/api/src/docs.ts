@@ -1,3 +1,4 @@
+import { guideIndex, guidePage, guides, roleStrip } from './avatarGuides.js';
 import { contributorsPage } from './contributors.js';
 import { codeStyles, copyButton, copyScript, highlightScript, syntaxColors } from './codeBlock.js';
 import { siteTheme } from './siteTheme.js';
@@ -63,6 +64,8 @@ const PAGES: DocPage[] = [
   { slug: 'quickstart',  section: 'Start',     title: 'Quickstart',          summary: 'Install and render your first avatar in 60 seconds.', body: pageQuickstart },
   { slug: 'concepts',    section: 'Start',     title: 'Concepts',            summary: 'Determinism, seeds, and the rules that make Navii work.', body: pageConcepts },
   { slug: 'recipes',     section: 'Start',     title: 'Recipes',             summary: 'Battle-tested patterns: SSR, fallbacks, galleries, React Native.', body: pageRecipes },
+  { slug: 'guides', section: 'Guides', title: 'Avatar guides', summary: 'Add profession avatars, photo fallbacks, React chat avatars, offline SVGs or no-code image URLs.', body: guideIndex },
+  ...guides.map(g => ({ slug: g.slug, section: 'Guides', title: g.title, summary: g.summary, body: () => guidePage(g, escapeHtml) })),
   { slug: 'professions', section: 'Reference', title: 'Professions', summary: 'Choose an avatar by job title or role ID.', body: pageProfessions },
   { slug: 'parts',       section: 'Reference', title: 'Parts catalog',       summary: 'Every variant value, rendered.', body: pageParts },
   { slug: 'http-api',    section: 'Reference', title: 'HTTP API',            summary: 'Full endpoint reference for the hosted service.', body: pageHttpApi },
@@ -167,7 +170,7 @@ function decodeCodeHtml(value: string): string {
 }
 
 function shell(title: string, content: string, currentSlug: string, summary: string): string {
-  const pageTitle = `${escapeHtml(title)} — Navii docs`;
+  const pageTitle = `${escapeHtml(guides.find(g => g.slug === currentSlug)?.heading ?? title)} — Navii docs`;
   const desc = escapeHtml(summary);
   const url = `${SITE_BASE}/docs/${currentSlug}`;
   const ogImage = `${API_BASE}/og.png`;
@@ -182,6 +185,7 @@ function shell(title: string, content: string, currentSlug: string, summary: str
 <meta name="color-scheme" content="light" />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="${url}" />
+${guides.some(g => g.slug === currentSlug) ? `<link rel="alternate" type="text/markdown" href="${url}.md" />` : ''}
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 <link rel="preconnect" href="${API_BASE}" crossorigin />
@@ -330,7 +334,7 @@ function pageOverview(): string {
   return `
     <header class="page-head">
       <h1>Overview</h1>
-      <p class="lede">Navii is a deterministic mascot avatar service. Pass any string — a user id, an email, a UUID — and get back a designed SVG of a unique character. Same seed always returns the same face.</p>
+      <p class="lede">Navii is a deterministic mascot avatar service. Pass a stable public ID to get an illustrated SVG. Keep email addresses out of URLs. Use the same ID and options to keep the same face.</p>
     </header>
 
     <section>
@@ -542,7 +546,7 @@ function pageQuickstart(): string {
     <section>
       <pre class="code"><code>&lt;img src="${API_BASE}/avatar/${seed}?size=96" alt="" /&gt;</code></pre>
       <p>Replace <code>${seed}</code> with a stable public ID. The same ID gives the same avatar. Keep email addresses out of URLs.</p>
-      <p><a href="#hosted">PNG and random avatars</a> · <a href="#react">React example</a></p>
+      <p><a href="#hosted">PNG and random avatars</a> · <a href="#react">React example</a> · <a href="/docs/guides">Avatar guides</a></p>
     </section>
 
     <section id="react">
@@ -1026,6 +1030,8 @@ function pageProfessions(): string {
       <p class="lede">Give a profile a job title and Navii picks the tools and outfit. <a href="/builder#professions">Try all ${PROFESSION_IDS.length} designs</a>.</p>
     </header>
     <section>
+      ${roleStrip()}
+      <p><a href="/docs/job-board">Keep the same face across jobs →</a></p>
       <h2 id="choose">Choose a role</h2>
       <p>Keep the user ID as the seed. Set <code>job</code> to a job title or a role ID. For demo data, use the pack alone to pick a repeatable role for each seed.</p>
       <pre class="code"><code>import { createAvatar, selectAvatar } from '@usenavii/core'
@@ -1798,11 +1804,24 @@ a:focus-visible, button:focus-visible {
 .skip-link:focus { transform: translateY(0); outline: none; }
 
 /* content */
+.role-strip { display: flex; justify-content: center; margin: 0 0 24px; gap: 4%; padding: 20px 12px; background: #f1edff; border-radius: 24px; }
+.role-strip figure { margin: 0; text-align: center; min-width: 0; }
+.role-strip img { display: block; max-width: 100%; height: auto; }
+.role-strip figcaption { color: var(--ink); font-size: 14px; font-weight: 600; text-transform: capitalize; }
+.guide-index { margin-bottom: 32px; }
+.content .guide-index a { display: flex; align-items: center; gap: 20px; padding: 20px 0; color: var(--muted); border-bottom: 1px solid var(--line); text-decoration: none; }
+.guide-index strong { display: block; color: var(--ink); font-size: 20px; line-height: 1.2; margin-bottom: 6px; }
+.guide-index a:is(:hover,:focus-visible) strong { color: var(--accent); text-decoration: underline; }
+.guide-index a > img { width: clamp(56px, 10vw, 88px); height: auto; }
+.content .guide-index a:first-child { display: block; padding: 0 0 24px; }
+.guide-index .role-strip { margin-bottom: 16px; }
+
 .content { max-width: 760px; min-width: 0; overflow-wrap: anywhere; }
 .content .page-head { margin-bottom: 48px; }
 .content .page-head h1 {
   font-size: clamp(32px, 4vw, 44px);
   letter-spacing: -0.02em;
+  line-height: 1.15;
   margin: 0 0 12px;
   font-weight: 600;
 }

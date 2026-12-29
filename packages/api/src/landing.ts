@@ -192,6 +192,8 @@ ${siteFooterStyles}
     .tile:nth-child(3n) img { animation: peek 4s -2s ease-in-out infinite alternate-reverse; }
     @keyframes peek { to { translate: 0 3%; } }
   }
+  .generator .job-guide { display: inline-block; margin-top: 18px; font-weight: 600; color: var(--accent); }
+  .generator .job-guide:hover { text-decoration: underline; }
   .generator { --control-height: 72px; margin: 52px auto; width: min(100%, 520px); }
   .fan { display: flex; align-items: flex-end; justify-content: center; margin: auto auto 22px; width: 96%; }
   .fan > * {
@@ -647,6 +649,7 @@ ${siteNav()}
           </svg>
         </button>
       </div>
+      <a class="job-guide" href="/docs/job-board">One face, ${PROFESSION_IDS.length} professions →</a>
     </div>
   </header>
   <section id="trusted" aria-labelledby="trusted-title">
@@ -775,7 +778,7 @@ ${siteNav()}
       <a class="doc-card" href="/docs/professions"><img src="${API_BASE}/avatar/nurse.svg?job=nurse&amp;size=120" width="48" height="48" loading="lazy" alt=""><h3>Professions ↗</h3><p>Match avatars to job titles.</p></a>
       <a class="doc-card" href="/docs/http-api"><img src="${API_BASE}/avatar/developer.svg?job=developer&amp;size=120" width="48" height="48" loading="lazy" alt=""><h3>API reference ↗</h3><p>Build an avatar URL.</p></a>
     </div>
-    <a href="/docs/overview">View all documentation →</a>
+    <a href="/docs/overview">View all documentation →</a> · <a href="/docs/guides">Avatar guides →</a>
   </section>
   <a class="contributors-link" href="/docs/contributors">
     <span>${contributorFaces(API_BASE)}</span> Meet our contributors →
