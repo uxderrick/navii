@@ -254,10 +254,20 @@ ${copyScript}
         panel.hidden = panel.dataset.sdk !== sdk.value;
       }
     }
+    function showLinkedPackage() {
+      if (location.hash === '#react') sdk.value = 'sdk-react';
+      showPackage();
+    }
     sdk.hidden = false;
-    sdk.addEventListener('change', showPackage);
-    window.addEventListener('pageshow', showPackage);
-    showPackage();
+    sdk.addEventListener('change', () => {
+      if (location.hash === '#react' && sdk.value !== 'sdk-react') {
+        history.replaceState(history.state, '', '#install');
+      }
+      showPackage();
+    });
+    window.addEventListener('hashchange', showLinkedPackage);
+    window.addEventListener('pageshow', showLinkedPackage);
+    showLinkedPackage();
   }
   ${content.includes(' data-plain') ? `
   ${highlightScript}
@@ -515,6 +525,7 @@ await fs.writeFile(\`avatars/\${userId}.svg\`, svg);</code></pre>
 }
 
 function pageQuickstart(): string {
+  const seed = 'u_7f3a2c';
   const packages = PAGES.filter(page => page.section === 'SDK').map(({ slug, title }) => ({
     slug,
     label: slug === 'sdk-core' ? 'Core (JS / TS)' : slug.slice(4).split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' '),
@@ -525,10 +536,16 @@ function pageQuickstart(): string {
   return `
     <header class="page-head">
       <h1>Quickstart</h1>
-      <p class="lede">Install a package or <a href="#hosted">use a hosted image URL</a>.</p>
+      <p class="lede">Paste this image into HTML or JSX. No install required.</p>
     </header>
 
     <section>
+      <pre class="code"><code>&lt;img src="${API_BASE}/avatar/${seed}?size=96" alt="" /&gt;</code></pre>
+      <p>Replace <code>${seed}</code> with a stable public ID. The same ID gives the same avatar. Keep email addresses out of URLs.</p>
+      <p><a href="#hosted">PNG and random avatars</a> · <a href="#react">React example</a></p>
+    </section>
+
+    <section id="react">
       <h2 id="install">Install Navii</h2>
       <select id="sdk-picker" aria-label="Choose a package" hidden>
         ${packages.map(({ slug, label }) => `<option value="${slug}">${label}</option>`).join('')}
@@ -536,19 +553,25 @@ function pageQuickstart(): string {
       ${packages.map(({ slug, label, command }) => `
         <div data-sdk="${slug}">
           <pre class="code"><code>${command}</code></pre>
+          ${slug === 'sdk-react' ? `
+          <p>Use React 18 or later with Node.js <code>^22.23.5 || ^24.22.3 || &gt;=26.13.1</code>.</p>
+          <pre class="code"><code>import { Navii } from '@usenavii/react';
+
+export default function ProfileAvatar() {
+  return &lt;Navii seed="${seed}" size={96} /&gt;;
+}</code></pre>
+          <p>Navii renders inline SVG by default. Use <code>as="img"</code> for an image element.</p>` : ''}
           ${slug === 'sdk-react-native' ? nativeSetup : ''}
           <a href="/docs/${slug}">Open the ${label} guide →</a>
         </div>`).join('')}
     </section>
 
     <section>
-      <h2 id="hosted">Hosted (zero install)</h2>
-      <p>Drop an <code>&lt;img&gt;</code> tag. No build step, no SDK. Works in HTML, React, Vue, anywhere a URL fits.</p>
-      <pre class="code"><code>&lt;img src="${API_BASE}/avatar/alice@example.com?size=96" /&gt;</code></pre>
-      <p>Append <code>.png</code> to the seed if you need a raster image (emails, OG images, native apps):</p>
-      <pre class="code"><code>&lt;img src="${API_BASE}/avatar/alice@example.com.png?size=256" /&gt;</code></pre>
-      <p>Don't have a seed yet? <a href="/docs/recipes#random-onboarding"><code>/random</code></a> returns a fresh avatar each request — same URL, different avatar every refresh:</p>
-      <pre class="code"><code>&lt;img src="${API_BASE}/random?size=96" /&gt;</code></pre>
+      <h2 id="hosted">PNG and random avatars</h2>
+      <p>Append <code>.png</code> to the ID for a PNG image.</p>
+      <pre class="code"><code>&lt;img src="${API_BASE}/avatar/${seed}.png?size=256" alt="" /&gt;</code></pre>
+      <p>Use <a href="/docs/recipes#random-onboarding"><code>/random</code></a> for a new avatar on each request.</p>
+      <pre class="code"><code>&lt;img src="${API_BASE}/random?size=96" alt="" /&gt;</code></pre>
     </section>
 
     <section>
@@ -558,14 +581,6 @@ function pageQuickstart(): string {
 const svg = createAvatar(user.id, { size: 96 });
 document.body.insertAdjacentHTML('beforeend', svg);</code></pre>
       <p>Pure TypeScript, no dependencies. Runs on Node, Bun, Deno, Cloudflare Workers, browsers — anywhere ES modules run.</p>
-    </section>
-
-    <section>
-      <h2 id="react">@usenavii/react</h2>
-      <pre class="code"><code>import { Navii } from '@usenavii/react';
-
-&lt;Navii seed={user.id} size={64} title={user.name} animated /&gt;</code></pre>
-      <p>Memoized <code>&lt;img src="data:image/svg+xml;..."&gt;</code>. The data URI is computed during both server and client render via <code>useMemo</code>, so SSR (Next.js, Remix) emits the same markup the client hydrates — no mismatch. The browser treats the data URI as an opaque image (no inline scripting surface).</p>
     </section>
 
     <section>
