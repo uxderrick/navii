@@ -63,10 +63,25 @@ it('links the working install commands, docs, partner contact and sitemap', asyn
   expect(nuxt).toContain('UAvatar');
   expect(nuxt).toContain('@usenavii/vue');
   expect(nuxt).toContain('href="/docs/sdk-vue"');
+  const profiles = await Promise.all(['laravel', 'clerk', 'appwrite'].map(async slug => {
+    const response = await app.request('/' + slug);
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html).toContain('No official affiliation');
+    expect(html.replace(/<[^>]+>/g, '')).toContain('npm install @usenavii/react');
+    expect(html).toContain('@usenavii/react');
+    expect(html.match(/data-code-block>/g)).toHaveLength(2);
+    return [slug, html] as const;
+  }));
+  const examples = profiles.map(([, html]) => html.replace(/<[^>]+>/g, ''));
+  expect(examples[0]).toContain('String(user.id)');
+  expect(examples[1]).toContain('user.hasImage ? user.imageUrl');
+  expect(examples[2]).toContain('storage.getFileView');
+  expect(examples[2]).toContain('user.$id');
   for (const [slug, html] of [['shadcn', page], ['makerkit', makerkit], ['nextjs', nextjs], ['supabase', supabase],
-    ['better-auth', betterAuth], ['nuxt-ui', nuxt]] as const) {
+    ['better-auth', betterAuth], ['nuxt-ui', nuxt], ...profiles] as const) {
     const card = directory.split(`id="${slug}" href="/${slug}">`)[1]?.split('</a>')[0];
-    const logo = `/logos/${slug}.${['nextjs', 'supabase', 'better-auth', 'nuxt-ui'].includes(slug) ? 'svg' : 'png'}`;
+    const logo = `/logos/${slug}.${['makerkit', 'shadcn'].includes(slug) ? 'png' : 'svg'}`;
     expect(card).toContain(`src="${logo}"`);
     expect(card?.match(/class="friend /g)).toHaveLength(4);
     expect((await app.request(logo)).status).toBe(200);
@@ -100,7 +115,7 @@ it('links the working install commands, docs, partner contact and sitemap', asyn
   for (const item of registry.items) {
     expect(plain).toContain('npx shadcn@latest add ' + registry.homepage + '/r/navii-' + item.name + '.json');
   }
-  for (const path of ['/integrations','/partners','/shadcn','/makerkit','/nextjs','/supabase','/better-auth','/nuxt-ui']) {
+  for (const path of ['/integrations','/partners','/shadcn','/makerkit','/nextjs','/supabase','/better-auth','/nuxt-ui','/laravel','/clerk','/appwrite']) {
     expect(sitemap).toContain('https://navii.dev' + path);
     expect(page + directory).toContain('href="' + path + '"');
   }

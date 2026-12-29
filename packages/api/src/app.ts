@@ -216,10 +216,13 @@ export function createApp(options: AppOptions = {}) {
   app.get('/nextjs', async c => c.html(await starterHtml('nextjs')));
   app.get('/better-auth', async c => c.html(await starterHtml('better-auth')));
   app.get('/nuxt-ui', async c => c.html(await starterHtml('nuxt-ui')));
+  app.get('/laravel', async c => c.html(await starterHtml('laravel')));
+  app.get('/clerk', async c => c.html(await starterHtml('clerk')));
+  app.get('/appwrite', async c => c.html(await starterHtml('appwrite')));
   app.get('/supabase', async c => c.html(await starterHtml('supabase')));
   app.get('/playgrounds/:file', async c => {
     const file = c.req.param('file');
-    if (!/^(shadcn|makerkit|nextjs|supabase|better-auth|nuxt-ui)\.(js|css)$/.test(file)) return c.text('not found', 404);
+    if (!/^(shadcn|makerkit|nextjs|supabase|better-auth|nuxt-ui|laravel|clerk|appwrite)\.(js|css)$/.test(file)) return c.text('not found', 404);
     const asset = new URL('../dist/playgrounds/' + file, import.meta.url);
     const type = file.endsWith('.css') ? 'text/css' : 'text/javascript';
     return c.body(await readFile(asset), 200, { 'content-type': type + '; charset=utf-8' });
@@ -519,6 +522,9 @@ export function createApp(options: AppOptions = {}) {
       `${SITE}/supabase`,
       `${SITE}/better-auth`,
       `${SITE}/nuxt-ui`,
+      `${SITE}/laravel`,
+      `${SITE}/clerk`,
+      `${SITE}/appwrite`,
       `${SITE}/privacy`,
       `${SITE}/support`,
       `${SITE}/blog`,

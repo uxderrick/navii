@@ -91,6 +91,9 @@ function playground(name: Demo, title: string, description: string) {
     nextjs: () => [office('41'), job('designer'), job('developer'), office('82')],
     'better-auth': () => [office('avery'), job('designer'), job('pilot'), office('sam')],
     'nuxt-ui': () => [office('m_842'), job('chef'), job('developer'), office('m_901')],
+    laravel: () => [office('41'), job('pilot'), job('photographer'), office('82')],
+    clerk: () => [office('user_ama'), job('teacher'), job('designer'), office('user_alex')],
+    appwrite: () => [office('member_41'), job('artist'), job('developer'), office('member_82')],
     supabase: () => [office('bea'), job('photographer'), job('pilot'), office('eli')],
   }[name]();
   return `
@@ -244,6 +247,21 @@ export function integrationsHtml() {
         <h2>Nuxt UI</h2>
         <p>Give each teammate a familiar face when a photo fails.</p>
       </a>
+      <a id="laravel" href="/laravel">
+        ${cardArt('laravel.svg', ['ama', 'pilot', 'designer', 'james'])}
+        <h2>Laravel</h2>
+        <p>Replace initials in the React starter kit with a mascot for each account.</p>
+      </a>
+      <a id="clerk" href="/clerk">
+        ${cardArt('clerk.svg', ['teacher', 'artist', 'photographer', '41'])}
+        <h2>Clerk</h2>
+        <p>Keep uploaded and social photos while replacing generated defaults.</p>
+      </a>
+      <a id="appwrite" href="/appwrite">
+        ${cardArt('appwrite.svg', ['41', 'developer', 'pilot', 'ama'])}
+        <h2>Appwrite</h2>
+        <p>Show a familiar face when a Storage photo is missing or private.</p>
+      </a>
     </section>
     <section><h2>SDKs and API</h2><div class="links">
       ${libraries.map(([title, slug]) => `<a href="/docs/${slug}">${title} <span>→</span></a>`).join('')}
@@ -330,6 +348,11 @@ main > .catalog { margin-top:34px; align-items:start; gap:34px 24px }
 .cover img,.cover svg { position:absolute; display:block }
 .cover .mark { width:22%; height:auto; inset:50% auto auto 50%; transform:translate(-50%,-50%); border-radius:5cqw }
 #nextjs .mark { width:23%; border-radius:50% }
+#laravel .cover { background:#ffe8df }
+#appwrite .cover { background:#ffe3ee }
+#laravel .mark, #clerk .mark, #appwrite .mark { border-radius:0 }
+#clerk .mark { width:18% }
+#appwrite .mark { width:28% }
 #supabase .mark { width:21%; border-radius:0 }
 .cover .friend { aspect-ratio:1; transform:translate(-50%,-50%) rotate(var(--r)) }
 .cover .pos-0 { width:22%; left:13%; top:33%; --r:-14deg }
