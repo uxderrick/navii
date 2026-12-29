@@ -364,6 +364,7 @@ import { NaviiGroup } from '@usenavii/react';
 | Param        | Type     | Default | Notes                                          |
 | ------------ | -------- | ------- | ---------------------------------------------- |
 | `size`       | `int`    | `96`    | Clamped to 16–1024.                            |
+| `fit`        | `enum`   | none    | `fit=mascot` centers the mascot and aims to fit its longest side to 75% of the image. It adds a ring unless you set `background`. Flat designs and workspace glyphs keep their layout. Requires the Node rasterizer. |
 | `palette`    | `string` | seeded  | Palette id, e.g. `mint`, `indigo`.             |
 | `background` | `enum`   | seeded  | `none` \| `solid` \| `ring`.                   |
 | `mood`       | `enum`   | seeded  | `neutral` \| `happy` \| `serious` \| `sleepy` \| `wink`. Overrides seed-derived eyes + mouth. |
