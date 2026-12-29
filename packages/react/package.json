@@ -1,6 +1,6 @@
 {
   "name": "@usenavii/react",
-  "version": "0.33.0",
+  "version": "0.33.1",
   "description": "React avatars for chat and team directories. Render deterministic SVG photo fallbacks and profession mascots locally.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -55,7 +55,7 @@
   },
   "dependencies": {
     "@mhaadi/svg": "^0.5.1",
-    "@usenavii/core": "workspace:^0.33.0"
+    "@usenavii/core": "workspace:^0.33.1"
   },
   "peerDependencies": {
     "react": ">=18",

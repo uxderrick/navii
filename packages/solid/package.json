@@ -1,6 +1,6 @@
 {
   "name": "@usenavii/solid",
-  "version": "0.33.0",
+  "version": "0.33.1",
   "description": "Solid components for Navii deterministic avatars.",
   "type": "module",
   "main": "./dist/index.js",
@@ -44,7 +44,7 @@
   },
   "dependencies": {
     "@mhaadi/svg": "^0.5.1",
-    "@usenavii/core": "workspace:^0.33.0"
+    "@usenavii/core": "workspace:^0.33.1"
   },
   "peerDependencies": {
     "solid-js": "^1.9.0"
