@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+    Navii 3D • Road to a million</title
+  ><link rel="stylesheet" href="/playgrounds/million.css" />
+  <script defer src="/playgrounds/million.js"></script>
+  <div id="world">
+    <header>
+      <b>navii</b>
+      <nav>
+        <button id="mute" aria-label="Mute sound" aria-pressed="false" title="Mute sound">
+          <svg
+            width="23"
+            height="23"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor" />
+            <path class="on" d="M16 9q3 3 0 6m3-9q6 6 0 12" />
+            <path class="off" d="m16 10 5 5m0-5-5 5" />
+          </svg></button
+        ><a href="https://navii.dev/docs/quickstart" target="_blank" rel="noopener"
+          >Try Navii
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M5 19 19 5M6 5h13v13" /></svg
+        ></a>
+      </nav>
+    </header>
+    <div id="sky"></div>
+    <canvas id="stage" aria-hidden="true"></canvas>
+    <main aria-live="polite">
+      <h1 id="headline">Road to a million</h1>
+      <div id="digits"></div>
+      <span id="caption">Loading count…</span><button id="info" aria-label="About this count">i</button>
+      <div id="track" hidden>
+        <div id="bar">
+          <svg viewBox="0 0 44 44">
+            <path
+              d="M22 2 Q24 2 29 14 L41 16 Q44 17 33 28 L35 40 Q35 43 22 36 Q9 43 9 40 L11 28 Q0 17 3 16 L15 14 Q20 2 22 2Z"
+              fill="#ffda44"
+              stroke="#231d49"
+              stroke-width="3"
+            />
+            <path d="M18 21v4m8-4v4" stroke="#231d49" stroke-width="3" stroke-linecap="round" />
+          </svg>
+        </div>
+      </div>
+      <div id="gap"></div>
+    </main>
+    <div id="crowd" role="group" aria-label="Mascot piano"></div>
+    <div id="bits"></div>
+    <button id="wave" title="Play the mascots with A S D F G H J K">
+      <svg
+        width="22"
+        height="20"
+        viewBox="0 0 24 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.7"
+        stroke-linecap="round"
+      >
+        <path d="M2 10v3m5-9v12M12 2v16m5-12v9m5-7v3" /></svg
+      >Start a wave
+    </button>
+  </div>
+  <dialog id="about">
+    <b>Behind the count</b>
+    <p>Navii counts successful avatar API requests since May 23, 2026. Repeat requests and bots can count.</p>
+    <p>Tap or swipe across the mascots, or play with A S D F G H J K.</p>
+    <p id="timestamp"></p>
+    <form method="dialog"><button>Got it</button></form>
+  </dialog>
+</html>

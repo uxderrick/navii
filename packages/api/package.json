@@ -37,11 +37,12 @@
     "@types/react-dom": "19.3.0",
     "@usenavii/react": "workspace:*",
     "@usenavii/vue": "workspace:*",
-    "vue": "^3.5.46",
     "esbuild": "^0.28.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "tsx": "^4.23.15"
+    "three": "0.184.0",
+    "tsx": "^4.23.15",
+    "vue": "^3.5.46"
   },
   "license": "MIT",
   "engines": {
