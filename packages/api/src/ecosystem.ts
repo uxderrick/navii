@@ -80,7 +80,7 @@ export default function Example() {
 
 const partnerLink = '<p class="center">Building an integration? <a href="/partners">Partner with Navii →</a></p>';
 
-type Demo = 'lovable-v0' | 'shadcn' | 'makerkit' | keyof typeof starters;
+type Demo = 'lovable-v0' | 'filament' | 'framer' | 'shadcn' | 'makerkit' | keyof typeof starters;
 
 function playground(name: Demo, title: string, description: string, hasGuide = true) {
   const office = (id: string) => face(id, { packs: ['office-bright'] });
@@ -88,10 +88,12 @@ function playground(name: Demo, title: string, description: string, hasGuide = t
   const cast = {
     'lovable-v0': () => ['chef', 'astronaut', 'musician', 'artist'].map(job),
     shadcn: () => ['pilot','chef','developer','teacher'].map(job),
+    'framer': () => ['artist', 'designer', 'photographer', 'chef'].map(job),
     makerkit: () => [office('ama'), job('chef'), job('developer'), office('teacher')],
     nextjs: () => [office('41'), job('designer'), job('developer'), office('82')],
     'better-auth': () => [office('avery'), job('designer'), job('pilot'), office('sam')],
     'nuxt-ui': () => [office('m_842'), job('chef'), job('developer'), office('m_901')],
+    'filament': () => ['developer', 'teacher', 'pilot', 'nurse'].map(job),
     laravel: () => [office('41'), job('pilot'), job('photographer'), office('82')],
     clerk: () => [office('user_ama'), job('teacher'), job('designer'), office('user_alex')],
     appwrite: () => [office('member_41'), job('artist'), job('developer'), office('member_82')],
@@ -213,6 +215,22 @@ function cardArt(logo: string, cast: [string, string, string, string]) {
     ${friends.join('')}${sparkle.repeat(3)}</div>`;
 }
 
+export function framerHtml() {
+  const description = 'Edit a team section and copy it into Framer.';
+  return page('Framer', description, `
+    ${playground('framer', 'Navii for <em>Framer</em>', description, false)}
+    <p class="center"><a href="/integrations#framer">← All integrations</a></p>
+  `, 'framer');
+}
+
+export function filamentHtml() {
+  const description = 'Keep saved photos and give everyone else a mascot in Filament 5.';
+  return page('Filament', description, `
+    ${playground('filament', 'Navii for <em>Filament</em>', description, false)}
+    <p class="center"><a href="/integrations#filament">← All integrations</a></p>
+  `, 'filament');
+}
+
 export function reviewerPickerHtml() {
   const description = 'Choose reviewers and use your selection to start an app.';
   return page('Lovable and v0', description, `
@@ -241,6 +259,11 @@ export function integrationsHtml() {
         <h2>MakerKit</h2>
         <p>Try a photo fallback in an independent starter example.</p>
       </a>
+      <a id="framer" href="/framer">
+        ${cardArt('framer.svg', ['artist', 'designer', 'photographer', 'chef'])}
+        <h2>Framer</h2>
+        <p>Edit a team section and copy it into Framer.</p>
+      </a>
       <a id="nextjs" href="/nextjs">
         ${cardArt('nextjs.svg', ['41', 'developer', 'civil-engineer', 'james'])}
         <h2>Next.js SaaS Starter</h2>
@@ -265,6 +288,11 @@ export function integrationsHtml() {
         ${cardArt('laravel.svg', ['ama', 'pilot', 'designer', 'james'])}
         <h2>Laravel</h2>
         <p>Replace initials in the React starter kit with a mascot for each account.</p>
+      </a>
+      <a id="filament" href="/filament">
+        ${cardArt('filament.svg', ['developer', 'teacher', 'pilot', 'nurse'])}
+        <h2>Filament</h2>
+        <p>Keep saved photos and give everyone else a mascot in Filament 5.</p>
       </a>
       <a id="clerk" href="/clerk">
         ${cardArt('clerk.svg', ['teacher', 'artist', 'photographer', '41'])}
@@ -359,6 +387,10 @@ main > .catalog { margin-top:34px; align-items:start; gap:34px 24px }
 #makerkit .cover { background:#fff0cf }
 #nextjs .cover { background:#eeeff3 }
 #supabase .cover { background:#d9f8eb }
+#framer .cover { background:#e3efff }
+#framer .cover .mark { width:18%; border-radius:0 }
+#filament .cover { background:#fff0d5 }
+#filament .cover .mark { width:32%; border-radius:0 }
 #lovable-v0 .cover { background:#ffe6ef }
 #lovable-v0 .cover .mark { width:31%; border-radius:0 }
 .cover img,.cover svg { position:absolute; display:block }

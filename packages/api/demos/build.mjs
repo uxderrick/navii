@@ -10,6 +10,8 @@ for (const { name, content } of components) {
 await build({
   loader: { '.ttf': 'dataurl' },
   entryPoints: [
+    'demos/framer.js',
+    'demos/filament.js',
     'demos/lovable-v0.js',
     'demos/million.js', 'demos/shadcn.tsx', 'demos/makerkit.jsx', 'demos/nextjs.tsx', 'demos/supabase.tsx',
     'demos/better-auth.tsx', 'demos/nuxt-ui.ts',
