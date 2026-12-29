@@ -481,7 +481,7 @@ Deployment-only release. No changes to `@usenavii/core` or `@usenavii/react` (bo
 - React binding: `<Navii seed="..." />`.
 - Dual ESM/CJS build via tsup. TypeScript types included.
 
-[Unreleased]: https://github.com/uxderrick/navii/compare/v0.33.1...HEAD
+[Unreleased]: https://github.com/uxderrick/navii/compare/v0.34.0...HEAD
 [0.34.0]: https://github.com/uxderrick/navii/compare/v0.33.1...v0.34.0
 [0.33.1]: https://github.com/uxderrick/navii/compare/v0.33.0...v0.33.1
 [0.33.0]: https://github.com/uxderrick/navii/compare/v0.32.0...v0.33.0

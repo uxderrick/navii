@@ -186,13 +186,15 @@ const roles = new Map<string, Profession>([
 const avatar = createAvatar(user.id, { job: roles.get(user.jobTitle) ?? user.jobTitle })
 ```
 
-| Field | Role slugs |
-| --- | --- |
-| Technology | `developer`, `data-analyst`, `it-technician`, `product-manager`, `cybersecurity-analyst` |
-| Healthcare | `doctor`, `nurse`, `dentist`, `pharmacist`, `surgeon` |
-| Trades | `construction-worker`, `electrician`, `mechanic`, `plumber`, `carpenter` |
-| Creative | `photographer`, `designer`, `artist`, `filmmaker`, `musician` |
-| Services | `chef`, `customer-support` |
+| Field | Count | Role slugs |
+| --- | ---: | --- |
+| Technology | 10 | `developer`, `developer-data`, `developer-designer`, `data-engineer`, `qa-engineer`, `cloud-devops`, `data-analyst`, `it-technician`, `product-manager`, `cybersecurity-analyst` |
+| Health and science | 7 | `doctor`, `nurse`, `dentist`, `surgeon`, `pharmacist`, `veterinarian`, `scientist` |
+| Education, law and business | 7 | `teacher`, `student`, `lawyer`, `judge`, `accountant`, `banker`, `real-estate-agent` |
+| Aviation and public service | 6 | `pilot`, `flight-attendant`, `astronaut`, `police-officer`, `firefighter`, `soldier` |
+| Engineering and trades | 8 | `architect`, `civil-engineer`, `construction-worker`, `electrician`, `mechanic`, `plumber`, `carpenter`, `farmer` |
+| Arts, media and sport | 11 | `artist`, `designer`, `photographer`, `filmmaker`, `musician`, `dj`, `actor`, `journalist`, `writer`, `content-creator`, `footballer` |
+| Services | 7 | `chef`, `customer-support`, `barber`, `hairdresser`, `tailor`, `delivery-rider`, `cashier` |
 
 For the hosted API, request `/avatar/42.svg?job=product-manager&body=tall&palette=mint` or
 `/avatar/42.png?job=Senior%20Frontend%20Engineer` from your server.
