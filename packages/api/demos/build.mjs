@@ -8,7 +8,7 @@ for (const { name, content } of components) {
   await writeFile('dist/examples/' + name + '.tsx', content);
 }
 await build({
-  entryPoints: ['demos/shadcn.tsx', 'demos/makerkit.jsx'],
+  entryPoints: ['demos/shadcn.tsx', 'demos/makerkit.jsx', 'demos/nextjs.tsx', 'demos/supabase.tsx'],
   alias: { '@/components/ui/avatar': './demos/avatar.tsx' },
   outdir: 'dist/playgrounds',
   bundle: true,

@@ -46,7 +46,17 @@ it('links the working install commands, docs, partner contact and sitemap', asyn
   expect(makerkit).toContain('href="/docs/sdk-react"');
   expect(makerkit.match(/data-code-block>/g)).toHaveLength(2);
   expect(directory).toContain('href="/figma"');
-  for (const [slug, html] of [['shadcn', page], ['makerkit', makerkit]] as const) {
+  const nextjs = await (await app.request('/nextjs')).text();
+  const supabase = await (await app.request('/supabase')).text();
+  for (const html of [nextjs, supabase]) {
+    expect(html.match(/data-code-block>/g)).toHaveLength(2);
+    expect(html).toContain('office-bright');
+    expect(html).toContain('No official affiliation');
+    expect(html).toContain('href="/docs/sdk-react"');
+  }
+  expect(nextjs).toContain('nextjs/saas-starter');
+  expect(supabase).toContain('supabase/supabase/tree/master/examples/user-management');
+  for (const [slug, html] of [['shadcn', page], ['makerkit', makerkit], ['nextjs', nextjs], ['supabase', supabase]] as const) {
     expect(directory).toContain('href="/' + slug + '"');
     expect(html).toContain('rel="canonical" href="' + registry.homepage + '/' + slug + '"');
     expect(html).toContain('href="/partners"');
@@ -78,7 +88,7 @@ it('links the working install commands, docs, partner contact and sitemap', asyn
   for (const item of registry.items) {
     expect(plain).toContain('npx shadcn@latest add ' + registry.homepage + '/r/navii-' + item.name + '.json');
   }
-  for (const path of ['/integrations','/partners','/shadcn','/makerkit']) {
+  for (const path of ['/integrations','/partners','/shadcn','/makerkit','/nextjs','/supabase']) {
     expect(sitemap).toContain('https://navii.dev' + path);
     expect(page + directory).toContain('href="' + path + '"');
   }

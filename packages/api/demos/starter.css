@@ -1,0 +1,48 @@
+#playground .starter {
+  display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1.25fr);gap:12px;padding:12px;border-radius:38px;
+  background:var(--bg-2);border:1px solid var(--line);--tint:#eee8ff;--action:var(--accent);
+  &.supa {--tint:#ddf6ec;--action:#11664f}
+  .preview,.controls {min-width:0;border-radius:26px;background:white;overflow:hidden}
+  .preview {background:var(--tint);display:flex;flex-direction:column}
+  .controls {padding:clamp(18px,3vw,38px);display:grid;align-content:center;gap:22px}
+  .identity {flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:30px 16px}
+  h2 {font-size:clamp(22px,3vw,32px);letter-spacing:-.045em;overflow-wrap:anywhere;max-width:100%}
+  fieldset {min-width:0;border:0;padding:0;margin:0}
+  form + fieldset,fieldset fieldset + label {margin-top:22px}
+  label,legend {font-weight:600;padding:0;display:block}
+  legend {margin-bottom:9px}
+  .options,.rename,.tools,.appbar,.toggle {display:flex;gap:8px;align-items:center}
+  .appbar,.tools {justify-content:space-between;background:white;padding:10px 20px}
+  .tools {font-size:14px;color:var(--muted);text-align:center;padding:4px 12px}
+  .tools button {color:var(--action);background:transparent;padding:0 8px}
+  .toggle {font-size:15px;cursor:pointer;font-weight:500}
+  input[type=checkbox] {margin:0;width:19px;height:19px;accent-color:var(--action)}
+  .options {flex-wrap:wrap;justify-content:center}
+  .rename,select,input[type=text] {margin-top:9px}
+  input:not([type=file],[type=checkbox]),select,button {border-radius:99px;min-height:46px;padding:0 17px}
+  input:not([type=file],[type=checkbox]),select {width:100%;min-width:0;border:1.5px solid var(--line-2);background:white;font-size:16px;font-weight:500}
+  button {background:var(--action);color:white;border:none;font-size:15px;font-weight:600}
+  button:disabled {opacity:.5;cursor:default}
+  button:hover:not(:disabled) {filter:brightness(.94)}
+  .controls .options button,.remove {flex:auto;background:var(--bg-2);color:var(--ink)}
+  &.supa .controls .options button {flex:1 1 28%}
+  .controls label:has(select) {position:relative}
+  select {appearance:none;padding-right:42px}
+  .controls label:has(select)::after {content:"";position:absolute;right:20px;bottom:21px;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+  .controls button[aria-pressed=true] {background:var(--ink);color:white}
+  .portrait,.trigger {display:grid;place-items:center;background:white;border-radius:50%;padding:0;overflow:hidden;color:var(--ink)}
+  .trigger {min-height:0}
+  .identity .portrait {box-shadow:0 0 0 5px white;margin-bottom:10px;font-size:54px}
+  .portrait img {display:block;height:100%;width:100%;object-fit:cover}
+  .portrait span {height:100%;width:100%;display:grid;place-items:center}
+  small {color:var(--muted)}
+}
+.account-popup {background:white;padding:6px;border-radius:18px;border:1px solid var(--line);box-shadow:0 6px 22px #211e291a}
+.account-popup [role=menuitem] {cursor:pointer;padding:10px 18px;border-radius:12px}
+.account-popup [data-highlighted] {background:#eee8ff;color:var(--accent-2)}
+@media(max-width:760px) {
+  #playground .starter {grid-template-columns:100%;padding:7px;border-radius:30px}
+  #playground .starter .preview {grid-row:1}
+  #playground .starter .tools {font-size:13px;padding-inline:4px}
+  #playground .starter .controls button {padding-inline:12px;font-size:14px}
+}
