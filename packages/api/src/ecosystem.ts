@@ -193,29 +193,42 @@ export async function shadcnHtml() {
     </script>`, 'shadcn');
 }
 
+function cardArt(logo: string, cast: [string, string, string, string]) {
+  const sparkle = '<svg viewBox="0 0 48 48"><path d="M24 0Q26 21 48 24Q26 26 24 48Q21 26 0 24Q21 21 24 0" fill="currentColor"/></svg>';
+  const friends = cast.map((id, index) => {
+    const office = ['ama', 'teacher', '41', 'james'].includes(id);
+    const options: AvatarOptions = office ? { packs: ['office-bright'] } : id === 'aria' ? {} : { job: id };
+    const svg = createAvatar(id, { ...options, size: 280, background: 'none' })
+      .replace('0 0 100 100', office ? '1 1 98 98' : '-8 -8 116 116');
+    return `<img class="friend pos-${index}${office ? ' office' : ''}" alt="" src="data:image/svg+xml,${encodeURIComponent(svg)}">`;
+  });
+  return `<div class="cover" aria-hidden="true"><img class="mark" alt="" src="/logos/${logo}">
+    ${friends.join('')}${sparkle.repeat(3)}</div>`;
+}
+
 export function integrationsHtml() {
   const description = 'Try Navii in your stack, then copy the code into your project.';
   return page('Integrations', description, `
     <header class="center"><h1>Integrations</h1><p>${description}</p></header>
     <section class="catalog split" aria-label="Featured integrations">
       <a id="shadcn" href="/shadcn">
-        <div class="scene stack">${members.map(m => face(m.id, { job: m.job })).join('')}</div>
-        <h2>shadcn/ui <span>↗</span></h2>
+        ${cardArt('shadcn.png', ['artist', 'designer', 'musician', 'aria'])}
+        <h2>shadcn/ui</h2>
         <p>Customize an avatar, a group and a team directory.</p>
       </a>
       <a id="makerkit" href="/makerkit">
-        <div class="scene"><b>J</b> → ${face('james', { packs: ['office-bright'] })}</div>
-        <h2>Makerkit <span>↗</span></h2>
+        ${cardArt('makerkit.png', ['ama', 'chef', 'customer-support', 'teacher'])}
+        <h2>MakerKit</h2>
         <p>Try a photo fallback in an independent starter example.</p>
       </a>
       <a id="nextjs" href="/nextjs">
-        <div class="scene stack">${['41','82'].map(id => face(id, { packs: ['office-bright'] })).join('')}</div>
-        <h2>Next.js SaaS Starter <span>↗</span></h2>
+        ${cardArt('nextjs.svg', ['41', 'developer', 'civil-engineer', 'james'])}
+        <h2>Next.js SaaS Starter</h2>
         <p>Try two accounts with the same initial in a dashboard menu.</p>
       </a>
       <a id="supabase" href="/supabase">
-        <div class="scene stack">${face('jo', { job: 'photographer' })}${face('eli', { packs: ['office-bright'] })}</div>
-        <h2>Supabase <span>↗</span></h2>
+        ${cardArt('supabase.svg', ['astronaut', 'photographer', 'pilot', 'data-analyst'])}
+        <h2>Supabase</h2>
         <p>Test profile photos, failed uploads and missing files.</p>
       </a>
     </section>
@@ -291,16 +304,34 @@ article:nth-child(3) .scene { background:#ddf5ff }
 .invite,.figma { padding:clamp(26px,5vw,62px) }
 .invite .pill,.figma .pill { margin-top:24px }
 header.center { padding-top:clamp(36px,5vw,68px) }
-main > .catalog { margin-top:40px; align-items:start; gap:24px }
+header.center:has(+ .catalog) h1 { font-size:clamp(43px,6vw,64px); letter-spacing:-.062em }
+main > .catalog { margin-top:34px; align-items:start; gap:34px 24px }
 .catalog a { color:var(--ink); text-decoration:none; scroll-margin-top:90px }
-.catalog a:hover h2,.catalog span { color:var(--accent) }
-.catalog h2 { font-size:30px }
-.catalog span { float:right }
-.catalog .scene { height:clamp(168px,20vw,250px); font-size:32px }
-.catalog .scene img,.catalog .scene b { width:28%; max-width:150px }
-.catalog #supabase .scene { background:#ddf6ec }
-.catalog #nextjs .scene { background:#e1edff }
-.catalog #makerkit .scene { background:#ffedc6 }
+.catalog a:is(:hover,:focus-visible) h2 { color:var(--accent) }
+.catalog h2 { margin-top:17px; font-size:clamp(24px,2.5vw,29px); line-height:1.2; letter-spacing:-.05em }
+.catalog p { margin-top:6px; font-size:16px }
+.catalog .cover { container-type:inline-size; aspect-ratio:2.12; position:relative; border-radius:clamp(21px,3vw,28px); background:#eee8ff }
+#makerkit .cover { background:#fff0cf }
+#nextjs .cover { background:#eeeff3 }
+#supabase .cover { background:#d9f8eb }
+.cover img,.cover svg { position:absolute; display:block }
+.cover .mark { width:22%; height:auto; inset:50% auto auto 50%; transform:translate(-50%,-50%); border-radius:5cqw }
+#nextjs .mark { width:23%; border-radius:50% }
+#supabase .mark { width:21%; border-radius:0 }
+.cover .friend { aspect-ratio:1; transform:translate(-50%,-50%) rotate(var(--r)) }
+.cover .pos-0 { width:22%; left:13%; top:33%; --r:-14deg }
+.cover .pos-1 { width:25%; left:25%; top:67%; --r:10deg }
+.cover .pos-2 { width:25%; left:75%; top:67%; --r:-10deg }
+.cover .pos-3 { width:22%; left:87%; top:33%; --r:14deg }
+.cover .office { border-radius:50%; width:16% }
+.cover svg { width:4.7%; left:28%; top:19%; color:#ffae20; transform:rotate(-10deg) }
+.cover svg+svg { width:3.5%; top:25%; left:68%; color:#fa8068 }
+.cover svg:last-child { width:2.6%; left:57%; top:83%; color:#9661e6 }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .cover .friend { transition:transform .32s cubic-bezier(.2,.7,.3,1) }
+  .catalog a:hover .friend { transform:translate(calc(-50% + 1.2cqw),-54%) rotate(-4deg) }
+  .catalog a:hover :is(.pos-2,.pos-3) { transform:translate(calc(-50% - 1.2cqw),-54%) rotate(4deg) }
+}
 .demo-hero { position:relative; text-align:center; padding:clamp(30px,5vw,64px) 0 40px }
 .demo-hero h1 { font-size:clamp(28px,5.5vw,78px); letter-spacing:-.06em }
 .demo-hero em { white-space:nowrap; position:relative }
