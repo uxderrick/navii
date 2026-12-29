@@ -171,13 +171,15 @@ See the [Flutter SDK guide](https://navii.dev/docs/sdk-flutter),
 ### `<img src>` via hosted endpoint
 
 ```html
-<img src="https://api.navii.dev/avatar/alice@example.com?size=96" />
+<img src="https://api.navii.dev/avatar/u_7f3a2c?size=96" />
 ```
+
+Use a stable public ID as the seed, and keep email addresses out of URLs.
 
 For PNG output (e.g. emails, OG images), append `.png`:
 
 ```html
-<img src="https://api.navii.dev/avatar/alice@example.com.png?size=256" />
+<img src="https://api.navii.dev/avatar/u_7f3a2c.png?size=256" />
 ```
 
 Don't have a seed yet? `/random` returns a fresh avatar each request — same URL, different avatar every refresh. Read the chosen seed from the `X-Navii-Seed` header if you want to persist it:
