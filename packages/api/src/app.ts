@@ -538,29 +538,32 @@ export function createApp(options: AppOptions = {}) {
     });
   });
 
+  const listedPages = [
+    '/',
+    '/builder',
+    '/partners',
+    '/integrations',
+    '/resources',
+    '/lovable-v0',
+    '/shadcn',
+    '/framer',
+    '/makerkit',
+    '/nextjs',
+    '/supabase',
+    '/better-auth',
+    '/nuxt-ui',
+    '/filament',
+    '/laravel',
+    '/clerk',
+    '/appwrite',
+    '/privacy',
+    '/support',
+    '/blog',
+  ];
   app.get('/sitemap.xml', (c) => {
     const SITE = 'https://navii.dev';
     const urls = [
-      `${SITE}/`,
-      `${SITE}/builder`,
-      `${SITE}/partners`,
-      `${SITE}/integrations`,
-      `${SITE}/resources`,
-      `${SITE}/lovable-v0`,
-      `${SITE}/shadcn`,
-      `${SITE}/framer`,
-      `${SITE}/makerkit`,
-      `${SITE}/nextjs`,
-      `${SITE}/supabase`,
-      `${SITE}/better-auth`,
-      `${SITE}/nuxt-ui`,
-      `${SITE}/filament`,
-      `${SITE}/laravel`,
-      `${SITE}/clerk`,
-      `${SITE}/appwrite`,
-      `${SITE}/privacy`,
-      `${SITE}/support`,
-      `${SITE}/blog`,
+      ...listedPages.map(path => SITE + path),
       ...docSlugs().map((s) => `${SITE}/docs/${s}`),
       ...blogReleaseVersions().map((v) => `${SITE}/blog/v${v}`),
     ];
@@ -858,10 +861,26 @@ export function createApp(options: AppOptions = {}) {
     return c.html(renderCommandCenterPacksDemo(count, size, animated));
   });
 
-  // Catch-all — any URL that didn't match a route redirects to the landing
-  // page. Avoids needing a styled 404 surface and keeps every dead link
-  // pointing somewhere useful.
-  app.notFound((c) => c.redirect('/', 302));
+  // Normalize only unmatched page requests. A final slash can be part of an avatar seed.
+  const pagePaths = new Set([
+    ...listedPages, '/docs', '/gallery', '/million', '/thanks',
+    '/accra-packs', '/lagos-packs', '/nairobi-packs', '/command-center-packs',
+    ...docSlugs().map(slug => '/docs/' + slug),
+    ...blogReleaseVersions({ includePatches: true }).flatMap(v => ['/blog/v' + v, '/blog/' + v]),
+  ]);
+  app.notFound((c) => {
+    const { method, url } = c.req;
+    if (method === 'GET' || method === 'HEAD') {
+      const { pathname, search } = new URL(url);
+      if (pathname.endsWith('/')) {
+        const path = pathname.replace(/\/+$/, '');
+        if (pagePaths.has(path)) {
+          return c.redirect(path + search, 308);
+        }
+      }
+    }
+    return c.redirect('/', 302);
+  });
 
   return app;
 }
