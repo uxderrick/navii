@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { components } from '../src/registry.ts';
 
 // Compile the exact files served to shadcn users, including their relative imports.
@@ -8,7 +8,8 @@ for (const { name, content } of components) {
   await writeFile('dist/examples/' + name + '.tsx', content);
 }
 await build({
-  entryPoints: ['demos/shadcn.tsx', 'demos/makerkit.jsx', 'demos/nextjs.tsx', 'demos/supabase.tsx',
+  loader: { '.ttf': 'dataurl' },
+  entryPoints: ['demos/million.js', 'demos/shadcn.tsx', 'demos/makerkit.jsx', 'demos/nextjs.tsx', 'demos/supabase.tsx',
     'demos/better-auth.tsx', 'demos/nuxt-ui.ts',
     'demos/laravel.tsx', 'demos/clerk.tsx', 'demos/appwrite.tsx'],
   alias: { '@/components/ui/avatar': './demos/avatar.tsx' },
@@ -18,3 +19,13 @@ await build({
   jsx: 'automatic',
   define: { __VUE_OPTIONS_API__: 'true', __VUE_PROD_DEVTOOLS__: 'false', __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false', 'process.env.NODE_ENV': '"production"' },
 });
+
+// Keep redistributed typeface and Three.js notices with their compiled assets.
+const notices = [
+  ['css', ['demos/million/changaone-OFL.txt', 'demos/million/nunito-OFL.txt']],
+  ['js', ['node_modules/three/LICENSE']],
+];
+for (const [extension, files] of notices) {
+  const licenses = await Promise.all(files.map(file => readFile(file, 'utf8')));
+  await appendFile('dist/playgrounds/million.' + extension, '\n/*!\n' + licenses.join('\n') + '\n*/\n');
+}

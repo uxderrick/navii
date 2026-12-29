@@ -209,6 +209,10 @@ export function createApp(options: AppOptions = {}) {
     });
   });
 
+  app.get('/million', async c => {
+    const html = await readFile(new URL('../public/million.html', import.meta.url), 'utf8');
+    return c.html(html);
+  });
   app.get('/partners', c => c.html(partnersHtml()));
   app.get('/integrations', c => c.html(integrationsHtml()));
   app.get('/shadcn', async c => c.html(await shadcnHtml()));
@@ -222,7 +226,7 @@ export function createApp(options: AppOptions = {}) {
   app.get('/supabase', async c => c.html(await starterHtml('supabase')));
   app.get('/playgrounds/:file', async c => {
     const file = c.req.param('file');
-    if (!/^(shadcn|makerkit|nextjs|supabase|better-auth|nuxt-ui|laravel|clerk|appwrite)\.(js|css)$/.test(file)) return c.text('not found', 404);
+    if (!/^(shadcn|makerkit|nextjs|supabase|better-auth|nuxt-ui|laravel|clerk|appwrite|million)\.(js|css)$/.test(file)) return c.text('not found', 404);
     const asset = new URL('../dist/playgrounds/' + file, import.meta.url);
     const type = file.endsWith('.css') ? 'text/css' : 'text/javascript';
     return c.body(await readFile(asset), 200, { 'content-type': type + '; charset=utf-8' });
