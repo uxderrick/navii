@@ -1,0 +1,6 @@
+# Overlay for the isolated navii-standby Compose project. Start only api.
+services:
+  api:
+    container_name: navii-api-standby
+    ports: !override
+      - "127.0.0.1:8788:8787"

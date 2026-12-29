@@ -5,7 +5,7 @@ on `204.168.183.130`). API container binds to `127.0.0.1:8787`; Caddy on the
 host forwards traffic + handles TLS via Let's Encrypt.
 
 ## Prereqs on the box
-- Docker + Docker Compose v2
+- Docker, Compose 2.24.4+ (for `!override`), Bash, Python 3, flock and curl
 - Caddy installed and managing the active `Caddyfile` (already in place)
 - DNS A record: `api.navii.dev` → `204.168.183.130` ✅ done
 
@@ -27,15 +27,18 @@ Or trigger the GitHub Action: `git tag v0.1.0 && git push --tags`.
 ssh root@204.168.183.130
 mkdir -p /opt/navii && cd /opt/navii
 
-# copy these three files from the repo
+# copy these files from the repo
 #   deploy/docker-compose.yml
 #   deploy/.env.example  →  /opt/navii/.env
-#   deploy/Caddyfile.snippet
+#   deploy/Caddyfile.snippet, standby.yml, navii-deploy.sh
+#   deploy/navii-proxy.caddy → /etc/caddy/navii-proxy.caddy
+# Set IMAGE in .env to an immutable ghcr.io/uxderrick/navii-api:sha-xxxxxxx tag.
 
 # pull image (login first if GHCR package is private)
 docker login ghcr.io -u <github-user>
 docker compose pull
 docker compose up -d
+docker compose -p navii-standby -f docker-compose.yml -f standby.yml up -d --no-deps --wait api
 docker compose ps
 curl -s http://127.0.0.1:8787/healthz   # → {"ok":true,...}
 ```
@@ -65,23 +68,34 @@ open 'https://api.navii.dev/gallery?count=96&size=128'
 
 ## Update flow (steady state)
 
-After initial deploy is wired:
+Use the release workflow on main to build a SHA-tagged API image. On the host,
+pull that exact image and verify the revision against the merged commit.
 
 ```sh
-# local — ship code
-git commit -am "…" && git push
-git tag v0.1.x && git push origin v0.1.x
-# release.yml: test → build → push to ghcr.io/uxderrick/navii-api (~90s)
-
-# on box — adopt new image
-ssh root@204.168.183.130 'cd /opt/navii && docker compose pull && docker compose up -d'
+cd /opt/navii
+image="ghcr.io/uxderrick/navii-api:sha-${revision:0:7}"  # revision is the full Git SHA
+docker pull "$image"
+test "$(docker image inspect "$image" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')" = "$revision" &&
+  ./navii-deploy.sh "$image"
 ```
 
-Verify:
+For an existing host, start the standby with the current pin using the bootstrap
+command above. Replace each Navii reverse_proxy block with
+`import /etc/caddy/navii-proxy.caddy`, including any aliases. Validate and reload
+Caddy before the first rollout. Keep its admin endpoint local. The script checks
+the running proxy configuration and locks out simultaneous deployments.
 
-```sh
-curl -sI https://api.navii.dev/healthz
-```
+The primary serves traffic on loopback port 8787. The standby uses port 8788
+and its own Compose project. Only the API service runs in this project.
+Update both with the script. A plain Compose update can leave a stale standby.
+The script stages the standby first, checks the primary after replacement and
+checks both public hosts before saving the pin. On failure it restores the old
+primary before replacing the fallback. If primary recovery fails, keep the
+standby running and investigate the primary logs. For a manual rollback, pass
+the previous local SHA tag to the same script. Keep that image until verified.
+
+Run `bash deploy/test-rollout.sh` locally to simulate success and failures.
+Check the live health and Integrations routes during releases.
 
 Notes:
 - Never re-tag an existing version; always bump (`v0.1.2` → `v0.1.3`).
@@ -102,7 +116,7 @@ Notes:
 ## Notes
 
 - LRU cache and rate-limit buckets are per-process. Scale beyond one replica → swap to Redis.
-- API never binds publicly — only the host Caddy reaches it via `127.0.0.1:8787`.
+- API never binds publicly — only the host Caddy reaches it via loopback ports 8787 and 8788.
 - Logs: `docker compose logs -f api`.
 
 ### Homepage numbers
