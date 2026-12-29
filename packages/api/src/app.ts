@@ -14,6 +14,7 @@ import { log } from './log.js';
 import { framerHtml, filamentHtml, reviewerPickerHtml, partnersHtml, integrationsHtml, makerkitHtml, starterHtml, shadcnHtml } from './ecosystem.js';
 import { registry, registryFiles } from './registry.js';
 import { publicNumbers } from './numbers.js';
+import { resourcesHtml, kits } from './resources.js';
 import { landingHtml } from './landing.js';
 import { builderHtml, parseBuildQuery, parseProfessionParts, parseMood, buildSpecToSvg } from './builder.js';
 import { renderCast, DEFAULT_CAST_SEEDS } from './cast.js';
@@ -214,6 +215,16 @@ export function createApp(options: AppOptions = {}) {
     return c.html(html);
   });
   app.get('/partners', c => c.html(partnersHtml()));
+  app.get('/resources', c => c.html(resourcesHtml()));
+  app.get('/resources/:cover', async c => {
+    const kit = kits.find(k => k.cover === c.req.param('cover'));
+    if (!kit) return c.text('Not found', 404);
+    const image = await readFile(new URL(`../public/resources/${kit.cover}`, import.meta.url));
+    return new Response(new Uint8Array(image), {
+      headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' },
+    });
+  });
+
   app.get('/integrations', c => c.html(integrationsHtml()));
   app.get('/lovable-v0', c => c.html(reviewerPickerHtml()));
   app.get('/shadcn', async c => c.html(await shadcnHtml()));
@@ -523,6 +534,7 @@ export function createApp(options: AppOptions = {}) {
       `${SITE}/builder`,
       `${SITE}/partners`,
       `${SITE}/integrations`,
+      `${SITE}/resources`,
       `${SITE}/lovable-v0`,
       `${SITE}/shadcn`,
       `${SITE}/framer`,

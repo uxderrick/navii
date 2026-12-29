@@ -4,6 +4,7 @@ export function siteNav(docs = false): string {
   const links = `
     <a href="/docs/quickstart">Docs</a>
     <a href="/integrations">Integrations</a>
+    <a href="/resources">Resources</a>
     <a href="/partners">Partners</a>
     <a href="/blog">Blog</a>
     <a href="https://github.com/uxderrick/navii">GitHub ↗</a>`;
@@ -43,6 +44,7 @@ nav.top .nav-builder { background: var(--ink); color: white; border-radius: 30px
 nav.top .nav-builder:hover { background: var(--accent); color: white; }
 .menu-toggle, #nav-menu { display: none; }
 @media (max-width: 540px) { nav.top { padding-inline: 16px; } }
+@media (min-width: 821px) and (max-width: 900px) { .nav-links { gap: 16px; } }
 @media (max-width: 820px) {
   nav.top { gap: 8px; }
   .nav-links { display: none; }

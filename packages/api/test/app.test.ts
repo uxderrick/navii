@@ -38,7 +38,7 @@ describe('api', () => {
     expect(homeFooter).toHaveLength(1);
     expect(home).toHaveLength(1);
     for (const path of [
-      '/partners', '/integrations', '/shadcn', '/makerkit', '/nextjs', '/supabase', '/builder', '/docs/professions', '/blog', '/blog/v0.30.0', '/privacy', '/support',
+      '/partners', '/integrations', '/resources', '/shadcn', '/makerkit', '/nextjs', '/supabase', '/builder', '/docs/professions', '/blog', '/blog/v0.30.0', '/privacy', '/support',
       '/thanks', '/gallery', '/accra-packs', '/lagos-packs', '/nairobi-packs', '/command-center-packs',
     ]) {
       const body = await (await get(path)).text();

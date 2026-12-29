@@ -1,0 +1,133 @@
+import { site } from './registry.js';
+import { siteFooter, siteFooterStyles } from './siteFooter.js';
+import { siteNav, siteNavStyles } from './siteNav.js';
+import { siteTheme } from './siteTheme.js';
+
+export const kits = [
+  {
+    title: 'People Kit',
+    cover: 'people.png',
+    url: 'https://www.figma.com/community/file/1719825594195339087/navii-people-kit-50-profession-avatars',
+    example: 'Build a team directory with 50 profession avatars, from developers to chefs.',
+    keywords: 'work colleagues staff employees jobs teams workplace professions',
+  },
+  {
+    title: 'Healthcare Avatar Kit',
+    cover: 'healthcare.png',
+    url: 'https://www.figma.com/community/file/1719832059313671009/navii-healthcare-avatar-kit',
+    example: 'Use 24 staff and patient avatars in a clinic directory, appointment card or chat.',
+    keywords: 'health care medical hospital doctors nurses dentists pharmacy pharmacists patients appointments surgeons scientists veterinarians',
+  },
+  {
+    title: 'Education Avatar Kit',
+    cover: 'education.png',
+    url: 'https://www.figma.com/community/file/1719841311796624254/navii-education-avatar-kit',
+    example: 'Add 24 school avatars to a class roster, student profile or learning dashboard.',
+    keywords: 'classroom teachers students staff lessons attendance assignments feedback sports music art science',
+  },
+] as const;
+
+const description = 'Free Figma kits with editable SVG avatars and example layouts.';
+
+export function resourcesHtml() {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resources — Navii</title>
+<meta name="description" content="${description}">
+<link rel="canonical" href="${site}/resources">
+<meta property="og:title" content="Navii Resources">
+<meta property="og:description" content="${description}">
+<meta property="og:image" content="${site}/resources/people.png">
+<link rel="icon" href="/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+<style>
+${siteTheme}
+${siteNavStyles}
+${siteFooterStyles}
+* { box-sizing:border-box }
+body { margin:0; font:16px/1.55 Inter,system-ui,sans-serif; color:var(--ink); background:var(--bg) }
+main { max-width:1192px; margin:auto; padding:0 var(--gutter) }
+a { color:var(--accent); text-underline-offset:4px }
+.skip:not(:focus),.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+header { text-align:center; padding-top:clamp(36px,5vw,68px) }
+h1,h2,p { margin:0 }
+h1 { font-size:clamp(43px,6vw,64px); letter-spacing:-.062em; line-height:1.06 }
+p { color:var(--muted); text-wrap:pretty }
+header p { margin:14px auto 24px; font-size:clamp(17px,1.8vw,21px) }
+search { position:relative; max-width:450px; margin:auto }
+search svg { position:absolute; top:15px; left:18px; color:var(--muted); pointer-events:none }
+input { font:inherit; background:white; color:inherit; width:100%; border:1px solid var(--line-2); border-radius:32px; padding:11px 18px 11px 48px }
+input::placeholder { color:var(--muted-2) }
+main :focus-visible { outline:3px solid var(--accent); outline-offset:4px }
+.kits { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:36px 24px; margin-top:42px }
+.kit { display:flex; flex-direction:column; border-radius:18px; text-decoration:none; color:inherit }
+.kit[hidden] { display:none }
+.kit img { width:100%; height:auto; border-radius:18px }
+.kit h2 { margin:18px 0 7px; font-size:clamp(22px,2vw,27px); letter-spacing:-.045em; line-height:1.2 }
+.kit span { margin-top:auto; padding-top:14px; color:var(--accent); font-weight:600 }
+.kit:is(:hover,:focus-visible) span { text-decoration:underline }
+#empty { text-align:center; padding:26px 0 }
+#empty button { font:inherit; color:var(--accent); background:none; border:0; min-height:44px; cursor:pointer; text-decoration:underline }
+.credit { margin-top:42px; padding-top:22px; border-top:1px solid var(--line); font-size:15px }
+@media(max-width:940px) { .kits { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media(max-width:640px) { .kits { grid-template-columns:1fr; margin-top:32px } }
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+${siteNav()}
+<main id="main">
+  <header>
+    <h1>Resources</h1>
+    <p>${description}</p>
+    <search hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input type="search" aria-label="Search resources" placeholder="Search resources">
+    </search>
+  </header>
+  <p class="sr" role="status"></p>
+  <section class="kits" aria-label="Figma kits">
+    ${kits.map(kit => `<a class="kit" href="${kit.url}" data-keywords="${kit.keywords}">
+      <img src="/resources/${kit.cover}" alt="" width="1920" height="1080">
+      <h2>${kit.title}</h2>
+      <p>${kit.example}</p>
+      <span>Open in Figma <b aria-hidden="true">↗</b></span>
+    </a>`).join('')}
+  </section>
+  <div id="empty" hidden><p>No matching resources.</p><button type="button">Clear search</button></div>
+  <p class="credit">Kits by <a href="https://www.figma.com/@uxderrick">Derrick Tsorme</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Credit the creator and link to the kit and license. Note any changes.</p>
+</main>
+${siteFooter}
+<script>
+  const search = document.querySelector('main search');
+  const input = search.querySelector('input');
+  const empty = document.querySelector('#empty');
+  const statusText = document.querySelector('main [role="status"]');
+  const cards = [...document.querySelectorAll('.kit')].map(card => ({
+    card,
+    text: (card.textContent + ' ' + card.dataset.keywords + ' svg free editable avatars navii kits').toLowerCase(),
+  }));
+  function filterKits() {
+    const terms = input.value.trim().toLowerCase().split(/\\s+/);
+    let count = 0;
+    for (const {card, text} of cards) {
+      card.hidden = !terms.every(term => text.includes(term));
+      if (!card.hidden) count++;
+    }
+    empty.hidden = count > 0;
+    statusText.textContent = count === 1 ? '1 resource' : count + ' resources';
+  }
+  search.hidden = false;
+  input.addEventListener('input', filterKits);
+  empty.querySelector('button').addEventListener('click', () => {
+    input.value = '';
+    filterKits();
+    input.focus();
+  });
+  window.addEventListener('pageshow', filterKits);
+</script>
+</body></html>`;
+}
