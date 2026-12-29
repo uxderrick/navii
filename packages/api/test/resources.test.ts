@@ -16,6 +16,12 @@ it('links the published kits to Community, with search and reuse terms', async (
     'class="kit" href="https://www.figma.com/community/file/1719832059313671009/navii-healthcare-avatar-kit"',
     'class="kit" href="https://www.figma.com/community/file/1719841311796624254/navii-education-avatar-kit"',
     'class="kit" href="https://www.figma.com/community/file/1719852883953439643/navii-fintech-avatar-kit"',
+    'class="kit" href="https://www.figma.com/community/file/1719871824688598968/navii-e-commerce-avatar-kit"',
+    'class="kit" href="https://www.figma.com/community/file/1719872242799717305/navii-tech-startups-avatar-kit"',
+    'class="kit" href="https://www.figma.com/community/file/1719872378511172538/navii-creatives-freelancers-avatar-kit"',
+    'class="kit" href="https://www.figma.com/community/file/1719872525856896955/navii-home-services-avatar-kit"',
+    'class="kit" href="https://www.figma.com/community/file/1719872663300172732/navii-real-estate-avatar-kit"',
+    'class="kit" href="https://www.figma.com/community/file/1719872925104249790/navii-travel-transport-avatar-kit"',
   ]);
   expect(html).not.toContain('figma.com/design/');
   expect((await (await app.request('/')).text()).match(/href="\/resources"/g)).toHaveLength(3);
@@ -24,7 +30,11 @@ it('links the published kits to Community, with search and reuse terms', async (
 
 it('serves the full-size PNG previews and rejects unknown files', async () => {
   const html = await (await app.request('/resources')).text();
-  for (const file of ['people', 'healthcare', 'education', 'fintech']) {
+  const covers = [
+    'people', 'healthcare', 'education', 'fintech', 'ecommerce', 'tech',
+    'creatives', 'home-services', 'real-estate', 'travel',
+  ];
+  for (const file of covers) {
     const url = `/resources/${file}.png`;
     expect(html).toContain(`src="${url}"`);
     const response = await app.request(url);

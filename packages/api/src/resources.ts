@@ -32,6 +32,48 @@ export const kits = [
     example: 'Use 24 editable avatars in a payments dashboard, transfer review or receipt.',
     keywords: 'finance banking bankers accountants data security analysts customer support cashiers photographers chefs money transfers receipts transactions',
   },
+  {
+    title: 'E-commerce Avatar Kit',
+    cover: 'ecommerce.png',
+    url: 'https://www.figma.com/community/file/1719871824688598968/navii-e-commerce-avatar-kit',
+    example: 'Track orders and deliveries with 24 avatars for sellers, riders and support staff.',
+    keywords: 'ecommerce shopping marketplace retail shop courier customers merchants shipping delivery rider cashier tailor photographer customer support chef farmer accountant',
+  },
+  {
+    title: 'Tech & Startups Avatar Kit',
+    cover: 'tech.png',
+    url: 'https://www.figma.com/community/file/1719872242799717305/navii-tech-startups-avatar-kit',
+    example: 'Use 24 team avatars on a sprint board, task page or code review.',
+    keywords: 'technology software engineering startup product management development project tasks developer designer it technician data analyst product manager cybersecurity analyst customer support content creator',
+  },
+  {
+    title: 'Creatives & Freelancers Avatar Kit',
+    cover: 'creatives.png',
+    url: 'https://www.figma.com/community/file/1719872378511172538/navii-creatives-freelancers-avatar-kit',
+    example: 'Showcase 24 creative avatars in a portfolio, project brief or booking.',
+    keywords: 'freelance creatives photography music illustration creators design projects bookings photographer designer artist filmmaker musician dj writer content creator',
+  },
+  {
+    title: 'Home Services Avatar Kit',
+    cover: 'home-services.png',
+    url: 'https://www.figma.com/community/file/1719872525856896955/navii-home-services-avatar-kit',
+    example: 'Find a local professional and book a visit with 24 home service avatars.',
+    keywords: 'repairs trades contractors maintenance appointments handyman installation plumber electrician carpenter mechanic construction worker architect civil engineer customer support',
+  },
+  {
+    title: 'Real Estate Avatar Kit',
+    cover: 'real-estate.png',
+    url: 'https://www.figma.com/community/file/1719872663300172732/navii-real-estate-avatar-kit',
+    example: 'Use 24 avatars in property listings, agent profiles and viewing requests.',
+    keywords: 'realty housing rentals apartments homes rent mortgage property agents real estate agent architect civil engineer photographer lawyer banker construction worker accountant',
+  },
+  {
+    title: 'Travel & Transport Avatar Kit',
+    cover: 'travel.png',
+    url: 'https://www.figma.com/community/file/1719872925104249790/navii-travel-transport-avatar-kit',
+    example: 'Add 24 avatars to flight schedules, trip details and boarding passes.',
+    keywords: 'transportation aviation airline airport crew pilots passengers trips tourism pilot flight attendant mechanic delivery rider customer support photographer journalist writer',
+  },
 ] as const;
 
 const description = 'Free Figma kits with editable SVG avatars and example layouts.';
