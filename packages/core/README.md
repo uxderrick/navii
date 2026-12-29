@@ -19,16 +19,33 @@ yarn add @usenavii/core
 bun  add @usenavii/core
 ```
 
-## Quick start
+## Offline avatars
+
+After installation, `createAvatar` returns an SVG string without calling a server.
+Use the same account ID in a team directory and in chat. The user can change their name without changing their avatar.
 
 ```ts
 import { createAvatar } from '@usenavii/core';
 
-const svg = createAvatar(user.id, { size: 96 });
-document.body.insertAdjacentHTML('beforeend', svg);
+const id = 'usr_7f3a9c2e';
+const svg = createAvatar(id, { size: 96 });
 ```
 
-Or use the namespace bundle:
+### Job board
+
+Keep the face and change the gear when a person changes roles.
+The hosted API calls this option [`identity=classic`](https://api.navii.dev/avatar/usr_7f3a9c2e.svg?job=nurse&identity=classic).
+
+```ts
+import { createAvatar } from '@usenavii/core';
+
+const id = 'usr_7f3a9c2e';
+const professionParts = { classic: true };
+const nurse = createAvatar(id, { job: 'nurse', professionParts });
+const chef = createAvatar(id, { job: 'chef', professionParts });
+```
+
+### More ways to create an avatar
 
 ```ts
 import { Navii } from '@usenavii/core';
@@ -94,6 +111,7 @@ Navii.{ create, random, render, select, group, seed, build }
 | Option       | Type                                                  | Default      |
 | ------------ | ----------------------------------------------------- | ------------ |
 | `size`       | `number` (px)                                         | `96`         |
+| `professionParts` | Use `{ classic: true }` to preserve the seed’s appearance under the gear | none |
 | `job` | Job title or profession ID | none |
 | `packs` | Array of pack IDs | none |
 | `paletteId`  | known palette id (e.g. `'mint'`)                      | seed-derived |
@@ -191,4 +209,4 @@ Render the same avatar in Node, in the browser, on the edge — all byte-identic
 
 ## License
 
-MIT. See [LICENSE](https://github.com/uxderrick/navii/blob/main/LICENSE).
+MIT.
