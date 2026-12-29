@@ -4,7 +4,7 @@
 # 127.0.0.1:8787 only — not exposed publicly. The host proxy forwards
 # https://api.navii.dev → 127.0.0.1:8787.
 #
-# Usage on the box:
+# Initial bootstrap only. Use navii-deploy.sh for subsequent releases:
 #   cd /opt/navii && docker compose pull && docker compose up -d
 
 services:
