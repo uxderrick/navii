@@ -1,0 +1,37 @@
+#playground { max-width:1020px; margin:0 auto 42px }
+#playground p { font-size:inherit }
+#nv-team {color:var(--ink);margin:24px 0 44px}
+#nv-team .nt-row {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#nv-team h2 {font-size:clamp(20px,3vw,26px);letter-spacing:-.04em;margin:0}
+#nv-team p {font-size:14px;color:var(--muted);line-height:1.55;margin:6px 0 0}
+#nv-team button {cursor:pointer;font-size:14px;font-weight:600;color:var(--accent-2);min-height:44px;padding:0 12px;border:0;background:transparent;border-radius:24px}
+#nv-team button:hover {background:var(--bg-2)}
+#nv-team .nt-copy {background:var(--accent);color:white;padding:0 20px}
+#nv-team .nt-copy:hover {background:var(--accent-2)}
+#nv-team :focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+#nv-team .nt-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0 16px;padding:12px;border:1px solid var(--line);border-radius:38px;background:var(--bg-2)}
+#nv-team .nt-person {background:white;border-radius:26px;padding:8px;min-width:0}
+#nv-team .nt-art {display:grid;place-items:center;position:relative;border-radius:18px;min-height:208px}
+#nv-team img {width:min(84%,160px);height:auto;aspect-ratio:1}
+#nv-team .nt-next {position:absolute;bottom:9px;right:9px;background:white;display:grid;place-items:center;color:var(--ink);width:44px;padding:0;box-shadow:0 1px 4px #211e2914}
+#nv-team .nt-next:hover {color:var(--accent);background:var(--bg)}
+#nv-team .nt-fields {padding:12px 6px 6px;min-width:0}
+#nv-team input {border:1px solid transparent;border-radius:8px;width:100%;min-height:44px;background:transparent;color:var(--muted);padding:6px 8px;font-size:16px;display:block}
+#nv-team input:first-child {font-size:20px;letter-spacing:-.03em;color:var(--ink);font-weight:650}
+#nv-team input:hover,#nv-team input:focus {border-color:var(--line);background:var(--bg)}
+#nv-team .nt-export {text-align:center;margin:clamp(36px,6vw,80px) auto 0}
+#nv-team .nt-export h2 {font-size:clamp(28px,4vw,48px);line-height:1.1}
+#nv-team .nt-export p {font-size:16px;margin:14px auto 20px;max-width:46ch}
+#nv-team .nt-note,#nv-team [role=status] {text-align:center}
+#nv-team textarea {width:100%;height:280px;padding:16px;font:13px/1.6 monospace;color:var(--ink);border:1px solid var(--line);background:var(--bg-2);border-radius:12px;white-space:pre}
+#nv-team [role=status] {color:var(--accent-2)}
+@media(max-width:700px){
+ #nv-team .nt-grid {grid-template-columns:1fr;gap:8px;margin:16px 0;padding:6px;border-radius:28px}
+ #nv-team .nt-person {display:grid;border-radius:22px;grid-template-columns:32% 1fr;align-items:center}
+ #nv-team .nt-art {min-height:114px;align-content:start;padding-bottom:32px}
+ #nv-team img {max-width:100px}
+ #nv-team .nt-next {bottom:2px;right:2px}
+ #nv-team .nt-fields {padding:0 0 0 6px}
+ #nv-team input {padding:6px;font-size:16px}
+ #nv-team .nt-copy {width:100%}
+}
