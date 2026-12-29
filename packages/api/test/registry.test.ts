@@ -57,7 +57,11 @@ it('links the working install commands, docs, partner contact and sitemap', asyn
   expect(nextjs).toContain('nextjs/saas-starter');
   expect(supabase).toContain('supabase/supabase/tree/master/examples/user-management');
   for (const [slug, html] of [['shadcn', page], ['makerkit', makerkit], ['nextjs', nextjs], ['supabase', supabase]] as const) {
-    expect(directory).toContain('href="/' + slug + '"');
+    const card = directory.split(`id="${slug}" href="/${slug}">`)[1]?.split('</a>')[0];
+    const logo = `/logos/${slug}.${['nextjs', 'supabase'].includes(slug) ? 'svg' : 'png'}`;
+    expect(card).toContain(`src="${logo}"`);
+    expect(card?.match(/class="friend /g)).toHaveLength(4);
+    expect((await app.request(logo)).status).toBe(200);
     expect(html).toContain('rel="canonical" href="' + registry.homepage + '/' + slug + '"');
     expect(html).toContain('href="/partners"');
     expect(html).toContain('id="playground"');
