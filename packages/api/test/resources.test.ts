@@ -3,7 +3,7 @@ import { createApp } from '../src/app.js';
 
 const app = createApp();
 
-it('links the three published kits to Community, with search and reuse terms', async () => {
+it('links the published kits to Community, with search and reuse terms', async () => {
   const response = await app.request('/resources');
   expect(response.status).toBe(200);
   const html = await response.text();
@@ -15,15 +15,16 @@ it('links the three published kits to Community, with search and reuse terms', a
     'class="kit" href="https://www.figma.com/community/file/1719825594195339087/navii-people-kit-50-profession-avatars"',
     'class="kit" href="https://www.figma.com/community/file/1719832059313671009/navii-healthcare-avatar-kit"',
     'class="kit" href="https://www.figma.com/community/file/1719841311796624254/navii-education-avatar-kit"',
+    'class="kit" href="https://www.figma.com/community/file/1719852883953439643/navii-fintech-avatar-kit"',
   ]);
   expect(html).not.toContain('figma.com/design/');
   expect((await (await app.request('/')).text()).match(/href="\/resources"/g)).toHaveLength(3);
   expect(await (await app.request('/sitemap.xml')).text()).toContain('<loc>https://navii.dev/resources</loc>');
 });
 
-it('serves the three full-size PNG previews and rejects unknown files', async () => {
+it('serves the full-size PNG previews and rejects unknown files', async () => {
   const html = await (await app.request('/resources')).text();
-  for (const file of ['people', 'healthcare', 'education']) {
+  for (const file of ['people', 'healthcare', 'education', 'fintech']) {
     const url = `/resources/${file}.png`;
     expect(html).toContain(`src="${url}"`);
     const response = await app.request(url);

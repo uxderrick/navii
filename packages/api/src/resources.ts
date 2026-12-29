@@ -25,6 +25,13 @@ export const kits = [
     example: 'Add 24 school avatars to a class roster, student profile or learning dashboard.',
     keywords: 'classroom teachers students staff lessons attendance assignments feedback sports music art science',
   },
+  {
+    title: 'Fintech Avatar Kit',
+    cover: 'fintech.png',
+    url: 'https://www.figma.com/community/file/1719852883953439643/navii-fintech-avatar-kit',
+    example: 'Use 24 editable avatars in a payments dashboard, transfer review or receipt.',
+    keywords: 'finance banking bankers accountants data security analysts customer support cashiers photographers chefs money transfers receipts transactions',
+  },
 ] as const;
 
 const description = 'Free Figma kits with editable SVG avatars and example layouts.';
