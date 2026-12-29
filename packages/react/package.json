@@ -1,7 +1,7 @@
 {
   "name": "@usenavii/react",
   "version": "0.33.0",
-  "description": "React binding for Navii deterministic avatars — <Navii seed=\"...\" />.",
+  "description": "React avatars for chat and team directories. Render deterministic SVG photo fallbacks and profession mascots locally.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -32,11 +32,14 @@
     "svg",
     "react",
     "deterministic",
+    "avatar-fallback",
+    "professions",
+    "offline",
     "navii"
   ],
   "license": "MIT",
   "author": "uxderrick",
-  "homepage": "https://navii.uxderrick.com",
+  "homepage": "https://navii.dev",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/uxderrick/navii.git",

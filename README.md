@@ -2,8 +2,7 @@
 
 # Navii
 
-**A face for every user.**
-Drop-in deterministic mascot avatars. No uploads, no blank gray circles, no state to manage.
+Generate a deterministic SVG avatar from a user ID. Keep the same face when a person changes jobs.
 
 <a href="https://navii.dev">
   <img src="https://api.navii.dev/cast.svg?animated=1&size=120" alt="Navii cast — 24 unique deterministic mascots" width="100%" />
@@ -13,9 +12,9 @@ Drop-in deterministic mascot avatars. No uploads, no blank gray circles, no stat
 seed in  →  same avatar out, every time.
 ```
 
-[![npm](https://img.shields.io/npm/v/@usenavii/core?label=%40navii%2Fcore)](https://www.npmjs.com/package/@usenavii/core)
-[![npm](https://img.shields.io/npm/v/@usenavii/react?label=%40navii%2Freact)](https://www.npmjs.com/package/@usenavii/react)
-[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![npm](https://img.shields.io/npm/v/@usenavii/core?label=%40usenavii%2Fcore)](https://www.npmjs.com/package/@usenavii/core)
+[![npm](https://img.shields.io/npm/v/@usenavii/react?label=%40usenavii%2Freact)](https://www.npmjs.com/package/@usenavii/react)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](#license)
 [![Live demo](https://img.shields.io/badge/demo-navii.dev-c084fc)](https://navii.dev)
 
 [Live demo](https://navii.dev) · [API playground](https://navii.dev#playground) · [Gallery](https://api.navii.dev/gallery) · [Docs](https://navii.dev/docs)
@@ -24,22 +23,36 @@ seed in  →  same avatar out, every time.
 
 ---
 
-## Why Navii
+## One person, three jobs
 
-- **Deterministic.** `createAvatar(seed)` is pure. Same seed → byte-identical SVG, forever.
-- **Stateless.** No accounts, no databases, no CDN warm-up. Render anywhere — server, browser, edge.
-- **Drop-in.** One function call, or a `<img src="...">` URL. Install to first avatar in under a minute.
-- **Expressive.** 3.3M discrete combinations × continuous params (hue, scale, eye gap, mouth curve, antenna tilt) = effectively unbounded.
-- **Animated, optionally.** Idle float, blink, antenna sway, spark pulse, sparkle twinkle — all honoring `prefers-reduced-motion`.
+| Nurse | Chef | Developer |
+| :---: | :---: | :---: |
+| ![Nurse](https://api.navii.dev/avatar/usr_7f3a9c2e.svg?job=nurse&identity=classic) | ![Chef](https://api.navii.dev/avatar/usr_7f3a9c2e.svg?job=chef&identity=classic) | ![Developer](https://api.navii.dev/avatar/usr_7f3a9c2e.svg?job=developer&identity=classic) |
 
----
+Paste this URL into an image field in a no-code builder. Change only `job` to switch the gear.
+Keep `identity=classic` to preserve the character underneath.
+
+```text
+https://api.navii.dev/avatar/usr_7f3a9c2e.svg?job=nurse&identity=classic
+```
+
+Use an opaque public ID for each person. The hosted service receives that ID.
+For private accounts, generate the SVG locally.
+
+| Task | Start here |
+| --- | --- |
+| Show a team member when their photo is missing | [Team directory](#team-directory) |
+| Handle a missing or broken chat photo | [React message author](./packages/react/README.md#chat-photo-fallback) |
+| Render without network access | [Offline TypeScript](./packages/core/README.md#offline-avatars) |
+| Show the same person in different roles on a job board | [Job changes](#professions) |
+| Add an image without installing a package | [Hosted SVG and PNG](#hosted-images) |
 
 ## Packages
 
 | Package        | What it is                                                  |
 | -------------- | ----------------------------------------------------------- |
-| `@usenavii/core`  | Framework-agnostic engine. Seed → SVG string. Pure TS.      |
-| `@usenavii/react` | Thin React component. `<Navii seed="alice" />`.             |
+| [`@usenavii/core`](./packages/core) | Framework-agnostic engine. Seed → SVG string. Pure TS.      |
+| [`@usenavii/react`](./packages/react) | Thin React component. `<Navii seed="alice" />`.             |
 | [`@usenavii/vue`](./packages/vue) | Vue 3 avatar and group components. |
 | [`@usenavii/svelte`](./packages/svelte) | Svelte 5 avatar and group components. |
 | [`@usenavii/react-native`](./packages/react-native) | Native avatars and groups. [Check the new native dependencies before upgrading from 0.32.0](./packages/react-native/README.md#install). |
@@ -48,8 +61,6 @@ seed in  →  same avatar out, every time.
 | [`@usenavii/astro`](./packages/astro) | Server-rendered Astro avatar and group components. |
 | `@usenavii/api`   | Hono app exposing `GET /avatar/:seed`. Deploy anywhere.     |
 | [`usenavii`](./packages/flutter) | Flutter / Dart SDK. `Navii(seed: user.id)` via `flutter_svg`. Independent SemVer on pub.dev. |
-
-> **Status:** v0.1 — public API stable. Deterministic contract locked. Cast may grow (new variants appended to PRNG stream, never inserted). Flutter ships out of npm lockstep.
 
 ---
 
@@ -73,8 +84,23 @@ npm add @usenavii/react
 ```ts
 import { createAvatar } from '@usenavii/core';
 
-const svg = createAvatar(user.id, { size: 96 });
-document.body.insertAdjacentHTML('beforeend', svg);
+const svg = createAvatar('usr_7f3a9c2e', { size: 96 });
+```
+
+### Team directory
+
+Use the same ID in the directory and in chat. A display name can change or belong to two people.
+
+```ts
+const team = [
+  { id: 'usr_7f3a9c2e', name: 'Sam', photo: null },
+  { id: 'usr_b4e63017', name: 'Sam', photo: '/photos/sam.jpg' },
+];
+
+const portraits = team.map(({ id, name, photo }) => ({
+  alt: name,
+  src: photo || `https://api.navii.dev/avatar/${encodeURIComponent(id)}.svg`,
+}));
 ```
 
 ### React
@@ -102,6 +128,19 @@ createAvatar(user.id, {
 })
 <Navii seed={user.id} job="Registered Nurse" title={user.name} />
 ```
+
+For a job board, keep the seed fixed and pass `professionParts={{ classic: true }}`.
+This is the React equivalent of `identity=classic` in the hosted URL.
+
+```tsx
+import { Navii } from '@usenavii/react';
+
+export function JobAvatar({ id, job }: { id: string; job: string }) {
+  return <Navii seed={id} job={job} professionParts={{ classic: true }} title={job} />;
+}
+```
+
+Omit `classic` to use the role's default design.
 
 A nonblank `job` enables Professions automatically. It accepts a role slug or a
 title. Matching ignores case, punctuation and common seniority markers. Navii checks
@@ -168,10 +207,10 @@ See the [Flutter SDK guide](https://navii.dev/docs/sdk-flutter),
 [`packages/flutter`](./packages/flutter), and the
 [example app](./packages/flutter/example).
 
-### `<img src>` via hosted endpoint
+### Hosted images
 
 ```html
-<img src="https://api.navii.dev/avatar/u_7f3a2c?size=96" />
+<img src="https://api.navii.dev/avatar/usr_7f3a9c2e.svg?size=96" alt="Sam" />
 ```
 
 Use a stable public ID as the seed, and keep email addresses out of URLs.
@@ -179,7 +218,7 @@ Use a stable public ID as the seed, and keep email addresses out of URLs.
 For PNG output (e.g. emails, OG images), append `.png`:
 
 ```html
-<img src="https://api.navii.dev/avatar/u_7f3a2c.png?size=256" />
+<img src="https://api.navii.dev/avatar/usr_7f3a9c2e.png?size=256" alt="Sam" />
 ```
 
 Don't have a seed yet? `/random` returns a fresh avatar each request — same URL, different avatar every refresh. Read the chosen seed from the `X-Navii-Seed` header if you want to persist it:

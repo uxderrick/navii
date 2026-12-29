@@ -39,6 +39,44 @@ import { Navii } from '@usenavii/react';
 
 Renders as an inline `<svg>` via [`@mhaadi/svg`](https://svg.mhaadi.dev) so CSS animations and `<title>` accessibility work natively in the DOM. Pass `as="img"` for the data-URI `<img>` shape (CDN prefetch, download attributes, etc.).
 
+## Chat photo fallback
+
+Show the author's photo when available. If it is missing or fails to load, render an inline SVG locally.
+Use the same ID in the team directory to keep the avatar consistent.
+
+```tsx
+import { useState } from 'react';
+import { Navii } from '@usenavii/react';
+
+type Author = { id: string; name: string; photo?: string | null };
+
+export function AuthorAvatar({ id, name, photo }: Author) {
+  const [failed, setFailed] = useState<string | null>(null);
+  if (!photo || photo === failed) {
+    return <Navii seed={id} size={40} title={name} />;
+  }
+  return <img src={photo} alt={name} width={40} height={40} onError={() => setFailed(photo)} />;
+}
+```
+
+## Job board
+
+Set `professionParts.classic` to keep the user's face when the job changes.
+[Preview the same nurse with a hosted URL](https://api.navii.dev/avatar/usr_7f3a9c2e.svg?job=nurse&identity=classic).
+
+```tsx
+import { Navii } from '@usenavii/react';
+
+export function JobBoard() {
+  return (
+    <>
+      <Navii seed="usr_7f3a9c2e" job="nurse" professionParts={{ classic: true }} title="Nurse" />
+      <Navii seed="usr_7f3a9c2e" job="chef" professionParts={{ classic: true }} title="Chef" />
+    </>
+  );
+}
+```
+
 ## Props
 
 | Prop         | Type                                                  | Default      |
@@ -50,6 +88,7 @@ Renders as an inline `<svg>` via [`@mhaadi/svg`](https://svg.mhaadi.dev) so CSS 
 | `palette`    | `Palette` object — runtime/brand palette, wins over `paletteId` | none |
 | `background` | `'none' \| 'solid' \| 'ring'` or `{ color }`          | seed-derived |
 | `mood`       | `'neutral' \| 'happy' \| 'serious' \| 'sleepy' \| 'wink'` — overrides seed-derived eyes + mouth. Same seed + mood = byte-identical. | `'neutral'` |
+| `professionParts` | Use `{ classic: true }` to preserve the seed’s appearance under the gear | none |
 | `job` | Job title or [profession ID](https://navii.dev/docs/professions) | none |
 | `packs`      | `string[]` — premium pack ids, e.g. `['accra-gallery']` | none |
 | `styleHint`  | `'masc' \| 'femme' \| 'neutral'` — biases pack picks when supported | none |
@@ -106,6 +145,7 @@ import { NaviiGroup } from '@usenavii/react';
 | `paletteId`   | known palette id — applies to every tile              | seed-derived |
 | `palette`     | `Palette` object override — applies to every tile     | none         |
 | `mood`        | mood overlay — applies to every tile                  | `'neutral'`  |
+| `professionParts` | Use `{ classic: true }` to preserve the seed’s appearance under the gear | none |
 | `job` | Job title or [profession ID](https://navii.dev/docs/professions) | none |
 | `packs`       | `string[]` — premium pack ids, e.g. `['command-center']` | none |
 | `background`  | `'none' \| 'solid' \| 'ring'` or `{ color }`          | seed-derived |
@@ -172,21 +212,10 @@ function UserCard({ user }) {
 ))}
 ```
 
-### Photo fallback
-
-```tsx
-<img
-  src={user.photoUrl}
-  onError={(e) => { e.currentTarget.src = `https://api.navii.dev/avatar/${encodeURIComponent(user.id)}`; }}
-/>
-```
-
-Or render `<Navii>` directly when `photoUrl` is null — no fetch needed, deterministic.
-
 ## Determinism guarantee
 
-Same seed + same options → byte-identical SVG. Memoized on `seed + size + paletteId + palette + background + mood + title + animated + styleHint + packs + job`. Re-renders with same props don't re-run the engine. `@mhaadi/svg` also caches parsed SVG markup by source string, so identical avatars across the tree deduplicate automatically.
+Same seed + same options → byte-identical SVG. Memoized on `seed + size + paletteId + palette + background + mood + title + animated + styleHint + packs + job + professionParts`. Re-renders with same props don't re-run the engine. `@mhaadi/svg` also caches parsed SVG markup by source string, so identical avatars across the tree deduplicate automatically.
 
 ## License
 
-MIT. See [LICENSE](https://github.com/uxderrick/navii/blob/main/LICENSE).
+MIT.
