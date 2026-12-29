@@ -9,7 +9,9 @@ for (const { name, content } of components) {
 }
 await build({
   loader: { '.ttf': 'dataurl' },
-  entryPoints: ['demos/million.js', 'demos/shadcn.tsx', 'demos/makerkit.jsx', 'demos/nextjs.tsx', 'demos/supabase.tsx',
+  entryPoints: [
+    'demos/lovable-v0.js',
+    'demos/million.js', 'demos/shadcn.tsx', 'demos/makerkit.jsx', 'demos/nextjs.tsx', 'demos/supabase.tsx',
     'demos/better-auth.tsx', 'demos/nuxt-ui.ts',
     'demos/laravel.tsx', 'demos/clerk.tsx', 'demos/appwrite.tsx'],
   alias: { '@/components/ui/avatar': './demos/avatar.tsx' },
