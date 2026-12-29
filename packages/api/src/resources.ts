@@ -3,7 +3,7 @@ import { siteFooter, siteFooterStyles } from './siteFooter.js';
 import { siteNav, siteNavStyles } from './siteNav.js';
 import { siteTheme } from './siteTheme.js';
 
-export const kits = [
+const kits = [
   {
     title: 'People Kit',
     cover: 'people.png',
@@ -76,7 +76,10 @@ export const kits = [
   },
 ] as const;
 
-const description = 'Free Figma kits with editable SVG avatars and example layouts.';
+const directoryCover = 'team-directory.png';
+export const resourceCovers = new Set([...kits.map(kit => kit.cover), directoryCover]);
+
+const description = 'Free Figma kits and a Next.js team directory template with Navii avatars.';
 
 export function resourcesHtml() {
   return `<!doctype html>
@@ -116,8 +119,15 @@ main :focus-visible { outline:3px solid var(--accent); outline-offset:4px }
 .kit[hidden] { display:none }
 .kit img { width:100%; height:auto; border-radius:18px }
 .kit h2 { margin:18px 0 7px; font-size:clamp(22px,2vw,27px); letter-spacing:-.045em; line-height:1.2 }
-.kit span { margin-top:auto; padding-top:14px; color:var(--accent); font-weight:600 }
+.kit span { margin-top:auto; padding-top:14px; padding-bottom:9px; color:var(--accent); font-weight:600 }
 .kit:is(:hover,:focus-visible) span { text-decoration:underline }
+.template { position:relative }
+.template img { aspect-ratio:16/9; object-fit:contain; background:white; border:1px solid var(--line) }
+.template-links { display:flex; flex-wrap:wrap; gap:0 22px; margin-top:auto; padding-top:5px }
+.template-links a { display:inline-flex; align-items:center; gap:4px; min-height:44px; font-weight:600; text-decoration:none }
+.template-links a:first-child::after { content:""; position:absolute; inset:0; border-radius:18px }
+.template-links a:last-child { position:relative }
+.template-links a:is(:hover,:focus-visible) { text-decoration:underline }
 #empty { text-align:center; padding:26px 0 }
 #empty button { font:inherit; color:var(--accent); background:none; border:0; min-height:44px; cursor:pointer; text-decoration:underline }
 .credit { margin-top:42px; padding-top:22px; border-top:1px solid var(--line); font-size:15px }
@@ -138,16 +148,25 @@ ${siteNav()}
     </search>
   </header>
   <p class="sr" role="status"></p>
-  <section class="kits" aria-label="Figma kits">
-    ${kits.map(kit => `<a class="kit" href="${kit.url}" data-keywords="${kit.keywords}">
+  <section class="kits" aria-label="Templates and Figma kits">
+    ${kits.map(kit => `<a class="kit" href="${kit.url}" data-keywords="${kit.keywords} svg editable kits">
       <img src="/resources/${kit.cover}" alt="" width="1920" height="1080">
       <h2>${kit.title}</h2>
       <p>${kit.example}</p>
       <span>Open in Figma <b aria-hidden="true">↗</b></span>
     </a>`).join('')}
+    <article class="kit template" data-keywords="nextjs starter vercel supabase react source code fern studio profiles employees staff">
+      <img src="/resources/${directoryCover}" alt="" width="1440" height="920">
+      <h2>Team Directory Template</h2>
+      <p>Build a searchable Next.js directory with team filters, profile photos and fallback avatars.</p>
+      <div class="template-links">
+        <a href="https://navii-team-directory.vercel.app/">Live demo <b aria-hidden="true">↗</b></a>
+        <a href="https://github.com/uxderrick/navii-team-directory">View on GitHub <b aria-hidden="true">↗</b></a>
+      </div>
+    </article>
   </section>
   <div id="empty" hidden><p>No matching resources.</p><button type="button">Clear search</button></div>
-  <p class="credit">Kits by <a href="https://www.figma.com/@uxderrick">Derrick Tsorme</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Credit the creator and link to the kit and license. Note any changes.</p>
+  <p class="credit">Figma kits by <a href="https://www.figma.com/@uxderrick">Derrick Tsorme</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Credit the creator and link to the kit and license. Note any changes.</p>
 </main>
 ${siteFooter}
 <script>
@@ -157,9 +176,9 @@ ${siteFooter}
   const statusText = document.querySelector('main [role="status"]');
   const cards = [...document.querySelectorAll('.kit')].map(card => ({
     card,
-    text: (card.textContent + ' ' + card.dataset.keywords + ' svg free editable avatars navii kits').toLowerCase(),
+    text: (card.textContent + ' ' + card.dataset.keywords + ' free avatars navii').toLowerCase(),
   }));
-  function filterKits() {
+  function filterResources() {
     const terms = input.value.trim().toLowerCase().split(/\\s+/);
     let count = 0;
     for (const {card, text} of cards) {
@@ -170,13 +189,13 @@ ${siteFooter}
     statusText.textContent = count === 1 ? '1 resource' : count + ' resources';
   }
   search.hidden = false;
-  input.addEventListener('input', filterKits);
+  input.addEventListener('input', filterResources);
   empty.querySelector('button').addEventListener('click', () => {
     input.value = '';
-    filterKits();
+    filterResources();
     input.focus();
   });
-  window.addEventListener('pageshow', filterKits);
+  window.addEventListener('pageshow', filterResources);
 </script>
 </body></html>`;
 }

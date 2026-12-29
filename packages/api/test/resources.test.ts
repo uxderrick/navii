@@ -45,3 +45,18 @@ it('serves the full-size PNG previews and rejects unknown files', async () => {
   }
   expect((await app.request('/resources/unknown.png')).status).toBe(404);
 });
+
+it('offers the Team Directory template with its demo, source and real preview', async () => {
+  const html = await (await app.request('/resources')).text();
+  const card = html.split('<article class="kit template"')[1]?.split('</article>')[0];
+  expect(card).toContain('Team Directory Template');
+  expect(card).toContain('href="https://navii-team-directory.vercel.app/"');
+  expect(card).toContain('href="https://github.com/uxderrick/navii-team-directory"');
+  expect(card).toContain('src="/resources/team-directory.png"');
+  expect(card).not.toContain('Open in Figma');
+  const preview = await app.request('/resources/team-directory.png');
+  expect(preview.status).toBe(200);
+  expect(preview.headers.get('content-type')).toBe('image/png');
+  const bytes = new DataView(await preview.arrayBuffer());
+  expect([bytes.getUint32(16), bytes.getUint32(20)]).toEqual([1440, 920]);
+});
