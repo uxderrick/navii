@@ -11,6 +11,7 @@ await build({
   loader: { '.ttf': 'dataurl' },
   entryPoints: [
     'demos/framer.js',
+    'demos/filament.js',
     'demos/million.js', 'demos/shadcn.tsx', 'demos/makerkit.jsx', 'demos/nextjs.tsx', 'demos/supabase.tsx',
     'demos/better-auth.tsx', 'demos/nuxt-ui.ts',
     'demos/laravel.tsx', 'demos/clerk.tsx', 'demos/appwrite.tsx'],

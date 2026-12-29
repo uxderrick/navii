@@ -80,7 +80,7 @@ export default function Example() {
 
 const partnerLink = '<p class="center">Building an integration? <a href="/partners">Partner with Navii →</a></p>';
 
-type Demo = 'framer' | 'shadcn' | 'makerkit' | keyof typeof starters;
+type Demo = 'filament' | 'framer' | 'shadcn' | 'makerkit' | keyof typeof starters;
 
 function playground(name: Demo, title: string, description: string, hasGuide = true) {
   const office = (id: string) => face(id, { packs: ['office-bright'] });
@@ -92,6 +92,7 @@ function playground(name: Demo, title: string, description: string, hasGuide = t
     nextjs: () => [office('41'), job('designer'), job('developer'), office('82')],
     'better-auth': () => [office('avery'), job('designer'), job('pilot'), office('sam')],
     'nuxt-ui': () => [office('m_842'), job('chef'), job('developer'), office('m_901')],
+    'filament': () => ['developer', 'teacher', 'pilot', 'nurse'].map(job),
     laravel: () => [office('41'), job('pilot'), job('photographer'), office('82')],
     clerk: () => [office('user_ama'), job('teacher'), job('designer'), office('user_alex')],
     appwrite: () => [office('member_41'), job('artist'), job('developer'), office('member_82')],
@@ -221,6 +222,14 @@ export function framerHtml() {
   `, 'framer');
 }
 
+export function filamentHtml() {
+  const description = 'Keep saved photos and give everyone else a mascot in Filament 5.';
+  return page('Filament', description, `
+    ${playground('filament', 'Navii for <em>Filament</em>', description, false)}
+    <p class="center"><a href="/integrations#filament">← All integrations</a></p>
+  `, 'filament');
+}
+
 export function integrationsHtml() {
   const description = 'Try Navii in your stack, then copy the code into your project.';
   return page('Integrations', description, `
@@ -265,6 +274,11 @@ export function integrationsHtml() {
         ${cardArt('laravel.svg', ['ama', 'pilot', 'designer', 'james'])}
         <h2>Laravel</h2>
         <p>Replace initials in the React starter kit with a mascot for each account.</p>
+      </a>
+      <a id="filament" href="/filament">
+        ${cardArt('filament.svg', ['developer', 'teacher', 'pilot', 'nurse'])}
+        <h2>Filament</h2>
+        <p>Keep saved photos and give everyone else a mascot in Filament 5.</p>
       </a>
       <a id="clerk" href="/clerk">
         ${cardArt('clerk.svg', ['teacher', 'artist', 'photographer', '41'])}
@@ -361,6 +375,8 @@ main > .catalog { margin-top:34px; align-items:start; gap:34px 24px }
 #supabase .cover { background:#d9f8eb }
 #framer .cover { background:#e3efff }
 #framer .cover .mark { width:18%; border-radius:0 }
+#filament .cover { background:#fff0d5 }
+#filament .cover .mark { width:32%; border-radius:0 }
 .cover img,.cover svg { position:absolute; display:block }
 .cover .mark { width:22%; height:auto; inset:50% auto auto 50%; transform:translate(-50%,-50%); border-radius:5cqw }
 #nextjs .mark { width:23%; border-radius:50% }
