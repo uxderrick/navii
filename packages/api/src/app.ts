@@ -214,10 +214,12 @@ export function createApp(options: AppOptions = {}) {
   app.get('/shadcn', async c => c.html(await shadcnHtml()));
   app.get('/makerkit', async c => c.html(await makerkitHtml()));
   app.get('/nextjs', async c => c.html(await starterHtml('nextjs')));
+  app.get('/better-auth', async c => c.html(await starterHtml('better-auth')));
+  app.get('/nuxt-ui', async c => c.html(await starterHtml('nuxt-ui')));
   app.get('/supabase', async c => c.html(await starterHtml('supabase')));
   app.get('/playgrounds/:file', async c => {
     const file = c.req.param('file');
-    if (!/^(shadcn|makerkit|nextjs|supabase)\.(js|css)$/.test(file)) return c.text('not found', 404);
+    if (!/^(shadcn|makerkit|nextjs|supabase|better-auth|nuxt-ui)\.(js|css)$/.test(file)) return c.text('not found', 404);
     const asset = new URL('../dist/playgrounds/' + file, import.meta.url);
     const type = file.endsWith('.css') ? 'text/css' : 'text/javascript';
     return c.body(await readFile(asset), 200, { 'content-type': type + '; charset=utf-8' });
@@ -515,6 +517,8 @@ export function createApp(options: AppOptions = {}) {
       `${SITE}/makerkit`,
       `${SITE}/nextjs`,
       `${SITE}/supabase`,
+      `${SITE}/better-auth`,
+      `${SITE}/nuxt-ui`,
       `${SITE}/privacy`,
       `${SITE}/support`,
       `${SITE}/blog`,

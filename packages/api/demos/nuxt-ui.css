@@ -1,0 +1,16 @@
+#playground .starter.nuxt {
+  --tint:#dcfaeb;
+  --action:#106047;
+  .identity fieldset {margin-top:10px}
+  .options button {font-size:14px;padding-inline:14px;color:var(--action);background:white}
+  .options button[aria-pressed=true] {background:var(--action);color:white}
+  .members {display:grid;gap:6px}
+  .members button {
+    display:flex;align-items:center;gap:14px;text-align:left;padding:12px;
+    background:white;color:var(--ink);font-size:17px;border-radius:18px;
+  }
+  .members button[aria-pressed=true] {background:var(--tint);color:var(--action)}
+  .members small {display:block;font-size:14px;font-weight:500}
+  .members button[aria-pressed=true] small {color:inherit}
+  button:focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+}

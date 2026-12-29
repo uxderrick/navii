@@ -263,6 +263,9 @@ importers:
       '@usenavii/react':
         specifier: workspace:*
         version: link:../react
+      '@usenavii/vue':
+        specifier: workspace:*
+        version: link:../vue
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
@@ -275,6 +278,9 @@ importers:
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
+      vue:
+        specifier: ^3.5.46
+        version: 3.5.46(typescript@6.0.3)
 
   packages/astro:
     dependencies:
@@ -9780,7 +9786,6 @@ snapshots:
       '@vue/shared': 3.5.46
     optionalDependencies:
       typescript: 6.0.3
-    optional: true
 
   w3c-xmlserializer@6.0.0:
     dependencies:

@@ -8,11 +8,12 @@ for (const { name, content } of components) {
   await writeFile('dist/examples/' + name + '.tsx', content);
 }
 await build({
-  entryPoints: ['demos/shadcn.tsx', 'demos/makerkit.jsx', 'demos/nextjs.tsx', 'demos/supabase.tsx'],
+  entryPoints: ['demos/shadcn.tsx', 'demos/makerkit.jsx', 'demos/nextjs.tsx', 'demos/supabase.tsx',
+    'demos/better-auth.tsx', 'demos/nuxt-ui.ts'],
   alias: { '@/components/ui/avatar': './demos/avatar.tsx' },
   outdir: 'dist/playgrounds',
   bundle: true,
   minify: true,
   jsx: 'automatic',
-  define: { 'process.env.NODE_ENV': '"production"' },
+  define: { __VUE_OPTIONS_API__: 'true', __VUE_PROD_DEVTOOLS__: 'false', __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false', 'process.env.NODE_ENV': '"production"' },
 });
