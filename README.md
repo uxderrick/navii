@@ -151,11 +151,19 @@ Omit `classic` to use the role's default design.
 
 A nonblank `job` enables Professions automatically. It accepts a role slug or a
 title. Matching ignores case, punctuation and common seniority markers. Navii checks
-50 role names and 267 aliases before matching whole words and phrases.
+56 role names and 267 aliases before matching whole words and phrases.
+`Student`, `CS Major` and `Graduate Student` select the Student design.
+`Student Advisor` stays neutral.
 For example, `Regional Customer Care Officer` maps to `customer-support`.
+If there is no match, Navii checks the full title for software and IT roles.
+`Fullstack Developer`, `Python Developer` and `React Native Developer` map to
+`developer`. `Python Student` and `Business Developer` stay neutral.
 With no job title, the Professions pack still picks from the original 22 roles to preserve existing avatars.
 Use `PROFESSION_GROUPS` or `PROFESSION_IDS` from `@usenavii/core` to build a picker.
-Unmatched titles and conflicting matches get a neutral
+Use `developer-data` or `developer-designer` to show both roles explicitly.
+When a title has no single match, Navii also recognizes pairs such as
+`Software Engineer / Data Scientist` and `Web Developer and Designer`.
+Other conflicting matches and unknown titles get a neutral
 avatar with a tie. Blank titles behave like an omitted job. The pack takes
 priority over other packs so the equipment fits. Use `professionParts` to change the body, eyes, mouth or accessory.
 An explicit eye or mouth choice overrides that part of the mood. Leave a field

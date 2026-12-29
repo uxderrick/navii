@@ -1,5 +1,8 @@
 import type { AccessoryId, EyeStyleId, MouthStyleId } from '../types.js';
 import type { Pack } from './types.js';
+import { isAdditionalSoftwareTitle } from './softwareTitles.js';
+import { matchTechnologyTitle } from './technologyTitles.js';
+import { isStudentTitle } from './studentTitles.js';
 import { createRng } from '../prng.js';
 
 export const professionsPack: Pack = {
@@ -65,6 +68,12 @@ export const professions = {
   'tailor': { palette: 'coral', eyes: 'round', mouth: 'smile', accessory: 'none' },
   'delivery-rider': { palette: 'amber', eyes: 'round', mouth: 'smile', accessory: 'none' },
   'cashier': { palette: 'sky', eyes: 'round', mouth: 'smile', accessory: 'none' },
+  'student': { palette: 'mint', eyes: 'round', mouth: 'smile', accessory: 'none' },
+  'developer-data': { palette: 'violet', eyes: 'dot', mouth: 'smile', accessory: 'glasses' },
+  'developer-designer': { palette: 'fuchsia', eyes: 'round', mouth: 'smile', accessory: 'none' },
+  'data-engineer': { palette: 'mint', eyes: 'round', mouth: 'smile', accessory: 'none' },
+  'qa-engineer': { palette: 'amber', eyes: 'dot', mouth: 'smile', accessory: 'none' },
+  'cloud-devops': { palette: 'sky', eyes: 'round', mouth: 'smile', accessory: 'none' },
 } as const satisfies Record<string, {
   palette: string; eyes: EyeStyleId; mouth: MouthStyleId; accessory: AccessoryId;
 }>;
@@ -76,9 +85,9 @@ export const PROFESSION_IDS = Object.freeze(Object.keys(professions) as Professi
 const seededRoles = PROFESSION_IDS.slice(0, 22);
 
 export const PROFESSION_GROUPS = {
-  'Technology': ['developer', 'data-analyst', 'it-technician', 'product-manager', 'cybersecurity-analyst'],
+  'Technology': ['developer', 'developer-data', 'developer-designer', 'data-engineer', 'qa-engineer', 'cloud-devops', 'data-analyst', 'it-technician', 'product-manager', 'cybersecurity-analyst'],
   'Health and science': ['doctor', 'nurse', 'dentist', 'surgeon', 'pharmacist', 'veterinarian', 'scientist'],
-  'Education, law and business': ['teacher', 'lawyer', 'judge', 'accountant', 'banker', 'real-estate-agent'],
+  'Education, law and business': ['teacher', 'student', 'lawyer', 'judge', 'accountant', 'banker', 'real-estate-agent'],
   'Aviation and public service': ['pilot', 'flight-attendant', 'astronaut', 'police-officer', 'firefighter', 'soldier'],
   'Engineering and trades': ['architect', 'civil-engineer', 'construction-worker', 'electrician', 'mechanic', 'plumber', 'carpenter', 'farmer'],
   'Arts, media and sport': ['artist', 'designer', 'photographer', 'filmmaker', 'musician', 'dj', 'actor', 'journalist', 'writer', 'content-creator', 'footballer'],
@@ -167,7 +176,8 @@ for (const [role, titles] of Object.entries(additionalTitles)) {
 
 // Match whole words only. "Developer" alone also describes non-software jobs.
 const keywords = new Map<string, Profession>([
-  ...PROFESSION_IDS.filter(id => !['developer', 'architect', 'scientist'].includes(id)).map(id => [id.replaceAll('-', ' '), id] as const),
+  ...PROFESSION_IDS.filter(id => !['developer', 'architect', 'scientist', 'student',
+    'developer-data', 'developer-designer', 'data-engineer', 'qa-engineer', 'cloud-devops'].includes(id)).map(id => [id.replaceAll('-', ' '), id] as const),
   ...[...aliases].filter(([term]) => !['support agent', 'builder', 'painter', 'vet', 'streamer', 'first officer'].includes(term)),
   ['frontend', 'developer'], ['backend', 'developer'], ['full stack', 'developer'],
   ['help desk', 'it-technician'], ['technical support', 'it-technician'],
@@ -177,10 +187,53 @@ const keywords = new Map<string, Profession>([
   ['graphic design', 'designer'], ['ux design', 'designer'],
 ]);
 
+// A technology alone is not a job. Only accept a developer title when the
+// entire remaining description consists of known software terms.
+const softwareSpecialties = new Set([
+  'fullstack', 'web', 'mobile', 'app', 'application', 'desktopapplication', 'ui', 'ux',
+  'javascript', 'js', 'typescript', 'java', 'javaee', 'python', 'php',
+  'c', 'dotnet', 'swift', 'kotlin', 'ruby', 'rust', 'golang', 'scala',
+  'django', 'laravel', 'rails', 'rubyonrails', 'react', 'reactjs', 'reactnative',
+  'angular', 'vue', 'vuejs', 'nuxt', 'nextjs', 'nodejs', 'flutter', 'android', 'ios',
+  'mern', 'mernstack', 'meanstack', 'wordpress', 'shopify', 'unity', 'gameengine',
+  'blockchain', 'smartcontract', 'ai', 'ml', 'machinelearning', 'deeplearning',
+  'ar', 'vr', 'devops', 'softwaredevelopment',
+]);
+
+const compact = (phrase: string) => phrase.replaceAll(' ', '');
+
+function matchTechnicalTitle(title: string): Profession | undefined {
+  if (title === 'it tech' || title === 'technology support analyst') return 'it-technician';
+  if (title === 'software development intern' || isAdditionalSoftwareTitle(title)) return 'developer';
+
+  const words = title
+    .replace(/ (?:intern|remote|home office)$/, '')
+    .replace(/\bwebdeveloper\b/g, 'web developer')
+    .replace(/\b(?:dot net|(?:node|next) js|(?:mern|mean) stack|react native|ruby on rails)\b/g, compact)
+    .replace(/\b(?:game engine|smart contract|(?:machine|deep) learning|software development|desktop application)\b/g, compact)
+    .split(' ');
+
+  if (!softwareSpecialties.has(words[0]!)) return undefined;
+  // An application engineer may work in manufacturing. A mobile engineer
+  // may service equipment. Require a software qualifier for those titles.
+  if (words.length === 2 && words[1] === 'engineer' &&
+      (words[0] === 'application' || words[0] === 'mobile')) return undefined;
+
+  // Fullstack, like the existing "full stack" keyword, is also a role.
+  let hasRole = false;
+  for (const [index, word] of words.entries()) {
+    if (word === 'developer' || word === 'engineer' || word === 'dev' || word === 'fullstack') hasRole = true;
+    else if (word === 'and' && softwareSpecialties.has(words[index + 1] ?? '')) continue;
+    else if (!softwareSpecialties.has(word)) return undefined;
+  }
+  return hasRole ? 'developer' : undefined;
+}
+
 /** Free text never becomes markup. Unknown jobs use the neutral outfit. */
 export function chooseProfession(seed: string, job: string): Profession | undefined {
   if (!job) return createRng('professions:' + seed).pick(seededRoles);
   const normalized = job.normalize('NFKC').toLowerCase()
+    .replace(/(^|\s)\.net\b/g, '$1dotnet')
     .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const title = normalized
     .replace(/^(?:(?:senior|sr|junior|jr|lead|principal|staff|associate|head|chief(?! justice\b)|freelance) )+/, '')
@@ -195,8 +248,9 @@ export function chooseProfession(seed: string, job: string): Profession | undefi
   for (const [term, role] of keywords) {
     if (!words.includes(` ${term} `)) continue;
     // Mixed roles should not depend on dictionary order.
-    if (match && match !== role) return undefined;
+    if (match && match !== role) return matchTechnologyTitle(title);
     match = role;
   }
-  return match;
+  // Preserve existing single-role matches before considering new specialties.
+  return match ?? matchTechnologyTitle(title) ?? (isStudentTitle(title) ? 'student' : matchTechnicalTitle(title));
 }

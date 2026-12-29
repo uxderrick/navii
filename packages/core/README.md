@@ -124,7 +124,7 @@ Navii.{ create, random, render, select, group, seed, build }
 
 #### Professions
 
-Pass a job title or role ID to select one of 50 designs. With no job title, the Professions pack still picks from the original 22 roles to preserve existing avatars.
+Pass a job title or role ID to select one of 56 designs. Use `student` for students, including titles such as `CS Major` and `Graduate Student`. With no job title, the Professions pack still picks from the original 22 roles to preserve existing avatars.
 
 ```ts
 createAvatar('42', { job: 'ICU Nurse' })
@@ -132,7 +132,7 @@ createAvatar('42', { packs: ['professions'] })
 ```
 
 Import `PROFESSION_GROUPS` for categories, `PROFESSION_IDS` for the list of roles and `Profession` for the ID type.
-Unknown titles get a neutral avatar with a tie. [Matching rules and examples](https://navii.dev/docs/professions).
+For two roles, use `developer-data` or `developer-designer`. Specialist IDs include `data-engineer`, `qa-engineer` and `cloud-devops`. Unknown titles get a neutral avatar with a tie. [Matching rules and examples](https://navii.dev/docs/professions).
 
 #### Mood overlay
 

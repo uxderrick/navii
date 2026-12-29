@@ -12,6 +12,17 @@ The Flutter SDK in [`packages/flutter`](./packages/flutter) versions **independe
 | -------------------- | --------------------------------------- |
 | `0.1.0-dev.1`        | `0.9.x` – `0.10.0`                      |
 
+## [0.34.0] - 2026-12-29
+
+### Added
+
+- Six new [profession designs](https://navii.dev/docs/professions) bring the total to 56. Use `student`, `developer-data`, `developer-designer`, `data-engineer`, `qa-engineer` or `cloud-devops` to select one directly.
+
+### Changed
+
+- More software, IT and student titles now select a specific design. Some previously neutral pairs such as `Web Developer and Designer` can now show both roles. Use an explicit role ID when you need a fixed design.
+- Automatic profession selection still uses the original 22 designs. The new designs require a title or role ID.
+
 ## [0.33.1] - 2026-12-29
 
 ### Added
@@ -471,6 +482,7 @@ Deployment-only release. No changes to `@usenavii/core` or `@usenavii/react` (bo
 - Dual ESM/CJS build via tsup. TypeScript types included.
 
 [Unreleased]: https://github.com/uxderrick/navii/compare/v0.33.1...HEAD
+[0.34.0]: https://github.com/uxderrick/navii/compare/v0.33.1...v0.34.0
 [0.33.1]: https://github.com/uxderrick/navii/compare/v0.33.0...v0.33.1
 [0.33.0]: https://github.com/uxderrick/navii/compare/v0.32.0...v0.33.0
 [0.32.0]: https://github.com/uxderrick/navii/compare/v0.31.0...v0.32.0

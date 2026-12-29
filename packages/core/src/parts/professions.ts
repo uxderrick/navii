@@ -19,9 +19,23 @@ export function renderProfession(job: Profession, body: BodyShapeId): string {
   return `<g data-profession="${job}" stroke-linejoin="round" stroke-linecap="round"${transform}>${professionArt[job]}</g>`;
 }
 
+const hybridLaptop = `<rect x="13" y="71" width="49" height="22" rx="4" fill="#30254f"/>
+  <path d="M31 77l-5 4 5 4m14-8 5 4-5 4m-5-9-4 10" fill="none" stroke="#9ef9dc" stroke-width="3"/>
+  <path d="M9 90H66Q66 95 60 95H15Q9 95 9 90" fill="#766598"/>`;
+
 // Approved overlays in the orb's 100 × 100 coordinate space.
 export const professionArt: Record<Profession, string> = {
   ...careerGear,
+  'developer-data': hybridLaptop + `<rect x="62" y="63" width="34" height="32" rx="5" fill="#fffefa" stroke="#30254f" stroke-width="2.5"/>
+    <rect x="66" y="81" width="7" height="10" rx="1" fill="#326de4"/>
+    <rect x="75.5" y="75" width="7" height="16" rx="1" fill="#00ae94"/>
+    <rect x="85" y="67" width="7" height="24" rx="1" fill="#ff576a"/>`,
+  'developer-designer': hybridLaptop + `<g transform="translate(3 2) rotate(12 73 82)">
+    <rect x="56" y="70" width="34" height="23" rx="4" fill="#fffefa" stroke="#30254f" stroke-width="2.5"/>
+    <path d="M60 74h9v13h-9z" fill="#ff447c"/><path d="M69 74h8v13h-8z" fill="#ffcc36"/>
+    <path d="M77 74h9v13h-9z" fill="#00ceba"/></g>
+    <path d="M68 82L72 70L86 46Q91 40 96 48L81 76Z" fill="#fffefa" stroke="#30254f" stroke-width="2.5"/>
+    <path d="M69 81L72 70L81 76Z" fill="#30254f"/><path d="M84 51L91 56" stroke="#834aff" stroke-width="4"/>`,
   'developer': `<path d="M19 48C16 5 84 5 81 48" fill="none" stroke="#332359" stroke-width="5"/>
     <rect x="12" y="42" width="10" height="21" rx="5" fill="#332359"/>
     <rect x="78" y="42" width="10" height="21" rx="5" fill="#332359"/>

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { BUILT_IN_PACKS, createAvatar, PROFESSION_IDS } from '@usenavii/core';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { createApp } from '../src/app.js';
@@ -156,7 +157,7 @@ describe('api', () => {
     expect(html.match(/class="sb-item/g)).toHaveLength(docSlugs().length);
   });
 
-  it('shows the 50 profession samples and links the usage guide', async () => {
+  it('shows the 56 profession samples and links the usage guide', async () => {
     const home = await (await get('/')).text();
     expect(home).not.toContain('id="job-form"');
     expect(home.match(/class="tile"/g)).toHaveLength(36);
@@ -164,15 +165,17 @@ describe('api', () => {
       expect(home).toContain(`class="tile" href="/${path}"`);
     }
     const builder = await (await get('/builder')).text();
-    expect(builder.match(/data-job="/g)).toHaveLength(50);
+    expect(builder.match(/data-job="/g)).toHaveLength(56);
     expect(builder).toContain('href="/docs/professions"');
     expect(builder).toContain('id="btn-random"');
     const guide = await (await get('/docs/professions')).text();
     expect(guide).toContain('ICU Nurse');
+    expect(guide).toContain('Fullstack Developer');
+    expect(guide).toContain('Python Developer');
     expect(guide).toContain('PROFESSION_IDS');
     expect(guide).toContain('All packs are free');
     expect(guide).toContain('href="/builder#professions"');
-    expect(guide.match(/class="role-preview"/g)).toHaveLength(50);
+    expect(guide.match(/class="role-preview"/g)).toHaveLength(56);
     expect(await (await get('/blog/v0.30.0')).text()).toContain('Professions');
   });
 
@@ -185,6 +188,31 @@ describe('api', () => {
     const invalid = await get('/avatar/demo.svg?job=nurse&body=constructor&eyes=unknown');
     expect(await invalid.text()).toBe(createAvatar('demo', { job: 'nurse' }));
     expect(await (await get('/avatar/demo.svg?body=tall')).text()).toBe(createAvatar('demo'));
+  });
+
+  it.each([
+    ['Fullstack Developer', 'developer'],
+    ['Senior C++ Developer', 'developer'],
+    ['Python Developer', 'developer'],
+    ['IT Tech', 'it-technician'],
+    ['Software Engineer / Data Scientist', 'developer-data'],
+    ['Web Developer and Designer', 'developer-designer'],
+    ['Big Data Engineer', 'data-engineer'],
+    ['QA Lead / SDET', 'qa-engineer'],
+    ['Cloud Engineer', 'cloud-devops'],
+    ['Web Developer and Designer / Chef', null],
+    ['CS Major', 'student'],
+    ['Student Advisor', null],
+    ['Programador Junior', 'developer'],
+    ['Manufacturing Test Engineer', null],
+  ])('agrees on the title %s in the matcher and hosted SVG', async (job, profession) => {
+    const result = await app.request('/professions/match', { method: 'POST', body: job });
+    expect(await result.json()).toEqual({ profession });
+    const image = await get('/avatar/sample.svg?identity=classic&job=' + encodeURIComponent(job));
+    expect(image.status).toBe(200);
+    expect(await image.text()).toBe(createAvatar('sample', {
+      job: profession ?? 'unknown', professionParts: { classic: true },
+    }));
   });
 
   it('matches demo titles without returning artwork, credentials or user input', async () => {
@@ -205,6 +233,7 @@ describe('api', () => {
     const body = await res.json();
     expect(body).toMatchObject({
       name: 'navii',
+      version: JSON.parse(readFileSync(new URL('../../core/package.json', import.meta.url), 'utf8')).version,
       compatibility: {
         freeApi: expect.stringContaining('documented endpoints'),
         proFeatures: expect.stringContaining('free'),

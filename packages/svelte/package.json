@@ -1,6 +1,6 @@
 {
   "name": "@usenavii/svelte",
-  "version": "0.33.1",
+  "version": "0.34.0",
   "description": "Svelte 5 binding for Navii deterministic avatars — <Navii seed=\"...\" />.",
   "type": "module",
   "main": "./dist/index.js",
@@ -53,7 +53,7 @@
   },
   "dependencies": {
     "@mhaadi/svg": "^0.5.1",
-    "@usenavii/core": "workspace:^0.33.1"
+    "@usenavii/core": "workspace:^0.34.0"
   },
   "peerDependencies": {
     "svelte": ">=5"

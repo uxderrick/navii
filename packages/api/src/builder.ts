@@ -98,8 +98,13 @@ export function buildSpecToSvg(spec: BuildSpec, options: AvatarOptions = {}): st
   return build(spec, options);
 }
 
+const jobLabels = new Map([
+  ['developer-data', 'Developer + Data'], ['developer-designer', 'Developer + Designer'],
+  ['qa-engineer', 'QA Engineer'], ['cloud-devops', 'Cloud &amp; DevOps'], ['dj', 'DJ'],
+]);
+
 const jobSamples = Object.entries(PROFESSION_GROUPS).flatMap(([group, jobs]) => jobs.map(job => {
-  const label = job === 'dj' ? 'DJ' : job.replaceAll('-', ' ').replace(/^it /, 'IT ').replace(/^./, c => c.toUpperCase());
+  const label = jobLabels.get(job) ?? job.replaceAll('-', ' ').replace(/^it /, 'IT ').replace(/^./, c => c.toUpperCase());
   const svg = createAvatar('demo-' + job, { job, size: 160 });
   return `<button type="button" data-group="${group}" data-job="${job}" aria-label="${label}" title="${label}" aria-pressed="${job === 'developer'}"><img alt="" src="data:image/svg+xml,${encodeURIComponent(svg)}"></button>`;
 })).join('');
