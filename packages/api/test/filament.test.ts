@@ -20,6 +20,7 @@ it('connects the Filament catalogue card, page, demo and sitemap', async () => {
   expect(html).toContain('/playgrounds/filament.js');
   expect(html).toContain('/playgrounds/filament.css');
   expect(await get('/playgrounds/filament.js')).toContain('defaultAvatarProvider');
+  expect(await get('/playgrounds/filament.js')).toContain('size=160&fit=mascot');
   expect(await get('/playgrounds/filament.css')).toContain('#playground');
   expect(await get('/sitemap.xml')).toContain('https://navii.dev/filament');
 });

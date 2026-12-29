@@ -109,10 +109,13 @@ export function renderAvatarInner(spec: AvatarSpec, options: AvatarOptions = {})
     ? '' // pack plate replaces the seeded background
     : renderBackground(spec.background, spec.palette, bgOverride);
 
+  const frame = spec.mascotFrame;
+  const fitted = frame && [frame.x, frame.y, frame.scale].every(Number.isFinite) && frame.scale > 0;
   const parts = [
     tileCircle,
     packPlate,
     backgroundMarkup,
+    fitted ? `<g transform="translate(50 50) scale(${frame.scale}) translate(${-frame.x} ${-frame.y})">` : '',
     glowLayer,
     floatTogether ? '<g class="body">' : '',
     bodyWrapped,
@@ -129,6 +132,7 @@ export function renderAvatarInner(spec: AvatarSpec, options: AvatarOptions = {})
     narrow ? '</g>' : '',
     spec.profession ? renderProfession(spec.profession, spec.body) : '',
     floatTogether ? '</g>' : '',
+    fitted ? '</g>' : '',
   ].join('');
 
   const defs = [
