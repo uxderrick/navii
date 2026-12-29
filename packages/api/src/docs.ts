@@ -809,6 +809,7 @@ function pageHttpApi(): string {
           <tr><td><code>size</code></td><td>int</td><td>96</td><td>Output size in px. Clamped to 16–1024.</td></tr>
           <tr><td><code>palette</code></td><td>enum</td><td>seeded</td><td>Force a color family. See <a href="/docs/parts#palette">palette catalog</a>.</td></tr>
           <tr><td><code>background</code></td><td>enum</td><td>seeded</td><td><code>none</code> · <code>solid</code> · <code>ring</code>.</td></tr>
+          <tr><td><code>fit</code></td><td>enum</td><td>none</td><td><code>mascot</code> centers the character and targets 75% of the image for its longest side. Adds a ring unless you specify a background. Flat designs and workspace glyphs keep their layout. Requires the Node rasterizer.</td></tr>
           <tr><td><code>tileBg</code></td><td>color</td><td>none</td><td>Opaque circular fill behind avatar. Any CSS color (URL-encoded, e.g. <code>%23ffffff</code>) or <code>auto</code> to use the palette accent.</td></tr>
           <tr><td><code>mood</code></td><td>enum</td><td>seeded</td><td><code>neutral</code> · <code>happy</code> · <code>serious</code> · <code>sleepy</code> · <code>wink</code>. Overrides seed-derived eyes + mouth with a curated pair. Same seed + mood = byte-identical render.</td></tr>
           <tr><td><code>job</code></td><td>string</td><td>none</td><td><a href="/docs/professions">Professions</a> (free). A title such as <code>Senior Frontend Engineer</code> selects the developer avatar. Unknown titles get a neutral tie. Use <code>packs=professions</code> alone to choose a role by seed.</td></tr>
@@ -822,6 +823,7 @@ function pageHttpApi(): string {
 
       <h4 id="avatar-examples">Examples</h4>
       <pre class="code"><code>${API_BASE}/avatar/alice
+${API_BASE}/avatar/alice?size=160&amp;fit=mascot
 ${API_BASE}/avatar/alice?palette=violet&amp;animated=1
 ${API_BASE}/avatar/alice?tileBg=%23ffffff
 ${API_BASE}/avatar/alice?mood=happy

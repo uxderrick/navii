@@ -9,7 +9,7 @@
 let cached: ResvgConstructor | null = null;
 
 interface ResvgInstance {
-  render(): { asPng(): Uint8Array };
+  render(): { asPng(): Uint8Array; readonly pixels: Uint8Array };
 }
 interface ResvgOpts {
   fitTo: { mode: 'width'; value: number };
@@ -33,6 +33,14 @@ async function getResvg(): Promise<ResvgConstructor> {
   const mod = (await import('@resvg/resvg-js')) as { Resvg: ResvgConstructor };
   cached = mod.Resvg;
   return cached;
+}
+
+export async function silhouette(svg: string, size: number): Promise<Uint8Array> {
+  const Resvg = await getResvg();
+  return new Resvg(svg, {
+    fitTo: { mode: 'width', value: size },
+    font: { loadSystemFonts: false },
+  }).render().pixels;
 }
 
 export async function svgToPng(svg: string, sizePx: number): Promise<Uint8Array> {

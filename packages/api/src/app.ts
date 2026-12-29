@@ -7,6 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import { createAvatar, renderGroup, selectAvatar, type AvatarOptions, type GroupOptions } from '@usenavii/core';
+import { fittedAvatar } from './fit.js';
 import { svgToPng } from './raster.js';
 import { rateLimit, type RateLimitOptions } from './middleware/rateLimit.js';
 import { LruCache } from './middleware/lruCache.js';
@@ -756,14 +757,15 @@ export function createApp(options: AppOptions = {}) {
     if (job || packs?.includes('professions')) avatarOpts.professionParts = parseProfessionParts(c.req.query());
     if (style) avatarOpts.style = style;
 
-    const svg = createAvatar(seed, avatarOpts);
+    const fit = c.req.query('fit') === 'mascot';
+    const render = () => fit ? fittedAvatar(seed, avatarOpts) : createAvatar(seed, avatarOpts);
 
     if (wantsPng) {
-      const cacheKey = canonicalKey(seed, size, paletteId, background, title, tileBg, mood, packs, style, job, avatarOpts.professionParts);
+      const cacheKey = (fit ? 'mascot:' : '') + canonicalKey(seed, size, paletteId, background, title, tileBg, mood, packs, style, job, avatarOpts.professionParts);
       let png = pngCache.get(cacheKey);
       if (!png) {
         try {
-          png = await svgToPng(svg, size);
+          png = await svgToPng(await render(), size);
           pngCache.set(cacheKey, png);
         } catch (err) {
           log.error({ err: (err as Error).message }, 'png raster failed');
@@ -788,7 +790,13 @@ export function createApp(options: AppOptions = {}) {
       'access-control-allow-origin': '*',
     };
     if (looksLikeEmail) svgHeaders['x-navii-warning'] = 'plaintext-email-seed; hash with seedFromEmail()';
-    return new Response(svg, { status: 200, headers: svgHeaders });
+    try {
+      return new Response(await render(), { status: 200, headers: svgHeaders });
+    } catch (err) {
+      if (!fit) throw err;
+      log.error({ err: (err as Error).message }, 'mascot fitting failed');
+      return c.text('Mascot fitting unavailable', 501);
+    }
   });
 
   app.get('/gallery', (c) => {

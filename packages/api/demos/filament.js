@@ -107,7 +107,7 @@ function paint(face, m) {
       face.title = 'Avatar unavailable';
     }
   };
-  img.src = '/avatar/' + m.id + '?size=160';
+  img.src = '/avatar/' + m.id + '?size=160&fit=mascot';
   face.replaceChildren(img);
 }
 function render() {
@@ -126,7 +126,7 @@ function render() {
   one('.detail code').textContent = m.saved
     ? 'avatar_url · saved image'
     : provider === 'navii'
-      ? '/avatar/' + m.id + '?size=160'
+      ? '/avatar/' + m.id + '?size=160&fit=mascot'
       : 'UI Avatars · initials preview';
 }
 root.querySelectorAll('[data-provider]').forEach(
@@ -159,7 +159,7 @@ final class NaviiAvatarProvider implements AvatarProvider
         $uuid = (string) ($record->avatar_uuid ?? '');
         $seed = Str::isUuid($uuid) ? $uuid : 'guest';
 
-        return "https://api.navii.dev/avatar/{$seed}?size=160";
+        return "https://api.navii.dev/avatar/{$seed}?size=160&fit=mascot";
     }
 }`,
     'Create this file in your Laravel app. Allow images from api.navii.dev in your image policy.',

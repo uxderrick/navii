@@ -151,6 +151,8 @@ export interface AvatarSpec {
   glow?: boolean;
   /** Alternate pack-specific render pipeline. */
   renderMode?: 'workspace-glyph';
+  /** Foreground center and scale in the 100-unit viewBox, independent of the background. */
+  mascotFrame?: { x: number; y: number; scale: number };
 }
 
 export interface AvatarOptions {
