@@ -1,3 +1,4 @@
+import { starters } from './starterGuides.js';
 import { createAvatar, type AvatarOptions } from '@usenavii/core';
 import { codeStyles, copyScript } from './codeBlock.js';
 import { codeBlock } from './docs.js';
@@ -79,11 +80,17 @@ export default function Example() {
 
 const partnerLink = '<p class="center">Building an integration? <a href="/partners">Partner with Navii →</a></p>';
 
-function playground(name: 'shadcn' | 'makerkit', title: string, description: string) {
-  const cast = name === 'makerkit'
-    ? [face('ama', { packs: ['office-bright'] }), face('chef', { job: 'chef' }),
-       face('developer', { job: 'developer' }), face('teacher', { packs: ['office-bright'] })]
-    : ['pilot','chef','developer','teacher'].map(job => face(job, { job }));
+type Demo = 'shadcn' | 'makerkit' | keyof typeof starters;
+
+function playground(name: Demo, title: string, description: string) {
+  const office = (id: string) => face(id, { packs: ['office-bright'] });
+  const job = (role: string) => face(role, { job: role });
+  const cast = {
+    shadcn: () => ['pilot','chef','developer','teacher'].map(job),
+    makerkit: () => [office('ama'), job('chef'), job('developer'), office('teacher')],
+    nextjs: () => [office('41'), job('designer'), job('developer'), office('82')],
+    supabase: () => [office('bea'), job('photographer'), job('pilot'), office('eli')],
+  }[name]();
   return `
     <header class="demo-hero">
       <div class="cast" aria-hidden="true">${cast.join('')}</div>
@@ -92,6 +99,24 @@ function playground(name: 'shadcn' | 'makerkit', title: string, description: str
     </header>
     <div id="playground"><p class="center">The interactive demo needs JavaScript. <a href="#install">View installation instructions</a></p></div>
     <script defer src="/playgrounds/${name}.js"></script>`;
+}
+
+export async function starterHtml(name: keyof typeof starters) {
+  const guide = starters[name];
+  return page(guide.title, guide.description, `
+    ${playground(name, guide.hero, guide.description)}
+    <p class="center">Independent example for <a href="https://github.com/${guide.repo}">${guide.title}</a>. No official affiliation.</p>
+    <section id="install" class="guide">
+      <h2>Add Navii to your app</h2>
+      ${await codeBlock('npm install @usenavii/react', 'bash')}
+      <h3>Keep the uploaded photo</h3>
+      <p>${guide.intro}</p>
+      ${await codeBlock(guide.usage, 'tsx')}
+      <p>${guide.detail}</p>
+      <p><a href="/docs/sdk-react">React options →</a></p>
+    </section>
+    ${partnerLink}
+    <script>${copyScript}</script>`, name);
 }
 
 export async function makerkitHtml() {
@@ -183,6 +208,16 @@ export function integrationsHtml() {
         <h2>Makerkit <span>↗</span></h2>
         <p>Try a photo fallback in an independent starter example.</p>
       </a>
+      <a id="nextjs" href="/nextjs">
+        <div class="scene stack">${['41','82'].map(id => face(id, { packs: ['office-bright'] })).join('')}</div>
+        <h2>Next.js SaaS Starter <span>↗</span></h2>
+        <p>Try two accounts with the same initial in a dashboard menu.</p>
+      </a>
+      <a id="supabase" href="/supabase">
+        <div class="scene stack">${face('jo', { job: 'photographer' })}${face('eli', { packs: ['office-bright'] })}</div>
+        <h2>Supabase <span>↗</span></h2>
+        <p>Test profile photos, failed uploads and missing files.</p>
+      </a>
     </section>
     <section><h2>SDKs and API</h2><div class="links">
       ${libraries.map(([title, slug]) => `<a href="/docs/${slug}">${title} <span>→</span></a>`).join('')}
@@ -193,7 +228,7 @@ export function integrationsHtml() {
     ${partnerLink}`);
 }
 
-function page(title: string, description: string, body: string, demo?: 'shadcn' | 'makerkit') {
+function page(title: string, description: string, body: string, demo?: Demo) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -263,7 +298,9 @@ main > .catalog { margin-top:40px; align-items:start; gap:24px }
 .catalog span { float:right }
 .catalog .scene { height:clamp(168px,20vw,250px); font-size:32px }
 .catalog .scene img,.catalog .scene b { width:28%; max-width:150px }
-.catalog a:last-child .scene { background:#ffedc6 }
+.catalog #supabase .scene { background:#ddf6ec }
+.catalog #nextjs .scene { background:#e1edff }
+.catalog #makerkit .scene { background:#ffedc6 }
 .demo-hero { position:relative; text-align:center; padding:clamp(30px,5vw,64px) 0 40px }
 .demo-hero h1 { font-size:clamp(28px,5.5vw,78px); letter-spacing:-.06em }
 .demo-hero em { white-space:nowrap; position:relative }
