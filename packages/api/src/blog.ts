@@ -526,10 +526,10 @@ export function blogReleaseHtml(version: string): { ok: true; html: string } | {
   };
 }
 
-/** All minor+ release versions — used by /sitemap.xml. */
-export function blogReleaseVersions(): string[] {
+/** The sitemap lists minor releases. Direct links also support patches. */
+export function blogReleaseVersions({ includePatches = false } = {}): string[] {
   return parseChangelog(readChangelog())
-    .filter((r) => isMinor(r.version))
+    .filter((r) => includePatches || isMinor(r.version))
     .map((r) => r.version);
 }
 
