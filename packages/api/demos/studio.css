@@ -212,6 +212,13 @@
     padding: 0;
     aspect-ratio: 1;
   }
+  #customize h1 {
+    margin: 0 0 10px;
+    font-size: clamp(30px, 8cqi, 40px);
+    line-height: 1.125;
+    letter-spacing: -0.055em;
+    font-weight: 750;
+  }
   .tabs {
     border-bottom: 1px solid var(--line);
     gap: clamp(12px, 4.6cqi, 24px);
@@ -624,10 +631,10 @@
       gap: 10px;
     }
     #scene {
-      height: clamp(190px, 28svh, 262px);
+      height: clamp(190px, 24svh, 262px);
     }
     #scene:before {
-      width: min(56%, 24svh);
+      width: min(56%, 21svh);
     }
     #hero {
       width: 77%;
@@ -690,8 +697,12 @@
     .actions .icon {
       width: 46px;
     }
+    #customize h1 {
+      margin: 18px 0 0;
+      font-size: 24px;
+    }
     .tabs {
-      margin: 8px auto 18px;
+      margin: 0 auto 14px;
       gap: 0;
       justify-content: space-between;
     }
