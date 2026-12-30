@@ -13,6 +13,20 @@ export function avatar(s) {
   const output = { size, ...(animated ? { animated: true } : {}) };
   const query = new URLSearchParams({ size: String(size) });
   if (animated) query.set('animated', '1');
+  if (s.pack) {
+    const options = { ...output, packs: [s.pack] };
+    query.set('packs', s.pack);
+    for (const [param, value] of Object.entries({ background, mood: s.packMood })) {
+      if (value && value !== 'auto') {
+        options[param] = value;
+        query.set(param, value);
+      }
+    }
+    return {
+      svg: createAvatar(seed, options), options, seed,
+      path: '/avatar/' + encodeURIComponent(seed).replaceAll('%25', '%2525') + '.svg?' + query,
+    };
+  }
   if (job) {
     // Setting even the default palette explicitly skips a seeded draw and changes scale and hue.
     const options = { ...output, job, professionParts: { classic: true, ...parts } };

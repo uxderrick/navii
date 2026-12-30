@@ -1,0 +1,54 @@
+import { expect, it } from 'vitest';
+import { BUILT_IN_PACKS, PROFESSION_IDS, createAvatar } from '@usenavii/core';
+import { createApp } from '../src/app.js';
+import { avatar, face } from '../demos/studioAvatar.js';
+import { snippets } from './snippets.js';
+
+const app = createApp();
+const page = async (path: string) => {
+  const response = await app.request(path);
+  expect(response.status, path).toBe(200);
+  return response.text();
+};
+
+it('links the full galleries and pack reference from site navigation and sitemap', async () => {
+  const sitemap = await page('/sitemap.xml');
+  const home = await page('/');
+  for (const path of ['/packs', '/professions', '/docs/packs']) {
+    expect(sitemap).toContain('https://navii.dev' + path + '</loc>');
+    const html = await page(path);
+    expect(html).toContain('id="explore-menu" popover');
+    for (const target of ['/packs', '/professions']) {
+      expect(html.split('<footer')[1]).toContain(`href="${target}"`);
+      expect(home.split('class="browse-links"')[1]).toContain(`href="${target}"`);
+    }
+  }
+  expect((await page('/packs')).match(/<article data-id=/g)).toHaveLength(BUILT_IN_PACKS.length);
+  expect((await page('/professions')).match(/<article data-id=/g)).toHaveLength(PROFESSION_IDS.length);
+});
+
+it('keeps all documented pack examples and Studio exports consistent with the API', async () => {
+  const docs = await page('/docs/packs');
+  expect(snippets(docs).join('\n')).toContain('packs: [\'office-bright\']');
+  const gallery = await page('/packs');
+  const seed = 'A%20 / 猫';
+  for (const {id} of BUILT_IN_PACKS) {
+    expect(docs).toContain('/builder#packs/' + id);
+    expect(gallery).toContain('/builder#packs/' + id);
+    for (const packMood of ['auto', 'happy']) {
+      const preview = avatar({ ...face(seed), pack: id, size: 320, background: 'auto', packMood });
+      if (packMood === 'auto') expect(preview.svg).toBe(createAvatar(seed, { packs: [id], size: 320 }));
+      expect(await page(preview.path)).toBe(preview.svg);
+    }
+  }
+});
+
+it('opens every role with the same classic identity shown in the gallery', async () => {
+  const gallery = await page('/professions');
+  for (const job of PROFESSION_IDS) {
+    expect(gallery).toContain('/builder#professions/' + job);
+    const preview = avatar({ ...face('Aria'), job, size: 320, background: 'auto' });
+    expect(gallery).toContain(encodeURIComponent(preview.svg));
+    expect(await page(preview.path)).toBe(preview.svg);
+  }
+});

@@ -1,0 +1,72 @@
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 Inter,system-ui,sans-serif }
+main { margin:auto; max-width:1144px; padding:clamp(30px,5vw,68px) var(--gutter) 0 }
+main * { box-sizing:border-box }
+main header,.tools,.caption,.related,.seed { display:flex; align-items:center; gap:14px }
+main header,.caption { justify-content:space-between }
+main h1,main h2,main p { margin:0 }
+main h1 { font-size:clamp(38px,6vw,76px); letter-spacing:-.07em; line-height:1.1 }
+main sup { display:inline-block; margin-left:12px; font-size:18px; letter-spacing:-.03em; color:var(--accent); vertical-align:top; margin-top:.56em }
+main p { color:var(--muted); margin-top:12px; font-size:clamp(16px,2vw,20px); letter-spacing:-.02em }
+main input,main select,main button { border:0; background:transparent; color:inherit; font:inherit; min-width:0 }
+main select,main button { cursor:pointer }
+main a { color:inherit; text-decoration:none }
+main a:hover, main button:hover { color:var(--accent) }
+.seed { padding:6px; border:2px solid; background:white; border-radius:50px; width:min(44%,410px); gap:4px }
+.seed:focus-within { border-color:var(--accent) }
+.seed input { width:100%; padding-left:14px; font-size:20px; font-weight:650; outline:0 }
+.seed button { flex:none; background:var(--accent); border-radius:30px; padding:0 20px; height:48px; font-weight:600; color:white }
+.seed button:hover { background:var(--accent-2); color:white }
+.tools { margin:30px 0 22px; flex-wrap:wrap }
+.tools input,.tools select { background:white; border-radius:32px; height:48px; padding:0 18px; border:1px solid var(--line-2); width:min(248px,100%) }
+.tools select { appearance:none; padding-right:39px; background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23211e29' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center }
+.related { color:var(--accent); font-size:15px; font-weight:600; gap:22px }
+.related a:hover { text-decoration:underline }
+[data-gallery=professions] .related { margin-left:auto }
+.catalog { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px 22px }
+[data-gallery=professions] .catalog { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.picture { display:flex; justify-content:center; align-items:center; border-radius:28px; background:var(--wash); aspect-ratio:1.55; isolation:isolate }
+.picture img { width:30%; height:auto; flex:none }
+[data-gallery=packs] .picture img { border-radius:28%; background:white; border:4px solid white }
+.picture img:only-child { width:76% }
+[data-gallery=professions] .picture { aspect-ratio:1.12 }
+.picture img:nth-child(2) { width:42%; margin:0 -5%; z-index:1; transform:translateY(-7%) }
+.picture img:first-child:not(:only-child) { transform:translateY(10%) rotate(-10deg) }
+.picture img:nth-child(3) { transform:translateY(10%) rotate(10deg) }
+@media (prefers-reduced-motion:no-preference) {
+  .picture img { transition:scale .2s }
+  .picture:hover img { scale:1.06 }
+}
+.caption { padding:10px 2px 0; gap:5px }
+.caption h2 { font-size:clamp(16px,1.6vw,21px); line-height:1.25; letter-spacing:-.04em }
+.caption span { color:var(--muted-2); font-size:.8em }
+.caption button { display:grid; place-items:center; flex:none; width:44px; height:44px; background:var(--bg-2); border-radius:50% }
+#empty { text-align:center; margin:64px auto }
+#empty button { color:var(--accent); text-decoration:underline }
+#notice:not(:empty) { position:fixed; bottom:32px; left:50%; translate:-50% 0; z-index:9; color:white; background:var(--ink); border-radius:28px; padding:12px 22px; white-space:nowrap }
+.visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+@media(max-width:960px) {
+  .catalog { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  [data-gallery=professions] .catalog { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  [data-gallery=professions] .related { margin-left:0 }
+}
+@media(max-width:720px) {
+  main header { display:grid; gap:20px; grid-template-columns:minmax(0,1fr) }
+  .seed { width:100% }
+  .seed button { padding:0 16px }
+  .tools { margin:14px 0 18px; gap:10px; display:grid; grid-template-columns:1fr 1fr }
+  .tools input,.tools select { width:100%; padding-left:12px; font-size:16px }
+  .related { grid-column:1/-1; font-size:14px; gap:14px; flex-wrap:wrap }
+  .catalog { gap:20px 12px }
+  [data-gallery=professions] .catalog { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .picture { border-radius:20px }
+  .caption { padding:6px 0 0 }
+  .caption h2 { overflow-wrap:anywhere }
+  [data-gallery=professions] .caption span { display:none }
+}
+@media(max-width:560px) {
+  [data-gallery=packs] .catalog { grid-template-columns:1fr }
+  [data-gallery=packs] h2 { font-size:21px }
+  .tools { grid-template-columns:minmax(0,1fr) }
+  [data-gallery=professions] .caption { flex-wrap:wrap }
+  [data-gallery=professions] .caption h2 { flex:1; font-size:15px }
+}
