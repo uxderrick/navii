@@ -65,7 +65,8 @@ h1 { font-size:clamp(38px,4vw,60px); line-height:1.04; letter-spacing:-.06em; te
 h2 { font-size:clamp(23px,2vw,30px); line-height:1.15; letter-spacing:-.04em }
 p { color:var(--muted); text-wrap:pretty }
 .intro p { font-size:19px; margin:18px 0 24px }
-.open { display:inline-flex; gap:16px; padding:13px 22px; background:var(--accent); color:white; font-weight:600; border-radius:30px; text-decoration:none }
+.open { display:inline-flex; align-items:center; gap:10px; padding:13px 22px; background:var(--accent); color:white; font-weight:600; border-radius:30px; text-decoration:none }
+.open svg { box-sizing:content-box; padding:4px; border-radius:7px; background:white }
 .open:hover { background:var(--accent-2) }
 .notes { display:grid; grid-template-columns:1.5fr 1fr; gap:8%; border-top:1px solid var(--line); padding-top:32px }
 .notes p { margin-top:14px }
@@ -85,7 +86,15 @@ p { color:var(--muted); text-wrap:pretty }
 <nav class="trail" aria-label="Breadcrumb"><a href="/resources">Resources</a> / <span aria-current="page">${name}</span></nav>
 <section class="intro">
 <div><h1>${name}</h1><p>${kit.example}</p>
-<a class="open" href="${kit.url}" data-resource="${kit.cover.slice(0,-4)}">Open in Figma <span aria-hidden="true">↗</span></a></div>
+<a class="open" href="${kit.url}" data-resource="${kit.cover.slice(0,-4)}">
+  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24">
+    <path fill="#f24e1e" d="M12 0H8a4 4 0 0 0 0 8h4Z"/>
+    <path fill="#ff7262" d="M12 0h4a4 4 0 0 1 0 8h-4Z"/>
+    <path fill="#a259ff" d="M12 8H8a4 4 0 0 0 0 8h4Z"/>
+    <circle cx="16" cy="12" r="4" fill="#1abcfe"/>
+    <path fill="#0acf83" d="M12 16H8a4 4 0 1 0 4 4Z"/>
+  </svg>
+  Open in Figma <span aria-hidden="true">↗</span></a></div>
 <img src="/resources/${kitCover(kit)}" alt="${name} preview" width="1920" height="1080">
 </section>
 <section class="notes">

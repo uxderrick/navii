@@ -242,12 +242,7 @@ main :focus-visible { outline:3px solid var(--accent); outline-offset:4px }
 .filters a[aria-current] span { color:white; background:#ffffff30 }
 .kits { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:36px 24px; margin-top:26px }
 .kit { display:flex; flex-direction:column; border-radius:18px; text-decoration:none; color:inherit }
-.kit[hidden],.kit-pair:has(.kit[hidden]) { display:none }
-.kit-pair { position:relative; display:flex; flex-direction:column }
-.kit-pair .kit { flex:1 }
-.kit-pair .kit span { align-self:flex-start }
-.details { position:absolute; right:0; bottom:0; padding:10px 0 9px 12px; font-weight:550; color:var(--muted); text-decoration:none }
-.details:hover { text-decoration:underline }
+.kit[hidden] { display:none }
 .kit img { width:100%; height:auto; border-radius:18px }
 .sample { container-type:inline-size; display:grid; grid-template-columns:repeat(4,1fr); align-content:center; gap:3%; padding:0 5%; aspect-ratio:16/9; background:#d6f5e9; border-radius:18px }
 .picker-cover { container-type:inline-size; aspect-ratio:16/9; display:grid; place-items:center; background:#e8e2ff; border-radius:18px }
@@ -311,13 +306,12 @@ ${siteNav()}
       <p>Search and select teammates in five examples, then copy the React component.</p>
       <span>Try picker <b aria-hidden="true">→</b></span>
     </a>
-    ${kits.map(kit => `<div class="kit-pair"><a class="kit" href="${kit.url}" data-resource="${kit.cover.slice(0, -4)}" data-types="figma${'category' in kit ? ' ' + kit.category : ''}" data-keywords="${kit.keywords} svg editable kits">
+    ${kits.map(kit => `<a class="kit" href="${kitPath(kit)}" data-resource="${kit.cover.slice(0, -4)}" data-types="figma${'category' in kit ? ' ' + kit.category : ''}" data-keywords="figma ${kit.keywords} svg editable kits">
       <img src="/resources/${kitCover(kit)}" alt="" width="1920" height="1080">
       <h2>${kit.title}</h2>
       <p>${kit.example}</p>${kitLayouts(kit)}
-      <span>Open in Figma <b aria-hidden="true">↗</b></span>
-    </a>
-    <a class="details" href="${kitPath(kit)}" aria-label="Details for ${kit.title}">Details</a></div>`).join('')}
+      <span>View details <b aria-hidden="true">→</b></span>
+    </a>`).join('')}
     <article class="kit template" data-types="templates" data-keywords="nextjs starter vercel supabase react source code fern studio profiles employees staff">
       <img src="/resources/${directoryCover}" alt="" width="1440" height="920">
       <h2>Team Directory Template</h2>
