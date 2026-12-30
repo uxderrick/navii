@@ -2,6 +2,7 @@ import { createAvatar } from '@usenavii/core';
 import { expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
 import { registry, registryFiles } from '../src/registry.js';
+import { snippets } from './snippets.js';
 
 const app = createApp();
 
@@ -68,12 +69,12 @@ it('links the working install commands, docs, partner contact and sitemap', asyn
     expect(response.status).toBe(200);
     const html = await response.text();
     expect(html).toContain('No official affiliation');
-    expect(html.replace(/<[^>]+>/g, '')).toContain('npm install @usenavii/react');
     expect(html).toContain('@usenavii/react');
     expect(html.match(/data-code-block>/g)).toHaveLength(2);
     return [slug, html] as const;
   }));
-  const examples = profiles.map(([, html]) => html.replace(/<[^>]+>/g, ''));
+  const examples = profiles.map(([, html]) => snippets(html).join('\n'));
+  for (const example of examples) expect(example).toContain('npm install @usenavii/react');
   expect(examples[0]).toContain('String(user.id)');
   expect(examples[1]).toContain('user.hasImage ? user.imageUrl');
   expect(examples[2]).toContain('storage.getFileView');
@@ -107,9 +108,9 @@ it('links the working install commands, docs, partner contact and sitemap', asyn
   expect(page.match(/<h3>Usage example<\/h3>/g)).toHaveLength(3);
   expect(page).toContain('href="/r/registry.json"');
   expect(page.match(/data-code-block>/g)).toHaveLength(8);
-  const plain = page.replace(/<[^>]*>/g, '');
+  const plain = snippets(page).join('\n');
   expect(plain.match(/size=\{64\} animated/g)).toHaveLength(3);
-  expect(plain).toContain('member.avatar');
+  expect(page).toContain('<code>member.avatar</code>');
   expect(plain).toContain('npx shadcn@latest add @navii/avatar');
   expect(plain).toContain(registry.homepage + '/r/{name}.json');
   for (const item of registry.items) {

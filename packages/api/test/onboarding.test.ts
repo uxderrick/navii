@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { docsHtml } from '../src/docs.js';
+import { snippets } from './snippets.js';
 
-function snippets(html: string) {
-  return Array.from(html.matchAll(/<pre\b[^>]*>([\s\S]*?)<\/pre>/g), match =>
-    match[1]!.replace(/<[^>]*>/g, '').replace(/&#x3C;|&lt;/gi, '<').replace(/&gt;/g, '>'),
-  );
-}
+it('reads highlighted code as text and decodes HTML entities exactly once', () => {
+  const html = '<pre><span title="a > b">&lt;Tag&gt;</span> &amp; &#35; &amp;lt;</pre><pre>two</pre>';
+  expect(snippets(html)).toEqual(['<Tag> & # &lt;', 'two']);
+});
 
 describe('Quickstart', () => {
   it('starts with a copyable hosted avatar and keeps email addresses out of image URLs', async () => {
