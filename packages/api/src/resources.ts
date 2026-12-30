@@ -1,6 +1,6 @@
 import { pageMeta } from './pageMeta.js';
 import { resourceAnalytics } from './resourceAnalytics.js';
-import { kitPath, figmaResource } from './figmaResource.js';
+import { kitPath, figmaResource, kitCover, kitLayouts } from './figmaResource.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
 import { siteNav, siteNavStyles } from './siteNav.js';
 import { siteTheme } from './siteTheme.js';
@@ -75,121 +75,121 @@ const kits = [
     title: 'People Kit',
     cover: 'people.png',
     guide: [
-      'Build a searchable directory',
-      'Choose avatars for three departments and pair each with an editable name and job title. Turn the first directory row into a reusable component.',
-      'Swap the avatar instance in each copy. Try a long job title and check that Auto Layout keeps the names aligned.',
+      'Set project access',
+      'Choose a teammate in the directory and open their project access panel. Give them a different role on a second project.',
+      'Check that the mobile view shows which project and role you are changing.',
     ],
     url: 'https://www.figma.com/community/file/1719825594195339087/navii-people-kit-50-profession-avatars',
-    example: 'Build a team directory with 50 profession avatars, from developers to chefs.',
-    keywords: 'work colleagues staff employees jobs teams workplace professions',
+    example: 'Build a team directory with 50 profession avatars and manage project access.',
+    keywords: 'boardui work colleagues staff employees jobs teams workplace professions',
   },
   {
     title: 'Healthcare Avatar Kit',
     cover: 'healthcare.png',
     guide: [
-      'Prototype a clinic handoff',
-      'Choose different avatars for a patient, a clinician and a pharmacist. Reuse the clinician in the appointment card and the consultation thread.',
-      'Keep the role visible next to the name. Test the layout with fictional patients and a long clinic name.',
+      'Book a doctor',
+      'Choose a doctor and an available time. Add the appointment to the calendar with the same name and avatar.',
+      'Move the patient to the waiting room and check that the doctor and appointment time are easy to find.',
     ],
     url: 'https://www.figma.com/community/file/1719832059313671009/navii-healthcare-avatar-kit',
-    example: 'Use 24 staff and patient avatars in a clinic directory, appointment card or chat.',
-    keywords: 'health care medical hospital doctors nurses dentists pharmacy pharmacists patients appointments surgeons scientists veterinarians',
+    example: 'Design a clinic calendar, waiting room and doctor booking flow with 24 avatars.',
+    keywords: 'boardui health care medical hospital doctors nurses dentists pharmacy pharmacists patients appointments surgeons scientists veterinarians',
   },
   {
     title: 'Education Avatar Kit',
     cover: 'education.png',
     guide: [
-      'Lay out a class roster',
-      'Put a teacher in the class header and students in repeatable rows. Use the same student avatar on the attendance list and profile.',
-      'Try two students with the same first name. Keep a surname or class identifier visible in the compact row.',
+      'Share a student report',
+      'Choose a student in the gradebook and carry their name, avatar and scores into the report.',
+      'Preview the sharing screen on mobile. Can you tell whose report you are sending and who will receive it?',
     ],
     url: 'https://www.figma.com/community/file/1719841311796624254/navii-education-avatar-kit',
-    example: 'Add 24 school avatars to a class roster, student profile or learning dashboard.',
-    keywords: 'classroom teachers students staff lessons attendance assignments feedback sports music art science',
+    example: 'Build a gradebook and share student reports with 24 avatars.',
+    keywords: 'boardui classroom teachers students staff lessons attendance assignments feedback sports music art science',
   },
   {
     title: 'Fintech Avatar Kit',
     cover: 'fintech.png',
     guide: [
-      'Check a transfer receipt',
-      'Create a saved recipient, then carry their avatar into the payment review and receipt. Keep the recipient name and a masked account reference together.',
-      'Swap in a second recipient with a similar name and check the confirmation screen before marking the transfer complete.',
+      'Review a transfer',
+      'Pick a recipient and enter a sample amount. Match the name and avatar on the transfer screen to the transaction history.',
+      'Try two recipients with the same name. Keep an account identifier visible before confirmation.',
     ],
     url: 'https://www.figma.com/community/file/1719852883953439643/navii-fintech-avatar-kit',
-    example: 'Use 24 editable avatars in a payments dashboard, transfer review or receipt.',
-    keywords: 'finance banking bankers accountants data security analysts customer support cashiers photographers chefs money transfers receipts transactions',
+    example: 'Design a transaction history and money transfer flow with 24 avatars.',
+    keywords: 'boardui finance banking bankers accountants data security analysts customer support cashiers photographers chefs money transfers receipts transactions',
   },
   {
     title: 'E-commerce Avatar Kit',
     cover: 'ecommerce.png',
     guide: [
-      'Map an order handoff',
-      'Pair a seller with the order summary, a rider with the delivery update and a support agent with the help thread.',
-      'Move the order from packed to out for delivery. Make the current contact clear even when the avatar is hidden.',
+      'Assign a rider',
+      'Open an order and choose a rider for the delivery. Show their avatar and name beside the order number.',
+      'Reassign the order on mobile. Check that the order details still show the correct customer.',
     ],
     url: 'https://www.figma.com/community/file/1719871824688598968/navii-e-commerce-avatar-kit',
-    example: 'Track orders and deliveries with 24 avatars for sellers, riders and support staff.',
-    keywords: 'ecommerce shopping marketplace retail shop courier customers merchants shipping delivery rider cashier tailor photographer customer support chef farmer accountant',
+    example: 'Track orders and assign delivery riders with 24 avatars.',
+    keywords: 'boardui ecommerce shopping marketplace retail shop courier customers merchants shipping delivery rider cashier tailor photographer customer support chef farmer accountant',
   },
   {
     title: 'Tech & Startups Avatar Kit',
     cover: 'tech.png',
     guide: [
-      'Show a sprint handoff',
-      'Use the same developer avatar on a sprint card and a pull request. Add a reviewer beside the author, with a separate role label.',
-      'Test the compact view with several reviewers. Show an overflow count and keep the full team list available.',
+      'Move a task into review',
+      'Choose a task on the sprint board and assign a reviewer. Keep the original assignee visible on the task.',
+      'Try a second reviewer and check that the mobile layout distinguishes the reviewers from the assignee.',
     ],
     url: 'https://www.figma.com/community/file/1719872242799717305/navii-tech-startups-avatar-kit',
-    example: 'Use 24 team avatars on a sprint board, task page or code review.',
-    keywords: 'technology software engineering startup product management development project tasks developer designer it technician data analyst product manager cybersecurity analyst customer support content creator',
+    example: 'Plan a sprint and review work on a task board with 24 avatars.',
+    keywords: 'boardui technology software engineering startup product management development project tasks developer designer it technician data analyst product manager cybersecurity analyst customer support content creator',
   },
   {
     title: 'Creatives & Freelancers Avatar Kit',
     cover: 'creatives.png',
     guide: [
-      'Build a client review',
-      'Give each project a creator and a client contact. Carry their avatars from the project brief into the feedback thread.',
-      'Try a long studio name alongside a short personal name. Check that the booking action stays aligned on both profile cards.',
+      'Confirm a project deposit',
+      'Choose a creative from the network. Carry their name and avatar into the project payment screen.',
+      'Use a sample project fee and a smaller deposit. Check that the amount due today stands out from the total.',
     ],
     url: 'https://www.figma.com/community/file/1719872378511172538/navii-creatives-freelancers-avatar-kit',
-    example: 'Showcase 24 creative avatars in a portfolio, project brief or booking.',
-    keywords: 'freelance creatives photography music illustration creators design projects bookings photographer designer artist filmmaker musician dj writer content creator',
+    example: 'Browse a talent network and design a project deposit flow with 24 avatars.',
+    keywords: 'boardui freelance creatives photography music illustration creators design projects bookings photographer designer artist filmmaker musician dj writer content creator',
   },
   {
     title: 'Home Services Avatar Kit',
     cover: 'home-services.png',
     guide: [
-      'Design a booking card',
-      'Pair a service provider with a trade, an arrival window and a booking status. Reuse the avatar in the appointment reminder.',
-      'Create a rescheduled version with a replacement provider. Update the name and avatar together so the customer knows who to expect.',
+      'Book a home visit',
+      'Compare two professionals who offer the same service. Choose one and select a date for the visit.',
+      'Check that the booking summary shows the selected professional, service and time together.',
     ],
     url: 'https://www.figma.com/community/file/1719872525856896955/navii-home-services-avatar-kit',
-    example: 'Find a local professional and book a visit with 24 home service avatars.',
-    keywords: 'repairs trades contractors maintenance appointments handyman installation plumber electrician carpenter mechanic construction worker architect civil engineer customer support',
+    example: 'Compare local professionals and book a visit with 24 avatars.',
+    keywords: 'boardui repairs trades contractors maintenance appointments handyman installation plumber electrician carpenter mechanic construction worker architect civil engineer customer support',
   },
   {
     title: 'Real Estate Avatar Kit',
     cover: 'real-estate.png',
     guide: [
-      'Connect a listing to a viewing',
-      'Add an agent to a property card. Carry their avatar and name into the viewing request and the confirmation screen.',
-      'Compare two properties from the same agency. Make the individual contact clear when the agency logo is identical.',
+      'Schedule a property viewing',
+      'Choose a listing and open its floor plan. Keep the property address and agent visible as you select a viewing time.',
+      'Try two listings with the same agent. Check that the mobile booking summary makes the property clear.',
     ],
     url: 'https://www.figma.com/community/file/1719872663300172732/navii-real-estate-avatar-kit',
-    example: 'Use 24 avatars in property listings, agent profiles and viewing requests.',
-    keywords: 'realty housing rentals apartments homes rent mortgage property agents real estate agent architect civil engineer photographer lawyer banker construction worker accountant',
+    example: 'Explore property floor plans and arrange viewings with 24 avatars.',
+    keywords: 'boardui realty housing rentals apartments homes rent mortgage property agents real estate agent architect civil engineer photographer lawyer banker construction worker accountant',
   },
   {
     title: 'Travel & Transport Avatar Kit',
     cover: 'travel.png',
     guide: [
-      'Map a trip with a connection',
-      'Use a driver avatar for pickup and a separate contact for the next leg. Put the route and departure time beside each contact.',
-      'Duplicate the itinerary with a delayed pickup. Check that the new time stands out and each avatar still belongs to the right leg.',
+      'Choose a seat at check-in',
+      'Pick a flight from the departures board. Carry its route and flight number into the passenger view.',
+      'Change the seat on mobile and check that the new seat number appears beside the right passenger.',
     ],
     url: 'https://www.figma.com/community/file/1719872925104249790/navii-travel-transport-avatar-kit',
-    example: 'Add 24 avatars to flight schedules, trip details and boarding passes.',
-    keywords: 'transportation aviation airline airport crew pilots passengers trips tourism pilot flight attendant mechanic delivery rider customer support photographer journalist writer',
+    example: 'Design a departures board and seat selection at check-in with 24 avatars.',
+    keywords: 'boardui transportation aviation airline airport crew pilots passengers trips tourism pilot flight attendant mechanic delivery rider customer support photographer journalist writer',
   },
 ] as const;
 
@@ -258,6 +258,7 @@ main :focus-visible { outline:3px solid var(--accent); outline-offset:4px }
 .picker-list div:first-child::after { content:'✓'; margin-left:auto; color:#683be1 }
 .kit .picker-list img { width:10cqw; border-radius:50% }
 .sample img { background:#fffefb; border-radius:5cqw }
+.kit small { margin-top:6px; color:var(--muted); line-height:1.5 }
 .kit h2 { margin:18px 0 7px; font-size:clamp(22px,2vw,27px); letter-spacing:-.045em; line-height:1.2 }
 .kit span { margin-top:auto; padding-top:14px; padding-bottom:9px; color:var(--accent); font-weight:600 }
 .kit:is(:hover,:focus-visible) span { text-decoration:underline }
@@ -312,9 +313,9 @@ ${siteNav()}
       <span>Try picker <b aria-hidden="true">→</b></span>
     </a>
     ${kits.map(kit => `<div class="kit-pair"><a class="kit" href="${kit.url}" data-resource="${kit.cover.slice(0, -4)}" data-types="figma${'category' in kit ? ' ' + kit.category : ''}" data-keywords="${kit.keywords} svg editable kits">
-      <img src="/resources/${kit.cover}" alt="" width="1920" height="1080">
+      <img src="/resources/${kitCover(kit)}" alt="" width="1920" height="1080">
       <h2>${kit.title}</h2>
-      <p>${kit.example}</p>
+      <p>${kit.example}</p>${kitLayouts(kit)}
       <span>Open in Figma <b aria-hidden="true">↗</b></span>
     </a>
     <a class="details" href="${kitPath(kit)}" aria-label="Details for ${kit.title}">Details</a></div>`).join('')}
@@ -329,7 +330,7 @@ ${siteNav()}
     </article>
   </section>
   <div id="empty" hidden><p>No matching resources.</p><button type="button">Clear search</button></div>
-  <p class="credit">Figma kits by <a href="https://www.figma.com/@uxderrick">Derrick Tsorme</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Credit the creator and link to the kit and license. Note any changes.</p>
+  <p class="credit">Figma kits by <a href="https://www.figma.com/@uxderrick">Derrick Tsorme</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Credit the creator and link to the kit and license. Note any changes. Avatar kit UI inspired by <a href="https://www.boardui.com/">BoardUI</a>.</p>
 </main>
 ${siteFooter}
 ${resourceAnalytics}

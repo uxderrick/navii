@@ -36,19 +36,33 @@ it('links the published kits to Community, with search and reuse terms', async (
 
 it('serves the full-size PNG previews and rejects unknown files', async () => {
   const html = await (await app.request('/resources')).text();
-  const covers = [
+  const original = [
     'avatar-components', 'people-components', 'collaboration-components', 'team-user-management',
-    'project-management', 'people', 'healthcare', 'education', 'fintech', 'ecommerce', 'tech',
+    'project-management',
+  ];
+  const redesigned = [
+    'people', 'healthcare', 'education', 'fintech', 'ecommerce', 'tech',
     'creatives', 'home-services', 'real-estate', 'travel',
   ];
-  for (const file of covers) {
-    const url = `/resources/${file}.png`;
+  for (const file of [...original, ...redesigned]) {
+    const url = `/resources/${file}.png` + (redesigned.includes(file) ? '?v=2' : '');
     expect(html).toContain(`src="${url}"`);
     const response = await app.request(url);
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toBe('image/png');
     const bytes = new DataView(await response.arrayBuffer());
     expect([bytes.getUint32(16), bytes.getUint32(20)]).toEqual([1920, 1080]);
+  }
+  const credit = '<a href="https://www.boardui.com/">BoardUI</a>';
+  expect(html).toContain(credit);
+  const layouts = 'Light and dark desktop layouts · 3 mobile screens';
+  expect(html.split(layouts)).toHaveLength(11);
+  for (const file of redesigned) {
+    const guide = await (await app.request('/resources/figma/' + file)).text();
+    expect(guide).toContain(credit);
+    expect(guide).toContain(layouts);
+    expect(guide).toContain(file === 'people' ? '50 profession avatars' : '24 avatars');
+    expect(guide).toContain(`src="/resources/${file}.png?v=2"`);
   }
   expect((await app.request('/resources/unknown.png')).status).toBe(404);
 });
