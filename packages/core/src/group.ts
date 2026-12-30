@@ -1,6 +1,6 @@
 import { renderAvatarInner } from './render.js';
 import { selectAvatar } from './select.js';
-import { escapeXml } from './xml.js';
+import { escapeXml, svgSize } from './xml.js';
 import type { AvatarOptions } from './types.js';
 
 export interface GroupOptions extends AvatarOptions {
@@ -62,7 +62,7 @@ export function renderGroupTiles(seeds: string[], options: GroupOptions = {}): G
   if (!Array.isArray(seeds) || seeds.length === 0) {
     throw new Error('navii: renderGroup requires at least one seed');
   }
-  const size = options.size ?? 64;
+  const size = svgSize(options.size, 64);
   const overlap = clamp(options.overlap ?? 0.3, 0, 0.7);
   const max = options.max ?? seeds.length;
   const ring = escapeXml(options.ring ?? '#ffffff');
