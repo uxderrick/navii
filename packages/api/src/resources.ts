@@ -5,6 +5,13 @@ import { siteTheme } from './siteTheme.js';
 
 const kits = [
   {
+    title: 'Avatar Components',
+    cover: 'avatar-components.png',
+    url: 'https://www.figma.com/community/file/1719911706263707620/navii-avatar-components',
+    example: 'Swap mascots, photos and initials in six sizes. Add status badges and avatar stacks.',
+    keywords: 'component library auto layout presence indicators profiles groups light dark ui',
+  },
+  {
     title: 'People Kit',
     cover: 'people.png',
     url: 'https://www.figma.com/community/file/1719825594195339087/navii-people-kit-50-profession-avatars',
@@ -79,7 +86,7 @@ const kits = [
 const directoryCover = 'team-directory.png';
 export const resourceCovers = new Set([...kits.map(kit => kit.cover), directoryCover]);
 
-const description = 'Free Figma kits and a Next.js team directory template with Navii avatars.';
+const description = 'Free tools, Figma kits and templates for working with Navii avatars.';
 
 export function resourcesHtml() {
   return `<!doctype html>
@@ -118,6 +125,8 @@ main :focus-visible { outline:3px solid var(--accent); outline-offset:4px }
 .kit { display:flex; flex-direction:column; border-radius:18px; text-decoration:none; color:inherit }
 .kit[hidden] { display:none }
 .kit img { width:100%; height:auto; border-radius:18px }
+.sample { container-type:inline-size; display:grid; grid-template-columns:repeat(4,1fr); align-content:center; gap:3%; padding:0 5%; aspect-ratio:16/9; background:#d6f5e9; border-radius:18px }
+.sample img { background:#fffefb; border-radius:5cqw }
 .kit h2 { margin:18px 0 7px; font-size:clamp(22px,2vw,27px); letter-spacing:-.045em; line-height:1.2 }
 .kit span { margin-top:auto; padding-top:14px; padding-bottom:9px; color:var(--accent); font-weight:600 }
 .kit:is(:hover,:focus-visible) span { text-decoration:underline }
@@ -148,7 +157,14 @@ ${siteNav()}
     </search>
   </header>
   <p class="sr" role="status"></p>
-  <section class="kits" aria-label="Templates and Figma kits">
+  <section class="kits" aria-label="Tools, templates and Figma kits">
+    <a class="kit" href="/tools/mock-users" data-keywords="mock data generator tools json csv react jsx seed sample names fake user profiles">
+      <div class="sample" aria-hidden="true">${['pilot','developer','doctor','chef','designer','teacher','photographer','student'].map(job =>
+        `<img width="128" height="128" alt="" src="/avatar/sample-${job}?job=${job}&amp;size=128&amp;fit=mascot">`).join('')}</div>
+      <h2>Mock User Generator</h2>
+      <p>Create fictional users with matching avatars and export them as JSON, CSV or React.</p>
+      <span>Open generator <b aria-hidden="true">→</b></span>
+    </a>
     ${kits.map(kit => `<a class="kit" href="${kit.url}" data-keywords="${kit.keywords} svg editable kits">
       <img src="/resources/${kit.cover}" alt="" width="1920" height="1080">
       <h2>${kit.title}</h2>

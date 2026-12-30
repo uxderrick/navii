@@ -47,6 +47,14 @@ For private accounts, generate the SVG locally.
 | Show the same person in different roles on a job board | [Job changes](#professions) |
 | Add an image without installing a package | [Hosted SVG and PNG](#hosted-images) |
 
+## Mock User Generator
+
+Open the [Mock User Generator](https://navii.dev/tools/mock-users) from [Resources](https://navii.dev/resources) to create 5–100 fictional profiles. Choose a profession or group, then select **Shuffle users** to regenerate the profiles while keeping your selection.
+
+Preview the gallery or table, then copy or download JSON, CSV or React JSX. Each profile includes an ID, name, example.com email address, job and hosted avatar URL.
+
+For Figma, the free [Navii Avatar Components](https://www.figma.com/community/file/1719911706263707620/navii-avatar-components) library includes swappable mascots, initials, photo placeholders, badges and avatar stacks.
+
 ## Packages
 
 | Package        | What it is                                                  |
