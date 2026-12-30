@@ -138,6 +138,7 @@ ${siteNav()}
     ${['Look','Face','Style','Adjust','Details'].map(name => `<button data-page="${name}" aria-pressed="${name === 'Look'}">${name}</button>`).join('')}
     <button class="reset" data-act="reset" aria-label="Reset"><span>Reset</span></button>
   </div>
+  <div id="pack-options" hidden></div>
   <div id="choices">
     <div id="Look"></div>
     <div id="Face"></div>

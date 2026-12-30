@@ -15,7 +15,7 @@ import { siteNav, siteNavStyles } from './siteNav.js';
  */
 
 import {
-  createAvatar,
+  createAvatar, BUILT_IN_PACKS,
   PROFESSION_IDS,
   type Profession,
   selectAvatar,
@@ -66,6 +66,7 @@ const PAGES: DocPage[] = [
   { slug: 'recipes',     section: 'Start',     title: 'Recipes',             summary: 'Battle-tested patterns: SSR, fallbacks, galleries, React Native.', body: pageRecipes },
   { slug: 'guides', section: 'Guides', title: 'Avatar guides', summary: 'Add profession avatars, photo fallbacks, React chat avatars, offline SVGs or no-code image URLs.', body: guideIndex },
   ...guides.map(g => ({ slug: g.slug, section: 'Guides', title: g.title, summary: g.summary, body: () => guidePage(g, escapeHtml) })),
+  { slug: 'packs', section: 'Reference', title: 'Packs', summary: 'Choose a visual style for a set of avatars.', body: pagePacks },
   { slug: 'professions', section: 'Reference', title: 'Professions', summary: 'Choose an avatar by job title or role ID.', body: pageProfessions },
   { slug: 'parts',       section: 'Reference', title: 'Parts catalog',       summary: 'Every variant value, rendered.', body: pageParts },
   { slug: 'http-api',    section: 'Reference', title: 'HTTP API',            summary: 'Full endpoint reference for the hosted service.', body: pageHttpApi },
@@ -818,7 +819,7 @@ function pageHttpApi(): string {
           <tr><td><code>mood</code></td><td>enum</td><td>seeded</td><td><code>neutral</code> · <code>happy</code> · <code>serious</code> · <code>sleepy</code> · <code>wink</code>. Overrides seed-derived eyes + mouth with a curated pair. Same seed + mood = byte-identical render.</td></tr>
           <tr><td><code>job</code></td><td>string</td><td>none</td><td><a href="/docs/professions">Professions</a> (free). A title such as <code>Senior Frontend Engineer</code> selects the developer avatar. Unknown titles get a neutral tie. Use <code>packs=professions</code> alone to choose a role by seed.</td></tr>
           <tr><td><code>body</code>, <code>eyes</code>, <code>mouth</code>, <code>accessory</code></td><td>string</td><td>role defaults</td><td>Optional <a href="/docs/professions#customize">profession parts</a>. Use one query parameter per feature.</td></tr>
-          <tr><td><code>packs</code></td><td>csv</td><td>none</td><td>Comma-separated pack ids — e.g. <code>halloween</code>, <code>office,mono</code>. Themed bodies, palettes, accessories. Unknown ids are silently skipped. Pack order can affect the palette.</td></tr>
+          <tr><td><code>packs</code></td><td>csv</td><td>none</td><td>Comma-separated <a href="/docs/packs">pack IDs</a> — e.g. <code>halloween</code>, <code>office,mono</code>. Themed bodies, palettes, accessories. Unknown ids are silently skipped. Pack order can affect the palette.</td></tr>
           <tr><td><code>style</code></td><td>enum</td><td>seeded</td><td><code>masc</code> · <code>femme</code> · <code>neutral</code>. Style-hint bias on seeded picks. Only meaningful alongside <code>packs</code>; harmless otherwise.</td></tr>
           <tr><td><code>title</code></td><td>string</td><td>none</td><td>Accessible label. Adds <code>role="img"</code> + <code>aria-label</code> to the SVG root.</td></tr>
           <tr><td><code>animated</code></td><td>0 / 1</td><td>0</td><td>Idle motion (float, blink, antenna sway, spark pulse, twinkle). SVG only — ignored for PNG. Honors <code>prefers-reduced-motion</code>.</td></tr>
@@ -971,6 +972,34 @@ encoded: alice%40example.com</code></pre>
   `;
 }
 
+function pagePacks(): string {
+  return `
+    <h1>Packs</h1>
+    <p class="lede">A pack gives a group of avatars a shared look. <a href="/packs">Compare all ${BUILT_IN_PACKS.length} packs</a> with the same name or ID.</p>
+    <h2 id="hosted">Use an image URL</h2>
+    <p>Set <code>packs</code> to a pack ID. Use an opaque user ID as the seed. Change <code>.svg</code> to <code>.png</code> for a static PNG.</p>
+    <pre class="code"><code>&lt;img src="https://api.navii.dev/avatar/u42.svg?packs=office-bright&amp;size=96" alt="" /&gt;</code></pre>
+    <h2 id="sdk">Generate locally</h2>
+    <p>Pass an array of pack IDs to <a href="/docs/sdk-core">Core</a> or <a href="/docs/sdk-react">React</a>. Keep the seed and options the same for repeat visits.</p>
+    <pre class="code"><code>import { createAvatar } from '@usenavii/core'
+
+const svg = createAvatar('u42', {
+  packs: ['office-bright'], size: 96
+})</code></pre>
+    <pre class="code"><code>import { Navii } from '@usenavii/react'
+
+&lt;Navii seed="u42" packs={['office-bright']} size={96} /&gt;</code></pre>
+    <h2 id="catalog">Pack IDs</h2>
+    <p>Open any pack in the Builder to change its expression, background or size.</p>
+    <table><thead><tr><th>Pack</th><th>ID</th></tr></thead><tbody>
+    ${BUILT_IN_PACKS.map(({id,name}) => `<tr><td><a href="/builder#packs/${id}?seed=u42"><img class="role-preview" width="64" height="64" alt="" src="data:image/svg+xml,${encodeURIComponent(createAvatar('u42',{packs:[id],size:128}))}">${name}</a></td><td><code>${id}</code></td></tr>`).join('')}
+    </tbody></table>
+    <h2 id="customize">Customize a pack</h2>
+    <p>Try <code>mood=happy</code>, <code>background=ring</code> or <code>animated=1</code> for SVG. The <a href="/docs/http-api">HTTP API</a> accepts a comma-separated list of pack IDs. Start with one pack so its colors and features stay consistent.</p>
+    <pre class="code"><code>https://api.navii.dev/avatar/u42.svg?packs=office-bright&amp;mood=happy&amp;background=ring</code></pre>
+    <p>For a specific role, use <code>job=pilot</code> instead of <code>packs=professions</code>. Add <code>identity=classic</code> to keep the same character across jobs. <a href="/docs/professions">See Professions</a>.</p>`;
+}
+
 function pageProfessions(): string {
   const examples: Record<Profession, string> = {
     'developer': 'Fullstack Developer, Python Developer, React Native Developer',
@@ -1033,7 +1062,7 @@ function pageProfessions(): string {
   return `
     <header class="page-head">
       <h1>Professions</h1>
-      <p class="lede">Give a profile a job title and Navii picks the tools and outfit. <a href="/builder#professions">Try all ${PROFESSION_IDS.length} designs</a>.</p>
+      <p class="lede">Give a profile a job title and Navii picks the tools and outfit. <a href="/builder#professions">Try all ${PROFESSION_IDS.length} designs</a> or <a href="/professions">browse by industry</a>.</p>
     </header>
     <section>
       ${roleStrip()}

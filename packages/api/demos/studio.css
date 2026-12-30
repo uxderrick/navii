@@ -870,6 +870,16 @@
   font-size: 14px;
 }
 
+.studio #pack-options {
+  margin-top:24px;
+  label:not(.motion) { display:grid; gap:8px; font-size:18px; font-weight:650 }
+  select { border:2px solid var(--ink); background:white; border-radius:30px; padding:12px 18px; color:inherit; font:inherit; width:100% }
+  .pack-moods { display:grid; grid-template-columns:repeat(3,1fr); gap:6px }
+  .pack-moods button { background:var(--soft); height:44px }
+  .pack-moods [aria-pressed=true] { color:white; background:var(--ink) }
+  a { display:inline-block; color:var(--accent); margin-top:18px }
+}
+
 .studio {
   .actions .copy-toggle {
     gap: 4px;

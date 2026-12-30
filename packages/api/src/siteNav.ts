@@ -1,10 +1,15 @@
 import { siteTheme } from './siteTheme.js';
 
 export function siteNav(docs = false): string {
-  const links = `
-    <a href="/docs/quickstart">Docs</a>
+  const explore = `<a href="/packs">Packs</a>
+    <a href="/professions">Professions</a>
     <a href="/integrations">Integrations</a>
-    <a href="/resources">Resources</a>
+    <a href="/resources">Resources</a>`;
+  const links = (mobile: boolean) => `
+    <a href="/docs/quickstart">Docs</a>
+    ${mobile ? explore : `<button class="explore-toggle" popovertarget="explore-menu">Explore
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    </button><div id="explore-menu" popover>${explore}</div>`}
     <a href="/partners">Partners</a>
     <a href="/blog">Blog</a>
     <a href="https://github.com/uxderrick/navii">GitHub ↗</a>`;
@@ -13,14 +18,14 @@ export function siteNav(docs = false): string {
       <img src="/favicon.svg" alt="" width="32" height="32" />
       navii
     </a>
-    <div class="nav-links">${links}</div>
+    <div class="nav-links">${links(false)}</div>
     <a class="nav-builder" href="/builder">Builder <span aria-hidden="true">→</span></a>
     <button type="button" class="menu-toggle" popovertarget="nav-menu" aria-label="Menu">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <path d="M3 8h18M3 16h18"/>
       </svg>
     </button>
-    <div id="nav-menu" popover>${links}</div>
+    <div id="nav-menu" popover>${links(true)}</div>
     ${docs ? '<select id="doc-page" aria-label="Documentation page"></select>' : ''}
   </nav>`;
 }
@@ -42,7 +47,16 @@ nav.top .brand img { border-radius: 50%; }
 .nav-links { display: flex; gap: 26px; }
 nav.top .nav-builder { background: var(--ink); color: white; border-radius: 30px; gap: 8px; padding: 0 18px; }
 nav.top .nav-builder:hover { background: var(--accent); color: white; }
-.menu-toggle, #nav-menu { display: none; }
+.menu-toggle, #nav-menu, #explore-menu { display: none; }
+nav.top .explore-toggle { anchor-name: --explore; display:inline-flex; align-items:center; gap:5px; background:none; padding:0; border:0; font:550 14px system-ui; cursor:pointer; color:var(--ink) }
+nav.top .explore-toggle:hover { color:var(--accent) }
+#nav-menu, #explore-menu { max-height:calc(100dvh - 90px); overflow:auto }
+@media (min-width:821px) {
+  #explore-menu:popover-open { display:grid; position:fixed; inset:62px auto auto calc(50% - 138px); margin:0; padding:8px; width:190px; background:white; border:1px solid var(--line); border-radius:18px; box-shadow:0 12px 40px #211e2920 }
+  @supports (left:anchor(left)) { #explore-menu:popover-open { position-anchor:--explore; left:calc(anchor(left) - 16px); top:anchor(bottom) } }
+  #explore-menu a { padding:0 14px; border-radius:12px }
+  #explore-menu a:hover { background:var(--bg-2) }
+}
 @media (max-width: 540px) { nav.top { padding-inline: 16px; } }
 @media (min-width: 821px) and (max-width: 900px) { .nav-links { gap: 16px; } }
 @media (max-width: 820px) {

@@ -2,7 +2,7 @@ import './studio.css';
 import { embed, mountCopy } from './studioCopy.js';
 import { mountAdjustments } from './studioAdjust.js';
 import { face, avatar } from './studioAvatar.js';
-import { selectAvatar, PROFESSION_IDS } from '@usenavii/core';
+import { BUILT_IN_PACKS, selectAvatar, PROFESSION_IDS } from '@usenavii/core';
 const svg = (s = state) => avatar(s).svg;
 const $ = (s) => document.querySelector('.studio ' + s),
   q = (s, v) => ($(s).innerHTML = v);
@@ -199,6 +199,49 @@ function render() {
       'Copy ' + ic('chevron') +
       '</button>',
   );
+  $('.tabs').hidden = Boolean(state.pack);
+  $('#choices').hidden = Boolean(state.pack);
+  $('#pack-options').hidden = !state.pack;
+  if (state.pack) {
+    q('#Details', '');
+    const packs = BUILT_IN_PACKS.map(({id, name}) =>
+      `<option value="${id}" ${id === state.pack ? 'selected' : ''}>${name}</option>`).join('');
+    q('#pack-options', `<label>Pack<select>${packs}</select></label>` +
+      group('Expression', '', '<div class="pack-moods">' +
+        options('packMood', ['auto', 'happy', 'wink', 'neutral', 'sleepy', 'serious']) + '</div>') +
+      outputControls() + '<a href="/packs">Browse packs →</a>');
+    $('#pack-options a').hash = new URLSearchParams({ seed: state.seed });
+    $('#pack-options select').onchange = e => {
+      change({ pack: e.target.value });
+      $('#pack-options select').focus({ preventScroll: true });
+    };
+  } else {
+    q('#pack-options', '');
+    renderParts();
+  }
+  if ($('#seed').value !== state.seed) $('#seed').value = state.seed;
+  $('#scene').style.setProperty('--plate', state.bg);
+  if (!$('#hero'))
+    q(
+      '#scene',
+      sparkle +
+        sparkle.replace('star', 'star s2') +
+        sparkle.replace('star', 'star s3') +
+        '<img id="hero" alt="">',
+    );
+  const preview = $('#hero');
+  preview.alt = (state.pack ? cap(state.pack) : state.job ? cap(state.job) : 'Custom') + ' avatar';
+  const src = enc(svg());
+  if (preview.getAttribute('src') !== src) preview.src = src;
+  if (selector) $(selector)?.focus({ preventScroll: true });
+}
+function useName(seed) {
+  change(face(seed));
+}
+$('.reset').insertAdjacentHTML('afterbegin', ic('reset'));
+
+// Custom clothing and professional gear use different renderers.
+function renderParts() {
   const focus = (arr, x, n) => (arr.slice(0, n).includes(x) ? arr.slice(0, n) : [...arr.slice(0, n - 1), x]);
   const chosen = (field, values, count) => thumbs(field, focus(values, state[field], count), { job: '' });
   q(
@@ -232,28 +275,8 @@ function render() {
   q('#Style', stylePanel());
   showPage(page);
   syncAdjustments(state, colors[state.paletteId]);
-  if ($('#seed').value !== state.seed) $('#seed').value = state.seed;
-  $('#scene').style.setProperty('--plate', state.bg);
-  if (!$('#hero'))
-    q(
-      '#scene',
-      sparkle +
-        sparkle.replace('star', 'star s2') +
-        sparkle.replace('star', 'star s3') +
-        '<img id="hero" alt="">',
-    );
-  const preview = $('#hero');
-  preview.alt = (state.job ? cap(state.job) : 'Custom') + ' avatar';
-  const src = enc(svg());
-  if (preview.getAttribute('src') !== src) preview.src = src;
-  if (selector) $(selector)?.focus({ preventScroll: true });
 }
-function useName(seed) {
-  change(face(seed));
-}
-$('.reset').insertAdjacentHTML('afterbegin', ic('reset'));
 
-// Custom clothing and professional gear use different renderers.
 const wardrobe = { topper: 'Headwear', antenna: 'Antenna', outfit: 'Outfit' };
 function styleChoices(field, limit) {
   const items = $('#Style').dataset[field].split(',');
@@ -462,6 +485,9 @@ function start() {
   const params = new URLSearchParams(query || location.search);
   const seed = (params.get('seed') || 'demo').slice(0, 64).toWellFormed();
   state = { ...preset };
+  if (mode === '#packs' && BUILT_IN_PACKS.some(pack => pack.id === job)) {
+    Object.assign(state, { pack: job, packMood: 'auto', job: '', seed, background: 'auto', size: 320 });
+  }
   if (mode === '#parts') state.job = '';
   if (mode === '#professions' && PROFESSION_IDS.includes(job)) state.job = job;
   if (params.has('seed') || mode === '#professions') {
