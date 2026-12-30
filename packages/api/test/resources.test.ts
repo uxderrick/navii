@@ -68,7 +68,7 @@ it('offers the Team Directory template with its demo, source and real preview', 
   expect([bytes.getUint32(16), bytes.getUint32(20)]).toEqual([1440, 920]);
 });
 
-it('links each category and indexes shared components once in the full catalog', async () => {
+it('links each category and indexes shared libraries and templates once in the full catalog', async () => {
   const response = await app.request('/resources?type=components');
   expect(response.status).toBe(200);
   const html = await response.text();
@@ -79,10 +79,13 @@ it('links each category and indexes shared components once in the full catalog',
   }
   const cards = [...html.matchAll(/data-types="([^"]+)"[^>]*>[\s\S]*?<h2>([^<]+)<\/h2>/g)];
   const titles = (type: string) => cards.filter(([, types]) => types?.split(' ').includes(type)).map(m => m[2]);
-  expect(cards).toHaveLength(15);
-  expect(titles('components')).toEqual(['People Picker', 'Avatar Components', 'People Components']);
+  expect(cards).toHaveLength(18);
+  expect(new Set(cards.map(card => card[2])).size).toBe(18);
+  expect(titles('components')).toEqual(['People Picker', 'Avatar Components', 'People Components', 'Collaboration Components']);
   expect(titles('tools')).toEqual(['Mock User Generator']);
-  expect(titles('templates')).toEqual(['Team Directory Template']);
-  expect(titles('figma')).toHaveLength(12);
-  expect(titles('figma')).toEqual(expect.arrayContaining(['Avatar Components', 'People Components']));
+  expect(titles('templates')).toEqual(['Team & User Management', 'Project Management', 'Team Directory Template']);
+  expect(titles('figma')).toHaveLength(15);
+  expect(titles('figma')).toEqual(expect.arrayContaining([
+    'Avatar Components', 'People Components', 'Collaboration Components', 'Team & User Management', 'Project Management',
+  ]));
 });

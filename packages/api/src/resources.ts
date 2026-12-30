@@ -22,6 +22,7 @@ const kits = [
   },
   {
     title: 'Collaboration Components',
+    category: 'components',
     cover: 'collaboration-components.png',
     url: 'https://www.figma.com/community/file/1720032207991892140/navii-collaboration-components',
     example: 'Design comment threads, mentions and notifications with 18 editable variants.',
@@ -29,6 +30,7 @@ const kits = [
   },
   {
     title: 'Team & User Management',
+    category: 'templates',
     cover: 'team-user-management.png',
     url: 'https://www.figma.com/community/file/1720032523506036911/navii-team-user-management',
     example: 'Invite teammates, manage roles and review permissions across six screens.',
@@ -36,6 +38,7 @@ const kits = [
   },
   {
     title: 'Project Management',
+    category: 'templates',
     cover: 'project-management.png',
     url: 'https://www.figma.com/community/file/1720032686426302640/navii-project-management',
     example: 'Track a launch from Kanban board to task details and comments in five screens.',
