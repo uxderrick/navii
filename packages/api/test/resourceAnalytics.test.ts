@@ -4,7 +4,7 @@ import { createApp } from '../src/app.js';
 import { copyScript } from '../src/codeBlock.js';
 import { resourceAnalytics } from '../src/resourceAnalytics.js';
 
-const paths = ['/resources', '/tools/mock-users', '/components/people-picker', '/builder'];
+const paths = ['/resources/figma/people-components', '/resources', '/tools/mock-users', '/components/people-picker', '/builder'];
 const code = resourceAnalytics.replace('<script id="resource-metrics">', '').replace('</script>', '');
 const app = createApp();
 
@@ -17,7 +17,7 @@ function simulate(path: string, settings: Record<string, unknown> = {}, host = '
   const document = Object.assign(new EventTarget(), {
     title: 'Navii', referrer: 'https://www.linkedin.com/in/private?email=secret',
     head: { append }, createElement: () => tracker,
-    querySelectorAll: (selector: string) => selector === '.kits a[data-resource]' ? [link] : [],
+    querySelectorAll: (selector: string) => selector === (path.startsWith('/resources/figma/') ? 'main a.open[data-resource]' : '.kits a[data-resource]') ? [link] : [],
   });
   runInNewContext(code, {
     window: { umami: { track } }, document, location, URL, URLSearchParams, navigator: settings,
@@ -105,4 +105,14 @@ it('tracks the builder tab only after a successful clipboard write', async () =>
   await copy();
   expect(track.mock.calls[1]![0]).toMatchObject({ name: 'builder_copy', data: { item: 'react' } });
   expect(JSON.stringify(track.mock.calls)).not.toContain('secret');
+});
+
+it('records the Figma guide CTA without sending the query', () => {
+  const path = '/resources/figma/people-components';
+  const { link, track, tracker } = simulate(path + '?q=secret');
+  tracker.onload();
+  link.dispatchEvent(new Event('click'));
+  expect(track.mock.calls[1]?.[0]).toMatchObject({
+    name: 'resource_click', data: { item: 'people-components' }, url: 'https://navii.dev' + path,
+  });
 });

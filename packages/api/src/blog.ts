@@ -227,8 +227,8 @@ function shell(opts: {
   content: string;
   ogImage?: string;
 }): string {
-  const pageTitle = `${opts.title} — Navii`;
-  const desc = opts.description.replace(/"/g, '&quot;');
+  const pageTitle = `${escapeAttr(opts.title)} — Navii`;
+  const desc = escapeAttr(opts.description);
   const url = `${SITE_BASE}${opts.canonicalPath}`;
   const ogImage = opts.ogImage ?? `${API_BASE}/og.png`;
   return `<!doctype html>

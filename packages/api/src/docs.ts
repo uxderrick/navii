@@ -1055,6 +1055,7 @@ selectAvatar('42', { job: 'ICU Nurse' }).profession // 'nurse'</code></pre>
     </section>
     <section>
       <h2 id="customize">Customize a profession</h2>
+      <p>For a full team, <a href="/tools/mock-users">generate mock users with profession avatars</a> or explore <a href="/resources">editable Figma avatar kits</a>.</p>
       <p>Choose a job in the <a href="/builder#professions">Builder</a>. Change the shape, color or expression and copy the TypeScript, React, HTML or URL example. Replace the demo seed with your user ID.</p>
       <pre class="code"><code>createAvatar(user.id, {
   job: 'ICU Nurse', paletteId: 'mint', mood: 'happy',
