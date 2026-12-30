@@ -1,5 +1,5 @@
 // Outlined lettering keeps the lockup independent of the site's fonts.
-export const uiLogo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 164 44" width="148" height="40" role="img" aria-label="Navii UI">
+export const uiLogo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 164 44" width="124" height="33" role="img" aria-label="Navii UI">
   <path fill="#9675ff" d="M3 23 19 4q2-2 2 1v18z"/>
   <path fill="#ffac36" d="M24 23V9q0-2 2 0l12 14z"/>
   <path fill="#6639e5" d="M2 26h38q2 0 1 2l-5 8q-2 4-8 4H14q-6 0-8-4l-5-8q-1-2 1-2"/>

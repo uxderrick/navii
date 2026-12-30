@@ -1,26 +1,25 @@
-.nu-profile { box-sizing:border-box; max-width:100%; min-width:0; border:0; border-radius:22px; background:white; color:#211e29; font:600 14px/1.4 Inter,system-ui,sans-serif; text-align:left; letter-spacing:-.015em; overflow-wrap:anywhere; box-shadow:0 2px 5px #2315480a,0 10px 32px #2315480a }
-.nu-profile small { display:block; font:400 12px/1.4 Inter,system-ui,sans-serif; color:#656274 }
+.nu-profile { box-sizing:border-box; max-width:100%; min-width:0; border:0; border-radius:24px; background:white; color:#211e29; font:500 15px/1.4 Inter,system-ui,sans-serif; text-align:left; letter-spacing:-.015em; overflow-wrap:anywhere; box-shadow:0 0 0 1px #211e290a,0 3px 12px #211e2908 }
+.nu-profile small { display:block; font:400 13px/1.4 Inter,system-ui,sans-serif; color:#656274 }
 .nu-profile button { font:inherit; color:inherit; background:none; border:0; text-align:left; cursor:pointer; min-height:44px }
 .nu-profile:focus-visible,.nu-profile :focus-visible { outline:2px solid #683be1; outline-offset:-2px }
 .nu-profile.nu-badge { display:flex; align-items:center; flex-wrap:wrap; gap:10px; border-radius:28px; padding:8px 14px 8px 8px; cursor:pointer; min-height:44px }
 .nu-badge:hover,.nu-chart button:hover { background:#f6f3ff }
 .nu-badge[data-compact=true] { gap:7px; font-size:13px }
-.nu-team { padding:4px 8px; font-size:12px; background:#efe9ff; color:#5127bf; border-radius:20px }
-.nu-header { width:420px; padding:40px 20px 20px; background:linear-gradient(#ded5ff 82px,white 82px) }
-.nu-header[data-compact=true] { width:350px; padding:16px; background:linear-gradient(#ded5ff 42px,white 42px) }
+.nu-team { padding:4px 8px; font-size:13px; background:#f5f5f7; color:#565261; border-radius:20px }
+.nu-header { width:420px; padding:40px 20px 20px; background:linear-gradient(#eeeef2 82px,white 82px) }
+.nu-header[data-compact=true] { width:350px; padding:16px; background:linear-gradient(#eeeef2 42px,white 42px) }
 .nu-header .nv-face { box-shadow:0 0 0 3px white }
 .nu-summary { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:12px }
-.nu-summary strong { font-size:20px; letter-spacing:-.04em }
-.nu-header[data-compact=true] strong { font-size:16px }
+.nu-summary strong { font-size:20px; font-weight:500; letter-spacing:-.04em }
 .nu-summary button { padding:0 16px; border-radius:24px; background:#211e29; color:white; text-align:center; min-width:108px }
 .nu-summary button[aria-pressed=true] { background:#efe9ff; color:#5127bf }
 .nu-summary button:hover { background:#5127bf; color:white }
 .nu-chart { width:382px; padding:14px }
-.nu-chart[data-compact=true] { width:330px; padding:10px; border-radius:16px }
-.nu-chart .nu-up { color:#5127bf; border-radius:12px; margin-bottom:4px }
-.nu-lead,.nu-chart li > * { display:flex; align-items:center; gap:10px; border-radius:14px; padding:10px; width:100%; box-sizing:border-box }
+.nu-chart[data-compact=true] { width:330px; padding:10px; border-radius:20px }
+.nu-chart .nu-up { color:#5127bf; border-radius:10px; margin-bottom:4px }
+.nu-lead,.nu-chart li > * { display:flex; align-items:center; gap:10px; border-radius:10px; padding:10px; width:100%; box-sizing:border-box }
 .nu-chart[data-compact=true] li > * { gap:7px; padding:7px }
-.nu-lead { background:#f4f1ff }
+.nu-lead { background:#f5f5f7 }
 .nu-chart ul { padding:0; margin:0; list-style:none; max-height:222px; overflow:auto; scrollbar-width:thin }
 .nu-chart li { position:relative; padding:6px 0 0 16px; margin-left:16px }
 .nu-chart li::before,.nu-chart li:not(:last-child)::after { content:''; position:absolute; left:0; top:0; height:50%; width:14px; border-left:1px solid #dedbe7; border-bottom:1px solid #dedbe7; border-bottom-left-radius:9px }

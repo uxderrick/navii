@@ -52,7 +52,7 @@ function BoardEditor({ item, users, save, close }: {
 }
 
 function BoardCard({ item, owner, edit }: { item: BoardItem; owner: Person | undefined; edit: () => void }) {
-  return <button className="nboard-card" type="button" aria-label={'Edit ' + item.title} draggable
+  return <button className="nboard-card" data-task={item.id} type="button" aria-label={'Edit ' + item.title} draggable
     onDragStart={e => e.dataTransfer.setData('application/x-ferntask', String(item.id))} onClick={edit}>
     <span className="nboard-line">FER-{item.id}{owner && <Avatar user={owner} size={29}/>}</span>
     <span className="nboard-tags"><span data-level={item.stage === 3 ? 3 : item.priority}>

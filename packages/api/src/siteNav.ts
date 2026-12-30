@@ -1,6 +1,7 @@
+import { uiLogo } from './uiLogo.js';
 import { siteTheme } from './siteTheme.js';
 
-export function siteNav(docs = false): string {
+export function siteNav(docs = false, { ui = false } = {}): string {
   const explore = `<a href="/packs">Packs</a>
     <a href="/professions">Professions</a>
     <a href="/integrations">Integrations</a>
@@ -15,10 +16,10 @@ export function siteNav(docs = false): string {
     <a href="/blog">Blog</a>
     <a href="https://github.com/uxderrick/navii">GitHub ↗</a>`;
   return `<nav class="top" aria-label="Main">
-    <a class="brand" href="/">
+    ${ui ? `<a class="brand" href="/ui">${uiLogo}</a>` : `<a class="brand" href="/">
       <img src="/favicon.svg" alt="" width="32" height="32" />
       navii
-    </a>
+    </a>`}
     <div class="nav-links">${links(false)}</div>
     <button type="button" class="menu-toggle" popovertarget="nav-menu" aria-label="Menu">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">

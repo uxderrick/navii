@@ -6,6 +6,7 @@ import { AnimatedAvatars } from './people-picker/PeoplePicker.js';
 import { Preview } from './ui/examples.js';
 import { currentView, tabs, viewPath, track, type Tab, type View } from './ui/navigation.js';
 import { PagePreview } from './ui/pages/PagePreview.js';
+import { PreviewStage } from './ui/PreviewStage.js';
 import { PreviewSize } from './ui/PreviewSize.js';
 import { sources, useSources } from './ui/sources.js';
 import { docKey, slug, pageFor, snippet } from './ui/recipes.js';
@@ -28,7 +29,7 @@ function FigmaLink({ url }: { url: string }) {
       <path fill="#a259ff" d="M10 10H5a5 5 0 0 0 0 10h5Z"/>
       <circle fill="#1abcfe" cx="15" cy="15" r="5"/>
       <path fill="#0acf83" d="M10 20H5a5 5 0 1 0 5 5Z"/>
-    </svg>Figma kit ↗
+    </svg>Figma kit
   </a>;
 }
 
@@ -66,11 +67,11 @@ function Showcase({ item, variant, tab, selectTab, setVariant, animated, toggle 
     : item.group === 'Collaboration' || name === 'Assign & Share' ? 'collaboration-components' : 'people-components';
 
   const stage = (
-    <div tabIndex={0} id="panel-0" role="tabpanel" aria-labelledby="view-0" className="stage" hidden={tab !== 'Preview'}>
+    <PreviewStage hidden={tab !== 'Preview'}>
       <AnimatedAvatars enabled={animated}>
         {page ? <PagePreview module={page.module}/> : <Preview name={name} variant={variant}/>}
       </AnimatedAvatars>
-    </div>
+    </PreviewStage>
   );
   return <section aria-label={name} className={page ? 'page-template' : undefined}>
     <div className="heading">
@@ -78,10 +79,7 @@ function Showcase({ item, variant, tab, selectTab, setVariant, animated, toggle 
       <CopyAction key={tab + variant} link label={page ? 'Copy page link' : 'Copy component link'}
         getText={() => location.origin + viewPath({ item, variant, tab })}/>
       {page ? <a className="control expand-page" onClick={() => track('expand')} href={screenUrl(page.module, animated)}
-        target="_blank" rel="noopener noreferrer" aria-label="Expand in new tab">Expand
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor"
-          strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M6 14 15 5M6 5h9v9"/></svg>
-      </a> : <FigmaLink url={kits[kit+'.png']}/>}
+        target="_blank" rel="noopener noreferrer" aria-label="Expand in new tab">Expand</a> : <FigmaLink url={kits[kit+'.png']}/>}
     </div>
     <p>{description}</p>
     <div className="panel" data-code-block data-ui-copy>

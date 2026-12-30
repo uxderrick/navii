@@ -1,12 +1,13 @@
-.na-card { box-sizing:border-box; container-type:inline-size; display:grid; grid-template-columns:minmax(0,1fr); gap:12px; min-width:0; width:min(100%,368px); padding:18px; background:white; border-radius:22px; color:#24202f; box-shadow:0 4px 14px #241b390a; font:500 14px/1.4 Inter,system-ui,sans-serif; letter-spacing:-.015em; text-align:left; overflow-wrap:anywhere }
-.na-card[data-compact=true] { gap:8px; padding:12px; width:min(100%,308px); border-radius:16px }
-.na-card small { display:block; color:#645e70; font-size:12px; font-weight:400 }
+.na-card { box-sizing:border-box; container-type:inline-size; display:grid; grid-template-columns:minmax(0,1fr); gap:12px; min-width:0; width:min(100%,368px); padding:14px; background:white; border-radius:24px; color:#211e29; font:500 15px/1.4 Inter,system-ui,sans-serif; letter-spacing:-.015em; text-align:left; overflow-wrap:anywhere; box-shadow:0 0 0 1px #211e290a,0 3px 12px #211e2908 }
+.na-card[data-compact=true] { gap:8px; padding:10px; width:min(100%,308px); border-radius:20px }
+.na-card small { display:block; color:#656274; font-size:13px; font-weight:400 }
 .na-person,.na-receipt,.na-clock,.na-buttons,.na-backup { display:flex; align-items:center; gap:8px; min-width:0 }
 .na-person > span:last-child { min-width:0 }
 .na-clock,.na-receipt,.na-backup { justify-content:space-between }
-.na-clock { background:#f3efff; padding:14px; border-radius:14px }
-.na-clock strong { font-size:clamp(20px,9cqw,30px); letter-spacing:-.05em; font-variant-numeric:tabular-nums }
-.na-card button,.na-card input { box-sizing:border-box; border:0; border-radius:22px; padding:6px 10px; min-height:42px; background:#f6f5f8; font:inherit; font-size:13px; color:inherit; cursor:pointer }
+.na-card strong { font-size:20px; font-weight:500; letter-spacing:-.035em }
+.na-clock { background:#f5f5f7; padding:10px; border-radius:10px }
+.na-clock strong { font-variant-numeric:tabular-nums }
+.na-card button,.na-card input { box-sizing:border-box; border:0; border-radius:22px; padding:6px 10px; min-height:44px; background:#f5f5f7; font:inherit; font-size:14px; color:inherit; cursor:pointer }
 .na-card .na-clock button { flex:none; background:white; width:48px }
 .na-card button[aria-pressed=true] { background:#eae1ff; color:#5529bc }
 .na-card button.na-save { background:#211e29; color:white }
@@ -19,13 +20,24 @@
 .na-card[data-compact=true] .na-list { max-height:148px }
 .na-receipt { padding:9px 0 }
 .na-receipt > small { flex:none; max-width:34% }
-.na-list button { width:100%; text-align:left; border-radius:12px; margin-bottom:3px }
-.na-card .na-backup { border-radius:14px; text-align:left }
+.na-list button { width:100%; text-align:left; border-radius:10px; margin-bottom:3px }
+.na-card .na-backup { border-radius:10px; text-align:left }
 .na-dates { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
-.na-dates label { font-size:12px; min-width:0 }
+.na-dates label { font-size:13px; min-width:0 }
 .na-dates input { display:block; width:100%; min-width:0; padding:4px; margin-top:4px; border-radius:10px; font-size:16px }
 @container (max-width:315px) {
+  .na-receipt { flex-direction:column; align-items:flex-start; gap:2px; padding:6px 0 }
+  .na-receipt > small { max-width:100%; padding-left:48px }
+  .na-card[data-compact=true] .na-receipt > small { padding-left:38px }
+  .na-list:has(.na-receipt > small) { max-height:216px }
+  .na-card[data-compact=true] .na-list:has(.na-receipt > small) { max-height:208px }
+  .na-card .na-backup { flex-wrap:wrap }
   .na-dates { grid-template-columns:minmax(0,1fr) }
   .na-dates label { display:flex; align-items:center; justify-content:space-between; gap:4px }
   .na-dates input { margin:0; width:152px; max-width:74% }
+}
+
+.na-buttons button { font-size:13px; min-width:44px }
+@media (pointer:fine) {
+  .na-buttons button { min-height:34px; padding-block:4px }
 }

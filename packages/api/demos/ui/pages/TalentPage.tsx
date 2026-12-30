@@ -72,7 +72,7 @@ export function TalentPage({ users }: { users: Person[] }) {
         <div className="nct-stats"><span><b>★</b> {[4.9,4.8,5,4.7,4.9,5][index]}</span><span>{projects} projects</span><strong>GH₵ {fee}</strong></div>
         <div className="nct-skills"><span data-now={index % 3 !== 1}>{index % 3 === 1 ? 'Next week' : 'Available'}</span>{skill} · {field}</div>
         <button type="button" className="nct-action" onClick={() => { setSelected(index); dialog.current?.showModal(); }}>
-          View portfolio<span aria-hidden="true">↗</span>
+          View portfolio
         </button>
       </div>)}
     </div>

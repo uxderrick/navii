@@ -15,8 +15,8 @@ export function navAction(icon:keyof typeof paths, href:string, label:string) {
   return `<a class="ui-action" href="${href}">${iconSvg(icon)}${label}</a>`;
 }
 
-export function uiNav(label = 'Navii UI') {
-  return `<nav class="ui-doclinks" aria-label="Navii UI">${navAction('back','/ui',label)}</nav>`;
+export function uiNav() {
+  return `<nav class="ui-doclinks" aria-label="Navii UI">${navAction('back','/ui','Navii UI')}</nav>`;
 }
 
 export function browseCards() {

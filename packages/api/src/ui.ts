@@ -1,4 +1,3 @@
-import { uiLogo } from './uiLogo.js';
 import { uiNav } from './uiNav.js';
 import { bindCopyScript, codeStyles, copyScript, highlightScript } from './codeBlock.js';
 import { pageMeta } from './pageMeta.js';
@@ -17,8 +16,8 @@ function catalogue(item: typeof library[number]) {
   const links = Object.fromEntries(kits.map(kit => [kit.cover, kit.url]));
   return `<main id="library">
   <header>
-    ${uiNav('Back')}
-    <h1>${uiLogo}</h1>
+    ${uiNav()}
+    <h1>Components <span>&amp; pages</span></h1>
     <p>React components and page templates for people and teams.</p>
   </header>
   <div id="catalogue" data-kits="${escapeHtml(JSON.stringify(links))}">
@@ -53,7 +52,7 @@ ${pageMeta(path, uiTitle(path), summary, undefined, uiTitle(path), '/ui/og/' + p
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
 <style>${siteTheme}${siteNavStyles}${siteFooterStyles}${home ? '' : codeStyles}</style>
 <link rel="stylesheet" href="/playgrounds/${home ? 'uiHome' : 'ui'}.css">
-</head><body>${siteNav()}
+</head><body>${siteNav(false, { ui: true })}
 ${item ? catalogue(item) : home ? uiLanding() : uiGuide(path)}
 ${siteFooter}
 ${metrics(paths)}

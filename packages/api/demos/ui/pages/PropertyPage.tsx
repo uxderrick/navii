@@ -29,7 +29,7 @@ function RentalArt({ plan, index }: { plan: boolean; index: number }) {
       </g>
       <path d="M78 69H171M121 69V101M331 65h76M369 53v12M403 256h75v-53" stroke={ink} strokeWidth="2" fill="none"/>
     </g>
-    <g fill="#283244" textAnchor="middle" fontSize="15" fontWeight="550">
+    <g fill="#283244" textAnchor="middle" fontSize="15" fontWeight="500">
       <text x={index === 1 ? 375 : 165} y="169">Living + dining</text>
       <text x={index === 1 ? 160 : 380} y="143">Bedroom</text>
       <text x={index === 1 ? 208 : 332} y="208">Bath</text>

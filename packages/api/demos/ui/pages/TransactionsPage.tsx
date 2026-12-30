@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BusinessDialog, BusinessPerson, BusinessSearch, BusinessTabs, BusinessTitle } from './BusinessKit.js';
 import type { Person } from '../../people-picker/PeoplePicker.js';
 import './PageBase.css';
@@ -19,11 +19,26 @@ function BalanceChart({ incoming, outgoing }: { incoming: number; outgoing: numb
   const peak = Math.max(1,...series.flat());
   const [hover, setHover] = useState(11);
   const [received, spent] = series[hover]!;
+  const chart = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = chart.current!;
+    // Keep the selected week visible when the preview switches device widths.
+    const resize = new ResizeObserver(() => {
+      const selected = row.querySelector('button[aria-pressed="true"]');
+      if (!selected) return;
+      const bounds = row.getBoundingClientRect();
+      const week = selected.getBoundingClientRect();
+      if (week.right > bounds.right) row.scrollLeft += week.right - bounds.right;
+      else if (week.left < bounds.left) row.scrollLeft += week.left - bounds.left;
+    });
+    resize.observe(row);
+    return () => resize.disconnect();
+  }, []);
   return <div className="nb-card nx-summary">
     <div><span>Available balance</span><strong>{moneyText(12480 + incoming - outgoing)}</strong>
       <small>Studio North · 2048</small>
     </div>
-    <div className="nx-bars" role="group" aria-label="Weekly activity">
+    <div ref={chart} className="nx-bars" role="group" aria-label="Weekly activity">
       {series.map(([credit, debit], i) => <button type="button" key={i} aria-pressed={i === hover}
         aria-label={i === 11 ? 'This week' : 11 - i + (i === 10 ? ' week ago' : ' weeks ago')}
         onFocus={() => setHover(i)} onClick={() => setHover(i)} onMouseEnter={() => setHover(i)}>

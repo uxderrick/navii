@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { runInNewContext } from 'node:vm';
+import { uiLogo } from '../src/uiLogo.js';
 import { createApp } from '../src/app.js';
 import { metrics } from '../src/resourceAnalytics.js';
 import { uiDocs } from '../src/uiDocs.js';
@@ -90,9 +91,22 @@ it('restricts UI analytics to public paths and known actions, honoring privacy s
   }
 });
 
-it('serves the interactive landing demo and keeps agent navigation on its own page', async () => {
+it('links the Navii UI mark to the library and keeps the main site brand separate', async () => {
+  for (const path of ['/ui', '/ui/agents', '/ui/getting-started', '/ui/components/avatar', '/ui/templates/team-management']) {
+    const html = await body(path);
+    const nav = html.split('<nav class="top"')[1]!.split('</nav>')[0]!;
+    expect(nav).toContain(`<a class="brand" href="/ui">${uiLogo}</a>`);
+    expect(html.split(uiLogo)).toHaveLength(2);
+  }
+  const site = await body('/resources');
+  expect(site).toMatch(/<a class="brand" href="\/">\s*<img src="\/favicon.svg"/);
+  expect(site).not.toContain(uiLogo);
+});
+
+it('serves the rotating landing preview and keeps agent navigation on its own page', async () => {
   const home = await body('/ui');
   expect(home).toContain('id="ui-demo"');
+  expect(home).not.toContain('class="nav-builder"');
   expect(home).toContain('src="/playgrounds/uiHome.js"');
   expect(home).not.toContain('src="/playgrounds/ui.js"');
   const script = await app.request('/playgrounds/uiHome.js');
@@ -107,17 +121,27 @@ it('serves the interactive landing demo and keeps agent navigation on its own pa
   for (const removed of ['Try a page', 'Open full page', 'np-directory']) {
     expect(demo).not.toContain(removed);
   }
-  expect(home).toContain('aria-label="Navii UI"');
-  expect(home).toContain('Join the Navii.<br><span>Ship faster.</span>');
+  expect(home).not.toContain('class="ui-brand"');
+  expect(home).toContain('<h1>Join the <span class="crew"');
+  expect(home).toContain(' Navii.<br><span class="ship">Ship faster.</span>');
+  expect(home.match(/<picture>/g)).toHaveLength(3);
+  expect(home).toContain('class="agents"');
+  expect(home).toContain('href="/ui/getting-started">Get started</a>');
   expect(home).toContain('prefers-reduced-motion:no-preference');
   expect(home).toContain('href="/playgrounds/uiHome.css"');
   const styles = await body('/playgrounds/uiHome.css');
+  expect(styles).toMatch(/#ui-demo :is\(\.demo-page,\s*\.np-inbox-contacts,\s*\.np-inbox-log\)\s*\{\s*overflow:\s*clip/);
   expect(styles).toContain('Changa One');
   expect(styles).toContain('SIL OPEN FONT LICENSE');
+  const libraryStyles = await body('/playgrounds/ui.css');
+  expect(libraryStyles).toContain('Changa One');
+  expect(libraryStyles).toContain('SIL OPEN FONT LICENSE');
   for (const path of ['/ui/components/people-picker', '/ui/templates/project-board', '/ui/getting-started', '/ui/agents']) {
     const html = await body(path);
     expect(html).toContain('class="ui-action" href="/ui"');
     expect(html).not.toContain('src="/playgrounds/uiHome.js"');
+    expect(html).not.toContain('class="nav-builder"');
+    expect(html).toContain('popovertarget="nav-menu"');
   }
   expect(home).toContain('href="/ui/agents"');
   const agents = await body('/ui/agents');
@@ -150,10 +174,11 @@ it('keeps one back action and puts both browse cards after the setup example', a
     const nav = html.split('<nav class="ui-doclinks"')[1]!.split('</nav>')[0]!;
     expect(nav.match(/<a /g)).toHaveLength(1);
     expect(nav).toContain('href="/ui"');
+    expect(nav).toContain('</svg>Navii UI</a>');
     if (html.includes('id="library"')) {
       const header = html.split('<main id="library">')[1]!.split('</header>')[0]!;
       expect(header).toContain('aria-label="Navii UI"');
-      expect(header).toContain('<h1><svg');
+      expect(header).toContain('<h1>Components <span>&amp; pages</span></h1>');
       expect(header.match(/<a /g)).toHaveLength(1);
     }
     if (path !== '/ui/getting-started') {

@@ -1,8 +1,8 @@
 .preview-size { background:var(--bg-2); border-top:1px solid var(--line) }
 .preview-ruler { display:flex; gap:3px; align-items:center; padding:4px 16px; color:var(--muted) }
-.preview-ruler button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:40px; min-height:36px; border:0; border-radius:10px; background:none; padding:0 11px; font:550 13px Inter,system-ui,sans-serif; color:inherit; cursor:pointer }
+.preview-ruler button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:34px; min-height:32px; border:0; border-radius:10px; background:none; padding:0 8px; font:500 13px Inter,system-ui,sans-serif; color:inherit; cursor:pointer }
 .preview-ruler button:hover { color:var(--ink); background:white }
-.preview-ruler button[aria-pressed=true] { color:var(--accent-2); background:white; box-shadow:0 1px 3px #211e291a }
+.preview-ruler button[aria-pressed=true] { color:var(--ink); background:white; box-shadow:0 1px 3px #211e291a }
 .preview-ruler output { margin-left:auto; font-size:13px; font-weight:500; font-variant-numeric:tabular-nums; white-space:nowrap }
 .preview-ruler button:focus-visible,.preview-size :is(.stage,.preview-scroll):focus-visible { outline:2px solid var(--accent-2); outline-offset:-2px }
 .preview-scroll { overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin }
@@ -12,4 +12,8 @@
   .preview-ruler button { min-width:44px; min-height:44px; padding:0 }
   .preview-ruler button span { display:none }
   .preview-ruler output { font-size:12px }
+}
+
+@media (pointer:coarse) {
+  .preview-ruler button { min-width:44px; min-height:44px }
 }

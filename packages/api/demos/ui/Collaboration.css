@@ -1,30 +1,35 @@
-.nv-social { box-sizing:border-box; width:min(350px,100%); min-width:0; border:1px solid #e6e7eb; background:white; border-radius:20px; box-shadow:0 4px 14px #241b390a; padding:12px; color:#24202f; font:400 14px/1.45 Inter,system-ui,sans-serif; letter-spacing:-.015em; text-align:left }
+.nv-social { box-sizing:border-box; width:min(350px,100%); min-width:0; background:white; border-radius:24px; padding:14px; color:#211e29; font:400 15px/1.45 Inter,system-ui,sans-serif; letter-spacing:-.015em; text-align:left; box-shadow:0 0 0 1px #211e290a,0 3px 12px #211e2908 }
 .nv-social button,.nv-social input { border:none; color:inherit; font:inherit; background:none }
 .nv-social button { cursor:pointer }
 .nv-social :focus-visible { outline:2px solid #683be1; outline-offset:-2px }
 .nv-note,.nv-unread,.nv-social form,.nv-react,.nv-react button { display:flex; gap:10px; align-items:center }
-.nv-note { padding:9px 8px; border-radius:12px; overflow-wrap:anywhere }
+.nv-note { padding:9px 8px; border-radius:10px; overflow-wrap:anywhere }
 .nv-note > span:last-child { flex:1; min-width:0 }
-.nv-note strong { display:block; font-weight:600 }
+.nv-note strong { display:block; font-weight:500 }
 .nv-social[data-small=true] .nv-note strong { display:inline; margin-right:5px }
 .nv-log { max-height:174px; overflow:auto; scrollbar-width:thin; border-radius:10px }
-.nv-social form { border-radius:14px; background:#f5f4f8; padding:4px; margin-top:8px }
+.nv-social form { border-radius:10px; background:#f5f5f7; padding:4px; margin-top:8px }
 .nv-social input { min-width:0; flex:1; padding:0 8px; height:40px; border-radius:10px; font-size:16px }
-.nv-social form button { width:40px; height:40px; background:#683be1; color:white; border-radius:11px; font-size:22px; outline-color:#231052 }
+.nv-social form button { width:44px; height:44px; background:#683be1; color:white; border-radius:6px; font-size:20px; outline-color:#231052 }
 .nv-social form button:disabled { background:#e4e0eb; color:#655f71; cursor:default }
 .nv-react { gap:6px; flex-wrap:wrap; justify-content:center }
 .nv-note + .nv-react { margin-top:8px }
-.nv-react button { gap:5px; border:1px solid #ebe9ef; background:#faf9fc; border-radius:24px; padding:0 11px; min-height:42px; font-weight:550; font-variant-numeric:tabular-nums }
+.nv-react button { gap:5px; border:1px solid #ebe9ef; background:#faf9fc; border-radius:24px; padding:0 11px; min-height:44px; font-weight:500; font-variant-numeric:tabular-nums }
 .nv-react span { font-size:18px }
 .nv-react button[aria-pressed=true] { border-color:#875fea; background:#eee8ff; color:#5226bf }
-.nv-unread { padding:4px 8px 12px; font-weight:650; justify-content:space-between; flex-wrap:wrap }
-.nv-unread span { font-size:12px; font-weight:550; background:#f0ebff; color:#5127bf; padding:4px 9px; border-radius:20px }
+.nv-unread { font-size:20px; letter-spacing:-.035em; padding:4px 8px 12px; font-weight:500; justify-content:space-between; flex-wrap:wrap }
+.nv-unread span { font-size:13px; font-weight:500; letter-spacing:normal; background:#f5f5f7; color:#565261; padding:4px 9px; border-radius:20px }
 .nv-social button.nv-note { width:100%; text-align:left; min-height:46px; color:#595363 }
-.nv-social button[data-read=false] { background:#f7f4ff; color:#24202f }
-.nv-social button[data-read]::after { content:''; border-radius:50%; width:8px; height:8px }
+.nv-social button[data-read=false] { background:#f7f4ff; color:#211e29 }
+.nv-social button[data-read]::after { flex:none; content:''; border-radius:50%; width:8px; height:8px }
 .nv-social button[data-read=false]::after { background:#683be1 }
 .nv-social button.nv-note + button { margin-top:3px }
 .nv-social button.nv-note:hover,.nv-react button:hover { background:#ede8fb }
-.nv-social .nv-edit { margin-left:auto; min-height:42px; color:#5226bf; font-weight:550 }
+.nv-social .nv-edit { margin-left:auto; min-height:44px; color:#5226bf; font-weight:500 }
 .nv-note > strong,.nv-note > span:has(strong) { min-width:0; flex:1 }
 .nv-note small { color:#685f78 }
+
+.nv-react button { font-size:13px; min-width:44px }
+@media (pointer:fine) {
+  .nv-react button { min-height:34px; padding-block:4px }
+}

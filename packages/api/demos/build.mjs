@@ -58,6 +58,7 @@ await build({
 
 // Keep redistributed typeface and Three.js notices with their compiled assets.
 const notices = [
+  ['ui.css', ['demos/million/changaone-OFL.txt']],
   ['uiHome.css', ['demos/million/changaone-OFL.txt']],
   ['million.css', ['demos/million/changaone-OFL.txt', 'demos/million/nunito-OFL.txt']],
   ['million.js', ['node_modules/three/LICENSE']],

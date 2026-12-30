@@ -1,10 +1,8 @@
 .nw-rooms { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; margin:22px 0 18px }
-.nw-rooms > div { display:grid; gap:16px; padding:18px; border-radius:16px; border:1px solid #dce7ff; background:linear-gradient(#f0f6ff,white 72%) }
-.nw-rooms > div:nth-child(2) { background:linear-gradient(#f4efff,white 72%); border-color:#e8e0fa }
-.nw-rooms > div:nth-child(3) { background:linear-gradient(#e8fbf4,white 72%); border-color:#d6ece4 }
+.nw-rooms > div { display:grid; gap:16px; padding:18px; border-radius:16px; border:1px solid var(--nb-line); background:white }
 .nw-top,.nw-next,.nw-arrival { display:flex; align-items:center; justify-content:space-between; gap:8px }
-.nw-top { font-size:15px; font-weight:600; letter-spacing:-.025em }
-.nw-top span,.nw-next { font-size:13px; font-weight:450; color:#505666 }
+.nw-top { font-size:15px; font-weight:500; letter-spacing:-.025em }
+.nw-top span,.nw-next { font-size:15px; font-weight:400; color:var(--np-muted) }
 .nw-next { min-height:40px; border-top:1px solid var(--nb-line); padding-top:12px; justify-content:flex-start }
 .nw-waiting .nb-row { grid-template-columns:70px minmax(210px,2fr) 1.3fr 1fr 100px }
 .nw-pick { display:flex; flex-wrap:wrap; gap:6px }

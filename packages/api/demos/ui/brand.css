@@ -1,0 +1,36 @@
+@font-face {
+  font-family: 'Changa One';
+  src:url('../million/display.ttf') format('truetype');
+  font-display:swap;
+}
+:is(#ui-home .tile,.crew) img { display:block; height:auto; border-radius:50%; aspect-ratio:1 }
+.crew { display:inline-flex; vertical-align:-.09em; margin-inline:-.05em }
+.crew picture { border-radius:50%; width:.87em; border:max(2px,.04em) solid var(--bg); background:var(--bg) }
+.crew picture + picture { margin-left:-.22em }
+.crew img { width:100% }
+:root { --ui-outline:rgb(0 0 0 / 14%) }
+.agents {
+  display:inline-flex; align-items:center; gap:.2em;
+  color:#737373;
+}
+#ui-home .actions a:focus-visible { color:var(--accent-2) }
+#ui-home .actions a:has(.agents) { padding-inline:8px clamp(10px,2vw,16px) }
+#ui-home .actions .agents { gap:0; color:#51515a }
+#ui-home .actions .agents svg {
+  box-sizing:border-box; flex:none; width:26px; height:26px; padding:4px;
+  border-radius:50%; background:#eaeaec; box-shadow:0 0 0 2px var(--bg);
+}
+#ui-home .actions .agents svg + svg { margin-left:-5px }
+.agents svg { width:1.2em; height:1.2em }
+@media(prefers-reduced-motion:no-preference) {
+  @keyframes crew-float {
+    0%,65%,100% { transform:translateY(0) rotate(0) }
+    80% { transform:translateY(-8%) rotate(var(--tilt,6deg)) }
+  }
+  .crew picture { animation:crew-float 5.5s ease-in-out infinite }
+  .crew picture:nth-child(2) { --tilt:-5deg; animation-delay:-3.6s }
+  .crew picture:nth-child(3) { animation-delay:-1.8s }
+  .crew img { transition:transform .2s ease-out }
+  .crew picture:hover { z-index:1 }
+  .crew picture:hover img { transform:translateY(-6%) scale(1.12) }
+}
