@@ -1,0 +1,35 @@
+import { useEffect, useRef, useState } from 'react';
+import { Avatar } from '@/components/ui/avatar';
+import { useInitials } from '@/hooks/use-initials';
+import type { TeamMember } from '@/types/teams';
+import { memberImage } from './member-image';
+
+export function MemberAvatar({ member }: { member: TeamMember }) {
+    const image = useRef<HTMLImageElement>(null);
+    const [ready, setReady] = useState(false);
+    const getInitials = useInitials();
+    const { id, avatar } = member;
+    useEffect(
+        () => memberImage(image.current!, id, avatar, setReady),
+        [id, avatar],
+    );
+
+    return (
+        <Avatar className="h-10 w-10">
+            <img
+                ref={image}
+                hidden={!ready}
+                alt=""
+                className="size-full object-cover"
+            />
+            {!ready && (
+                <span
+                    className="flex size-full items-center justify-center bg-muted"
+                    aria-hidden="true"
+                >
+                    {getInitials(member.name)}
+                </span>
+            )}
+        </Avatar>
+    );
+}

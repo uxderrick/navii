@@ -1,0 +1,36 @@
+// Run on the client. Return cleanup so a late import cannot replace a new photo.
+export function memberImage(
+    image: HTMLImageElement,
+    id: number,
+    photo: string | null | undefined,
+    setReady: (ready: boolean) => void,
+) {
+    let active = true;
+    setReady(false);
+
+    async function mascot() {
+        // A blocked data URL must leave the initials in place, never retry.
+        image.onerror = null;
+        try {
+            const { createAvatar } = await import('@usenavii/core');
+            if (!active) return;
+            const svg = createAvatar(String(id), { packs: ['office-bright'] });
+            image.src =
+                'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        } catch {
+            // Offline chunk or rendering failure. Keep the original initials.
+        }
+    }
+
+    image.onload = () => setReady(true);
+    image.onerror = mascot;
+    if (photo?.trim()) image.src = photo;
+    else void mascot();
+
+    return () => {
+        active = false;
+        image.onload = null;
+        image.onerror = null;
+        image.removeAttribute('src');
+    };
+}

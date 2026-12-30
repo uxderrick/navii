@@ -1,0 +1,21 @@
+<script lang="ts">
+    import { Avatar } from '@/components/ui/avatar';
+    import { getInitials } from '@/lib/initials';
+    import type { TeamMember } from '@/types/teams';
+    import { memberImage } from './member-image';
+
+    let { member }: { member: TeamMember } = $props();
+    let image: HTMLImageElement;
+    let ready = $state(false);
+
+    $effect(() => memberImage(image, member.id, member.avatar, (loaded) => { ready = loaded; }));
+</script>
+
+<Avatar class="h-10 w-10">
+    <img bind:this={image} hidden={!ready} alt="" class="size-full object-cover" />
+    {#if !ready}
+        <span class="flex size-full items-center justify-center bg-muted" aria-hidden="true">
+            {getInitials(member.name)}
+        </span>
+    {/if}
+</Avatar>

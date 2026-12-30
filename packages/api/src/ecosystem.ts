@@ -1,3 +1,4 @@
+import { laravelTeamsHtml } from './laravelTeams.js';
 import { starters } from './starterGuides.js';
 import { createAvatar, type AvatarOptions } from '@usenavii/core';
 import { codeStyles, copyScript } from './codeBlock.js';
@@ -109,14 +110,15 @@ function playground(name: Demo, title: string, description: string, hasGuide = t
     <script defer src="/playgrounds/${name}.js"></script>`;
 }
 
-export async function starterHtml(name: keyof typeof starters) {
+export async function starterHtml(name: keyof typeof starters, kit?: string) {
   const guide = starters[name];
   const sdk = name === 'nuxt-ui' ? 'vue' : 'react';
   return page(guide.title, guide.description, `
     ${playground(name, guide.hero, guide.description)}
     <p class="center">Independent example for <a href="https://github.com/${guide.repo}">${guide.title}</a>. No official affiliation.</p>
-    <section id="install" class="guide">
-      <h2>Add Navii to your app</h2>
+    ${name === 'laravel' ? await laravelTeamsHtml(kit) : ''}
+    <section id="${name === 'laravel' ? 'profile' : 'install'}" class="guide">
+      <h2>${name === 'laravel' ? 'React account menu' : 'Add Navii to your app'}</h2>
       ${await codeBlock(`npm install @usenavii/${sdk}`, 'bash')}
       <h3>Keep the uploaded photo</h3>
       <p>${guide.intro}</p>
@@ -287,7 +289,7 @@ export function integrationsHtml() {
       <a id="laravel" href="/laravel">
         ${cardArt('laravel.svg', ['ama', 'pilot', 'designer', 'james'])}
         <h2>Laravel</h2>
-        <p>Replace initials in the React starter kit with a mascot for each account.</p>
+        <p>Give team members a portrait in React, Vue or Svelte.</p>
       </a>
       <a id="filament" href="/filament">
         ${cardArt('filament.svg', ['developer', 'teacher', 'pilot', 'nurse'])}
@@ -432,7 +434,7 @@ main > .catalog { margin-top:34px; align-items:start; gap:34px 24px }
 #playground :focus-visible { outline:3px solid var(--accent); outline-offset:3px }
 #playground p { margin:0 }
 #playground .bar { justify-content:flex-start }
-.guide { max-width:800px; margin-inline:auto }
+.guide { overflow-wrap:anywhere; max-width:800px; margin-inline:auto }
 .guide:has(.choices) h2,.namespace h2 { font-size:clamp(28px,4vw,40px) }
 .guide h3 { margin-top:36px }
 .guide [data-demo] h3 { margin-top:32px; font-size:clamp(21px,3vw,26px) }
@@ -448,8 +450,8 @@ main > section + p.center { margin-top:48px }
   #playground * { animation:none !important; transition:none !important }
 }
 .choices { display:flex; gap:6px; margin:24px 0 18px }
-.choices button { font-size:14px; min-height:44px; padding:6px 16px }
-.choices [aria-pressed=true] { color:white; background:var(--ink); border-color:var(--ink) }
+.choices button,.choices a.pill { font-size:14px; min-height:44px; padding:6px 16px }
+.choices [aria-pressed=true],.choices a[aria-current=page] { color:white; background:var(--ink); border-color:var(--ink) }
 small { color:var(--muted); display:block }
 main > .namespace { margin-top:48px; border-top:1px solid var(--line); padding-top:40px }
 .links { grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr)); gap:12px }
@@ -466,7 +468,7 @@ main > .namespace { margin-top:48px; border-top:1px solid var(--line); padding-t
   .art { width:min(92%,450px) }
   .scene { margin-bottom:18px }
   .scene img,.scene b { max-width:104px }
-  .choices button { font-size:clamp(12px,3.4vw,14px); padding:6px 4px; flex:auto }
+  .choices button,.choices a.pill { font-size:clamp(12px,3.4vw,14px); padding:6px 4px; flex:auto }
   .pill { font-size:14px; padding:0 15px; min-height:48px }
   .links { grid-template-columns:1fr 1fr }
   .links a { padding:14px 10px; font-size:14px }
