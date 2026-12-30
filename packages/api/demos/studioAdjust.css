@@ -1,0 +1,140 @@
+.studio #Adjust {
+  .tune + .tune {
+    margin-top: 8px;
+  }
+  .readout,
+  .rail {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .readout {
+    height: 29px;
+  }
+  label {
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.035em;
+  }
+  .restore,
+  .pick {
+    height: 30px;
+    color: var(--purple);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .restore:disabled {
+    color: var(--muted);
+  }
+  .restore svg {
+    width: 15px;
+    height: 15px;
+  }
+  .rail {
+    gap: 10px;
+  }
+  .rail button {
+    width: 42px;
+    height: 40px;
+    flex: none;
+    border-radius: 14px;
+    background: var(--soft);
+  }
+  .rail svg {
+    width: 23px;
+    height: 23px;
+  }
+  .rail button:enabled:hover {
+    background: #eee8ff;
+  }
+  .rail:has(:disabled[type='range']) {
+    opacity: 0.48;
+  }
+  input {
+    --track: linear-gradient(to right, var(--purple) var(--progress), #e9e5ef var(--progress));
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    margin: 0;
+    min-width: 0;
+    flex: 1;
+    height: 40px;
+    cursor: grab;
+    border-radius: 12px;
+  }
+  input:disabled {
+    cursor: default;
+  }
+  input:active {
+    cursor: grabbing;
+  }
+  input:focus-visible {
+    outline: 2px solid var(--purple);
+    outline-offset: 1px;
+  }
+  input::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 8px;
+    background: var(--track);
+  }
+  input::-moz-range-track {
+    height: 8px;
+    border-radius: 8px;
+    background: var(--track);
+  }
+  input::-webkit-slider-thumb {
+    margin-top: -8px;
+    -webkit-appearance: none;
+    width: 24px;
+    height: 24px;
+    border: 5px solid var(--purple);
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 0 0 2px var(--bg);
+  }
+  input::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 5px solid var(--purple);
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 0 0 2px var(--bg);
+  }
+  @supports (color: hsl(from red h s l)) {
+    [data-control='hueShift'] {
+      --start: hsl(from var(--tone) calc(h - 30) s l);
+      --end: hsl(from var(--tone) calc(h + 30) s l);
+      input {
+        --track: linear-gradient(to right, var(--start), var(--tone), var(--end));
+      }
+      .less {
+        color: var(--start);
+      }
+      .more-value {
+        color: var(--end);
+      }
+    }
+  }
+  @media (max-width: 740px) {
+    .tune + .tune {
+      margin-top: 1px;
+    }
+    .readout {
+      height: 23px;
+    }
+    label {
+      font-size: 15px;
+    }
+    .restore,
+    .pick {
+      font-size: 13px;
+    }
+    .rail button {
+      width: 36px;
+      height: 34px;
+    }
+    input {
+      height: 36px;
+    }
+  }
+}
