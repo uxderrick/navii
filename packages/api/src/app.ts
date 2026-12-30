@@ -456,6 +456,13 @@ export function createApp(options: AppOptions = {}) {
 
   // ── SEO / icons ──────────────────────────────────────────────────────────
 
+  for (const file of ['navii-harbour.webp', 'navii-harbour-mobile.webp', 'navii-harbour-tablet.webp']) {
+    app.get('/' + file, async c => {
+      const image = await readFile(new URL('../public/' + file, import.meta.url));
+      return c.body(image, 200, { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=86400' });
+    });
+  }
+
   app.get('/favicon.svg', (c) => {
     const svg = createAvatar('navii', { size: 64 });
     return new Response(svg, {

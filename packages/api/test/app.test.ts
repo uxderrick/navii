@@ -23,6 +23,29 @@ afterEach(() => {
 });
 
 describe('api', () => {
+  it('loads the harbour lazily and keeps each responsive image within its transfer budget', async () => {
+    for (const path of ['/', '/ui']) {
+      const html = await (await get(path)).text();
+      const footer = html.match(/<footer[^>]*>([\s\S]*?)<\/footer>/)?.[1] ?? '';
+      expect(footer).toMatch(/<img[^>]+src="\/navii-harbour.webp"[^>]+loading="lazy"/);
+      expect(footer).toContain('srcset="/navii-harbour-mobile.webp"');
+      expect(footer).toContain('srcset="/navii-harbour-tablet.webp"');
+    }
+    for (const [path, limit] of [
+      ['/navii-harbour-mobile.webp', 60000],
+      ['/navii-harbour-tablet.webp', 90000],
+      ['/navii-harbour.webp', 125000],
+    ] as const) {
+      const response = await get(path);
+      expect(response.status).toBe(200);
+      expect(response.headers.get('content-type')).toBe('image/webp');
+      expect(response.headers.get('cache-control')).toContain('max-age=86400');
+      const image = Buffer.from(await response.arrayBuffer());
+      expect(image.toString('ascii', 8, 12)).toBe('WEBP');
+      expect(image.byteLength, path).toBeLessThan(limit);
+    }
+  });
+
   it('keeps release headlines readable and the full Builder link in the article', async () => {
     for (const path of ['/blog', '/blog/v0.31.0']) {
       const html = await (await get(path)).text();

@@ -124,7 +124,11 @@ it('serves the rotating landing preview and keeps agent navigation on its own pa
   expect(home).not.toContain('class="ui-brand"');
   expect(home).toContain('<h1>Join the <span class="crew"');
   expect(home).toContain(' Navii.<br><span class="ship">Ship faster.</span>');
-  expect(home.match(/<picture>/g)).toHaveLength(3);
+  const heading = home.match(/<h1>.*?<\/h1>/s)?.[0];
+  const footer = home.match(/<footer\b.*?<\/footer>/s)?.[0];
+  expect(heading?.match(/<picture>/g)).toHaveLength(3);
+  expect(footer?.match(/<picture>/g)).toHaveLength(1);
+  expect(footer).toContain('/navii-harbour.webp');
   expect(home).toContain('class="agents"');
   expect(home).toContain('href="/ui/getting-started">Get started</a>');
   expect(home).toContain('prefers-reduced-motion:no-preference');
