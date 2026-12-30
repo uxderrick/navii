@@ -5,6 +5,21 @@ export function embed(base, path) {
   return { url, html: '<img src="' + url.replaceAll('&', '&amp;') + '" alt="Avatar" />' };
 }
 
+export function snippet(tab, { path, seed, options, spec }, base) {
+  const { url, html } = embed(base, path);
+  if (tab === 'url') return url;
+  if (tab === 'html') return html;
+  const method = spec ? 'build' : 'createAvatar';
+  const args = JSON.stringify(spec ?? seed, null, 2) + ', ' + JSON.stringify(options, null, 2);
+  const ts = `import { ${method} } from '@usenavii/core'\n\nconst svg = ${method}(${args})`;
+  if (tab === 'ts') return ts;
+  const imports = spec ? ts : "import { Navii } from '@usenavii/react'";
+  const element = spec
+    ? '<img alt="Avatar" src={"data:image/svg+xml," + encodeURIComponent(svg)} />'
+    : `<Navii seed={${JSON.stringify(seed)}} {...${JSON.stringify(options, null, 2).replaceAll('\n', '\n  ')}} />`;
+  return `${imports}\n\nexport default function Avatar() {\n  return ${element}\n}`;
+}
+
 export function copyValue(format, state, base) {
   const { svg, path } = avatar(['figma', 'png'].includes(format) ? { ...state, animated: false } : state);
   return embed(base, path)[format] ?? svg;
