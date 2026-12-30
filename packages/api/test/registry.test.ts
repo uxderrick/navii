@@ -70,7 +70,7 @@ it('links the working install commands, docs, partner contact and sitemap', asyn
     const html = await response.text();
     expect(html).toContain('No official affiliation');
     expect(html).toContain('@usenavii/react');
-    expect(html.match(/data-code-block>/g)).toHaveLength(2);
+    expect(html.match(/data-code-block>/g)).toHaveLength(slug === 'laravel' ? 7 : 2);
     return [slug, html] as const;
   }));
   const examples = profiles.map(([, html]) => snippets(html).join('\n'));
@@ -120,4 +120,23 @@ it('links the working install commands, docs, partner contact and sitemap', asyn
     expect(sitemap).toContain('https://navii.dev' + path);
     expect(page + directory).toContain('href="' + path + '"');
   }
+});
+
+it.each([
+  ['react', 'member-avatar.tsx', 'edit.tsx', '<MemberAvatar member={member} />'],
+  ['vue', 'MemberAvatar.vue', 'Edit.vue', '<MemberAvatar :member="member" />'],
+  ['svelte', 'MemberAvatar.svelte', 'Edit.svelte', '<MemberAvatar member={member} />'],
+  ['unknown', 'member-avatar.tsx', 'edit.tsx', '<MemberAvatar member={member} />'],
+])('serves a copyable Laravel Teams recipe for %s', async (kit, file, page, row) => {
+  const html = await (await app.request('/laravel?kit=' + kit)).text();
+  const selected = kit === 'unknown' ? 'react' : kit;
+  expect(html).toContain(`href="/laravel?kit=${selected}#install" aria-current="page"`);
+  expect(html).toContain(`<h3>Update ${page}</h3>`);
+  expect(html).toContain('Restore initials');
+  const blocks = snippets(html).map(block => block.trim());
+  expect(blocks[0]).toBe('npm install --save-exact @usenavii/core@0.34.1');
+  expect(blocks[1]).toContain("await import('@usenavii/core')");
+  expect(blocks[2]).toContain('memberImage');
+  expect(blocks[3]).toContain(selected === 'react' ? '{ MemberAvatar } from \'./member-avatar\'' : `MemberAvatar from './${file}'`);
+  expect(blocks[4]).toBe(row);
 });

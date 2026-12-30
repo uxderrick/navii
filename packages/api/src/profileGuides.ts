@@ -11,10 +11,10 @@ const photo = `function Photo({ id, src }: { id: string; src?: string }) {
 
 export const profileGuides = {
   laravel: {
-    title: 'Laravel React Starter Kit',
+    title: 'Laravel Teams starter kits',
     hero: 'Navii for <em>Laravel</em>',
     description: 'Two people, the same initials. Switch accounts to see who’s who.',
-    repo: 'laravel/react-starter-kit',
+    repo: 'laravel/maestro/tree/49dfe558db9ff341deb1b06f6b99eafa72a7323b/kits/Inertia/Teams',
     intro: 'In resources/js/components/user-info.tsx, replace the Avatar block with this component. Keep the name and email beside it. Remove the unused useInitials import and call.',
     usage: `import { Navii } from "@usenavii/react"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"

@@ -1,0 +1,40 @@
+<script setup lang="ts">
+import { ref, watchEffect } from 'vue';
+import { Avatar } from '@/components/ui/avatar';
+import { useInitials } from '@/composables/useInitials';
+import type { TeamMember } from '@/types/teams';
+import { memberImage } from './member-image';
+
+const props = defineProps<{ member: TeamMember }>();
+const { getInitials } = useInitials();
+const image = ref<HTMLImageElement | null>(null);
+const ready = ref(false);
+
+watchEffect((cleanup) => {
+    if (!image.value) return;
+    const { id, avatar } = props.member;
+    cleanup(
+        memberImage(image.value, id, avatar, (loaded) => {
+            ready.value = loaded;
+        }),
+    );
+});
+</script>
+
+<template>
+    <Avatar class="h-10 w-10">
+        <img
+            ref="image"
+            :hidden="!ready"
+            alt=""
+            class="size-full object-cover"
+        />
+        <span
+            v-if="!ready"
+            class="flex size-full items-center justify-center bg-muted"
+            aria-hidden="true"
+        >
+            {{ getInitials(member.name) }}
+        </span>
+    </Avatar>
+</template>
