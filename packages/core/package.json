@@ -1,6 +1,6 @@
 {
   "name": "@usenavii/core",
-  "version": "0.34.0",
+  "version": "0.34.1",
   "description": "Generate deterministic SVG avatars offline from a user ID. Keep the same face across 56 professions.",
   "type": "module",
   "main": "./dist/index.cjs",

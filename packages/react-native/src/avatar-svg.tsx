@@ -40,9 +40,13 @@ const avatarTags = new Set([
 const ignoredTags = new Set(['filter', 'style', 'title']);
 
 export function AvatarSvg({ animated, seed, ...props }: AvatarSvgProps) {
-  return animated && seed !== undefined && Platform.OS !== 'web' && props.src.includes('<style>')
-    ? <AnimatedAvatarSvg {...props} seed={seed} />
-    : <SvgRoot {...props} />;
+  if (animated && seed !== undefined && Platform.OS !== 'web' && props.src.includes('<style>')) {
+    return <AnimatedAvatarSvg {...props} seed={seed} />;
+  }
+
+  // The static adapter turns indentation into text children, which react-native-svg reads as black stops.
+  const src = props.src.replace(/>\s+(?=<(?:stop\b|\/radialGradient>))/g, '>');
+  return <SvgRoot {...props} src={src} />;
 }
 
 function useSystemReducedMotion(): boolean {
