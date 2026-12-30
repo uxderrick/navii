@@ -12,6 +12,13 @@ const kits = [
     keywords: 'component library auto layout presence indicators profiles groups light dark ui',
   },
   {
+    title: 'People Components',
+    cover: 'people-components.png',
+    url: 'https://www.figma.com/community/file/1720019647368250510/navii-people-components',
+    example: 'Build a people picker, assign tasks and invite teammates with 18 light and dark variants.',
+    keywords: 'component library auto layout profile cards account menu member rows assignee invitation field team settings',
+  },
+  {
     title: 'People Kit',
     cover: 'people.png',
     url: 'https://www.figma.com/community/file/1719825594195339087/navii-people-kit-50-profession-avatars',

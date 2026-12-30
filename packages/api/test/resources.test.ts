@@ -14,6 +14,7 @@ it('links the published kits to Community, with search and reuse terms', async (
   expect(html).toContain('Build a team directory with 50 profession avatars');
   expect(html.match(/class="kit" href="https:\/\/www\.figma\.com\/community\/file\/[^"]+"/g)).toEqual([
     'class="kit" href="https://www.figma.com/community/file/1719911706263707620/navii-avatar-components"',
+    'class="kit" href="https://www.figma.com/community/file/1720019647368250510/navii-people-components"',
     'class="kit" href="https://www.figma.com/community/file/1719825594195339087/navii-people-kit-50-profession-avatars"',
     'class="kit" href="https://www.figma.com/community/file/1719832059313671009/navii-healthcare-avatar-kit"',
     'class="kit" href="https://www.figma.com/community/file/1719841311796624254/navii-education-avatar-kit"',
@@ -33,7 +34,7 @@ it('links the published kits to Community, with search and reuse terms', async (
 it('serves the full-size PNG previews and rejects unknown files', async () => {
   const html = await (await app.request('/resources')).text();
   const covers = [
-    'avatar-components', 'people', 'healthcare', 'education', 'fintech', 'ecommerce', 'tech',
+    'avatar-components', 'people-components', 'people', 'healthcare', 'education', 'fintech', 'ecommerce', 'tech',
     'creatives', 'home-services', 'real-estate', 'travel',
   ];
   for (const file of covers) {
