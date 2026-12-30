@@ -12,6 +12,7 @@ it('serves crawlable HTML with consistent metadata across the public sitemap', a
   const guides = urls.filter(url => url.startsWith(site + '/resources/figma/'));
   expect(guides).toHaveLength(15);
   const titles = new Set<string>();
+  const previews = new Set<string>();
   for (const url of urls) {
     const path = new URL(url).pathname;
     const response = await app.request(path + '?utm_source=x');
@@ -21,7 +22,14 @@ it('serves crawlable HTML with consistent metadata across the public sitemap', a
     expect(head.match(/<title>[^<]+<\/title>/g), path).toHaveLength(1);
     expect(head.match(/name="description" content="[^"]+"/g), path).toHaveLength(1);
     expect(head.match(/rel="canonical" href="[^"]+"/g), path).toEqual(['rel="canonical" href="' + url + '"']);
-    expect(head.includes('property="og:image"'), path).toBe(true);
+    const preview = head.match(/property="og:image" content="(https:[^"]+)"/)?.[1];
+    expect(preview, path).toBeTruthy();
+    expect(head, path).toContain(`name="twitter:image" content="${preview}"`);
+    const alt = head.match(/property="og:image:alt" content="([^"]+)"/)?.[1];
+    expect(alt, path).toBeTruthy();
+    expect(head, path).toContain(`name="twitter:image:alt" content="${alt}"`);
+    expect(previews.has(preview!), path).toBe(false);
+    previews.add(preview!);
     expect(head.includes('noindex'), path).toBe(false);
     expect(html.match(/<h1[ >]/g), path).toHaveLength(1);
     if (!guides.includes(url)) continue;
@@ -39,3 +47,48 @@ it('serves crawlable HTML with consistent metadata across the public sitemap', a
   expect(titles.size).toBe(guides.length);
   expect((await app.request('/resources/figma/unknown')).status).toBe(404);
 }, 30000);
+
+it('shares distinct 1200×630 cards for the galleries and their guides', async () => {
+  const images = new Set<string>();
+  for (const [path, file] of [
+    ['/packs', 'packs'], ['/professions', 'professions'],
+    ['/docs/packs', 'packs-guide'], ['/docs/professions', 'professions-guide'],
+  ] as const) {
+    const head = (await (await app.request(path)).text()).split('</head>')[0]!;
+    const url = site + '/og/' + file + '.png';
+    expect(head).toContain(`property="og:image" content="${url}"`);
+    expect(head).toContain(`name="twitter:image" content="${url}"`);
+    const alt = head.match(/property="og:image:alt" content="([^"]+)"/)?.[1];
+    expect(alt).toBeTruthy();
+    expect(head).toContain(`name="twitter:image:alt" content="${alt}"`);
+    const response = await app.request(url);
+    expect(response.headers.get('content-type')).toBe('image/png');
+    const png = Buffer.from(await response.arrayBuffer());
+    expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+    images.add(png.toString('base64'));
+  }
+  expect(images.size).toBe(4);
+  expect((await app.request('/og/unknown.png')).status).toBe(404);
+  expect(await (await app.request('/integrations')).text()).toContain(site + '/og/integrations.png');
+});
+
+it('renders real social images and rejects unlisted card names', async () => {
+  for (const path of ['/og.png', '/og/nextjs.png', '/og/docs-sdk-react-native.png', '/og/blog/v0.34.0.png?v=2']) {
+    const response = await app.request(path);
+    expect(response.headers.get('content-type'), path).toBe('image/png');
+    const png = Buffer.from(await response.arrayBuffer());
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)], path).toEqual([1200, 630]);
+  }
+  for (const path of ['/og/unknown.png', '/og/docs-missing.png', '/og/home.svg', '/og/docs-packs.png']) {
+    expect((await app.request(path)).status, path).toBe(404);
+  }
+}, 30000);
+
+it('gives unlisted demos cards independent of user parameters', async () => {
+  for (const name of ['million', 'gallery', 'accra-packs', 'nairobi-packs', 'lagos-packs', 'command-center-packs']) {
+    const html = await (await app.request('/' + name + '?prefix=custom')).text();
+    expect(html).toContain(`property="og:image" content="${site}/og/${name}.png"`);
+    expect(html).toContain(`name="twitter:image" content="${site}/og/${name}.png"`);
+  }
+});
