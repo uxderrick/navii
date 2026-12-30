@@ -251,7 +251,7 @@ export function createApp(options: AppOptions = {}) {
   app.get('/supabase', async c => c.html(await starterHtml('supabase')));
   app.get('/playgrounds/:file', async c => {
     const file = c.req.param('file');
-    if (file !== 'mockUsers.js' && !/^(peoplePicker|shadcn|framer|makerkit|nextjs|supabase|better-auth|nuxt-ui|laravel|clerk|appwrite|filament|lovable-v0|million)\.(js|css)$/.test(file)) return c.text('not found', 404);
+    if (file !== 'mockUsers.js' && !/^(studio|peoplePicker|shadcn|framer|makerkit|nextjs|supabase|better-auth|nuxt-ui|laravel|clerk|appwrite|filament|lovable-v0|million)\.(js|css)$/.test(file)) return c.text('not found', 404);
     const asset = new URL('../dist/playgrounds/' + file, import.meta.url);
     const type = file.endsWith('.css') ? 'text/css' : 'text/javascript';
     return c.body(await readFile(asset), 200, { 'content-type': type + '; charset=utf-8' });
