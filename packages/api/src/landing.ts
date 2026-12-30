@@ -61,6 +61,22 @@ const tiles = cast.map(([seed, x, y, width, angle]) => {
     <img src="${src}" alt="${label}" width="240" height="240"></a>`;
 }).join('');
 
+const packSamples = ['accra-gallery', 'pastel', 'neon'];
+const jobSamples: [Profession, string][] = [
+  ['doctor', 'Jo'], ['developer', 'Pip'], ['chef', 'Milo'],
+  ['pilot', 'Bea'], ['artist', 'Ben'], ['photographer', 'Odi'],
+];
+
+function gallerySample(route: 'packs' | 'professions', id: string, seed: string) {
+  const pack = route === 'packs';
+  const label = pack ? BUILT_IN_PACKS.find(p => p.id === id)?.name : id[0]!.toUpperCase() + id.slice(1);
+  const params = pack ? 'packs=' + id : 'job=' + id + '&amp;identity=classic';
+  return `<a href="/builder#${route}/${id}?seed=${seed}" aria-label="Customize ${label} in Builder">
+    <img src="/avatar/${seed}.svg?${params}&amp;size=320" width="320" height="320" loading="lazy" alt="">
+    <span>${label}</span>
+  </a>`;
+}
+
 const pluginLink = '<a class="secondary" href="/figma" target="_blank" rel="noopener">Get Figma Plugin ↗</a>';
 const actions = `<div class="hero-ctas">
   <a class="primary" href="/docs/quickstart">Install Navii →</a>
@@ -221,9 +237,31 @@ ${siteFooterStyles}
   #avatar-name { background: transparent; flex: 1; min-width: 0; padding: 0 18px; border: none; color: inherit; }
   .generator button { font: inherit; font-weight: 600; cursor: pointer; }
   #shuffle { padding: 0 30px; border-radius: 32px; font-size: 18px; }
-  .browse-links { display:flex; justify-content:center; gap:24px; margin-top:16px; font-size:14px; font-weight:600 }
-  .browse-links a { color:var(--accent); padding:10px 0; text-decoration:none }
-  .browse-links a:hover { text-decoration:underline }
+  .gallery-art {
+    display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: center;
+    width: 100%; max-width: 580px; justify-self: center; container-type: inline-size;
+  }
+  .gallery-art a {
+    display: grid; justify-items: center; font-size: clamp(12px, 3.2cqw, 16px);
+    font-weight: 600; letter-spacing: -.025em; border-radius: 16px;
+  }
+  .gallery-art a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .gallery-art img { display: block; width: 100%; height: auto; border-radius: 20%; }
+  .pack-art { padding: 6% 3%; gap: 2%; }
+  .pack-art a { padding: 5% 5% 9%; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 4cqw; }
+  .pack-art a:first-child { transform: rotate(-9deg); background: #fff0cc; }
+  .pack-art a:nth-child(2) { transform: translateY(-9%); z-index: 1; background: #efe9ff; }
+  .pack-art a:last-child { transform: rotate(9deg); background: #def6ef; }
+  .job-art { background: #e5f7f1; border-radius: 32px; padding: 4% 3%; row-gap: 16px; }
+  .job-art img { width: 80%; }
+  @media (min-width: 1001px) {
+    #job-gallery { grid-template-columns: 1.15fr 1fr; }
+    .job-art { grid-row: 1; grid-column: 1; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .gallery-art img { transition: transform .2s ease; }
+    .gallery-art a:is(:hover,:focus-visible) img { transform: translateY(-4px) rotate(-4deg); }
+  }
   .controls { display: flex; gap: 10px; justify-content: center; align-items: center; margin-top: 24px; }
   .controls > * { height: var(--control-height); border-radius: 48px; display: inline-flex; align-items: center; justify-content: center; }
   #copy-avatar { background: var(--bg-3); color: var(--ink); border: none; padding: 0; flex: 0 0 var(--control-height); }
@@ -662,7 +700,6 @@ ${siteNav()}
           </svg>
         </button>
       </div>
-      <div class="browse-links"><a href="/packs">Browse packs →</a><a href="/professions">Professions →</a></div>
     </div>
   </header>
   <section id="trusted" aria-labelledby="trusted-title">
@@ -797,6 +834,30 @@ ${siteNav()}
 
   <hr class="rule" />
 
+  <section class="feature" id="pack-gallery" aria-labelledby="pack-title">
+    <div>
+      <h2 id="pack-title">Avatar packs</h2>
+      <p>Give your whole team a shared look, from the colors of Accra to the glow of Neon.</p>
+      <div class="hero-ctas"><a class="secondary" data-gallery href="/packs">Explore all ${BUILT_IN_PACKS.length} packs →</a></div>
+    </div>
+    <div class="gallery-art pack-art">
+      ${packSamples.map(id => gallerySample('packs', id, 'Aria')).join('')}
+    </div>
+  </section>
+  <hr class="rule" />
+
+  <section class="feature" id="job-gallery" aria-labelledby="job-title">
+    <div>
+      <h2 id="job-title">Professions</h2>
+      <p>From a chef’s hat to a pilot’s cap, give each person the gear that fits their job.</p>
+      <div class="hero-ctas"><a class="secondary" data-gallery href="/professions">Explore all ${PROFESSION_IDS.length} professions →</a></div>
+    </div>
+    <div class="gallery-art job-art">
+      ${jobSamples.map(([job, seed]) => gallerySample('professions', job, seed)).join('')}
+    </div>
+  </section>
+  <hr class="rule" />
+
   <section class="feature" id="figma">
     <div>
       <h2>In Figma</h2>
@@ -869,7 +930,7 @@ ${copyScript}
     mascot.alt = (style.value || 'Classic').replaceAll('-', ' ') + ' avatar for ' + seed;
     const settings = new URLSearchParams({ seed, identity: 'classic' });
     if (!motion.matches) settings.set('animated', '1');
-    document.querySelectorAll('.browse-links a').forEach(a => a.hash = new URLSearchParams({seed}));
+    document.querySelectorAll('[data-gallery]').forEach(a => a.hash = new URLSearchParams({seed}));
     document.querySelectorAll('[data-builder]').forEach(link => {
       link.href = isJob ? '/builder#professions/' + style.value + '?' + settings : style.value ? '/builder#packs/' + style.value + '?' + settings : '/builder';
     });
