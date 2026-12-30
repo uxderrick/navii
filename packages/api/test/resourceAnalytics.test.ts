@@ -8,14 +8,15 @@ const paths = ['/resources/figma/people-components', '/resources', '/tools/mock-
 const code = resourceAnalytics.replace('<script id="resource-metrics">', '').replace('</script>', '');
 const app = createApp();
 
-function simulate(path: string, settings: Record<string, unknown> = {}, host = 'https://navii.dev') {
+function simulate(path: string, settings: Record<string, unknown> = {}, host = 'https://navii.dev',
+  referrer = 'https://www.linkedin.com/in/private?email=secret') {
   const location = new URL(path, host);
   const track = vi.fn();
   const append = vi.fn();
   const tracker = { dataset: {}, onload: () => {} };
   const link = Object.assign(new EventTarget(), { dataset: { resource: 'people-components' } });
   const document = Object.assign(new EventTarget(), {
-    title: 'Navii', referrer: 'https://www.linkedin.com/in/private?email=secret',
+    title: 'Navii', referrer,
     head: { append }, createElement: () => tracker,
     querySelectorAll: (selector: string) => selector === (path.startsWith('/resources/figma/') ? 'main a.open[data-resource]' : '.kits a[data-resource]') ? [link] : [],
   });
@@ -41,6 +42,39 @@ it.each(paths)('serves one guarded tracker on %s with a single sanitized view', 
     referrer: 'https://linkedin.com',
     url: 'https://navii.dev' + path + '?utm_source=x&utm_medium=organic_social&utm_campaign=navii_resources',
   }]]);
+});
+
+it.each([
+  ['devto', 'dev.to', 'dev.to'],
+  ['reddit', 'old.reddit.com', 'reddit.com'],
+  ['hackernews', 'news.ycombinator.com', 'news.ycombinator.com'],
+])('keeps %s attribution on the view and both export events', (source, host, domain) => {
+  const path = '/tools/mock-users?utm_source=' + source + '&utm_medium=referral&utm_campaign=navii_resources&utm_content=mock_users';
+  const { track, tracker, emit } = simulate(path + '&q=secret#private', {}, undefined, 'https://' + host + '/private?user=secret');
+  emit('mock_copy', 'json');
+  tracker.onload();
+  emit('mock_download', 'csv');
+  expect(track.mock.calls.map(([event]) => event.name)).toEqual([undefined, 'mock_copy', 'mock_download']);
+  for (const [event] of track.mock.calls) {
+    expect(event.url).toBe('https://navii.dev' + path);
+    expect(event.referrer).toBe('https://' + domain);
+  }
+  expect(JSON.stringify(track.mock.calls)).not.toMatch(/secret|private/);
+});
+
+it.each([
+  ['', '?utm_source=devto', '', '?utm_source=devto'],
+  ['https://www.reddit.com/r/example', '', 'https://reddit.com', ''],
+  ['https://news.ycombinator.com.evil.example', '?utm_source=unknown', '', ''],
+  ['https://notdev.to', '?utm_source=devto.example', '', ''],
+  ['https://ycombinator.com', '', '', ''],
+  ['http://reddit.com', '', '', ''],
+])('checks referrer %s independently of campaign %s', (referrer, query, origin, expected) => {
+  const { track, tracker } = simulate('/tools/mock-users' + query, {}, undefined, referrer);
+  tracker.onload();
+  expect(track.mock.calls[0]?.[0]).toMatchObject({
+    referrer: origin, url: 'https://navii.dev/tools/mock-users' + expected,
+  });
 });
 
 it('excludes nonproduction pages, privacy opt-outs and unrelated routes', () => {

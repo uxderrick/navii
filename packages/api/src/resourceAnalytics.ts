@@ -12,7 +12,7 @@ export const resourceAnalytics = `<script id="resource-metrics">
   const url = new URL(page, location.origin);
   const params = new URLSearchParams(location.search);
   const campaign = {
-    utm_source: ['x', 'linkedin', 'figma', 'github'],
+    utm_source: ['x', 'linkedin', 'figma', 'github', 'devto', 'reddit', 'hackernews'],
     utm_medium: ['organic_social', 'referral'],
     utm_campaign: ['navii_resources'],
     utm_content: ['people_picker', 'mock_users', 'components', 'templates']
@@ -28,7 +28,10 @@ export const resourceAnalytics = `<script id="resource-metrics">
       if (source.origin === location.origin) {
         referrer = pages.includes(source.pathname) ? source.origin + source.pathname : source.origin;
       } else if (source.protocol === 'https:') {
-        const domains = ['x.com', 't.co', 'twitter.com', 'linkedin.com', 'lnkd.in', 'figma.com', 'github.com', 'google.com', 'bing.com', 'duckduckgo.com'];
+        const domains = [
+          'x.com', 't.co', 'twitter.com', 'linkedin.com', 'lnkd.in', 'figma.com', 'github.com',
+          'google.com', 'bing.com', 'duckduckgo.com', 'dev.to', 'reddit.com', 'news.ycombinator.com'
+        ];
         const domain = domains.find(d => source.hostname === d || source.hostname.endsWith('.' + d));
         if (domain) referrer = 'https://' + domain;
       }
