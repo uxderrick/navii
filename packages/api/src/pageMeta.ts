@@ -12,12 +12,12 @@ function escape(value: string) {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 }
 
-export function pageMeta(path: string, title: string, summary: string, cover?: string, alt = 'Navii mascot avatars') {
+export function pageMeta(path: string, title: string, summary: string, cover?: string, alt = 'Navii mascot avatars', socialImage?: string) {
   const url = escape(site + path);
   const card = galleryCards.get(path);
   const preview = siteCards.get(path.slice(1));
   const file = card?.file ?? (preview ? path.slice(1) + '.png' : null);
-  const image = escape(site + (cover ? '/resources/' + cover : file ? '/og/' + file : '/og.png'));
+  const image = escape(site + (socialImage ?? (cover ? '/resources/' + cover : file ? '/og/' + file : '/og.png')));
   const imageAlt = escape(card?.alt ?? (preview ? 'Navii mascots for ' + preview.title : alt));
   const label = escape(title + ' | Navii');
   const description = escape(summary);

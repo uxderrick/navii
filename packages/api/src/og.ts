@@ -87,7 +87,7 @@ export function guideSvg(title: string, seed: string, options: AvatarOptions, su
     ${image(mascot(seed, options), -190, -190, 380)}</g>`, '#f1ecff');
 }
 
-export async function ogPng(key = 'home', doc?: Card): Promise<Uint8Array | null> {
+export async function ogPng(key = 'home', doc?: Card, subtitle = 'Docs'): Promise<Uint8Array | null> {
   const hit = cache.get(key);
   if (hit) return hit;
   const card = siteCards.get(key);
@@ -97,7 +97,7 @@ export async function ogPng(key = 'home', doc?: Card): Promise<Uint8Array | null
   if (logo && card?.logo === 'nextjs.svg') {
     logo = Buffer.from(logo.toString().replace(/<mask.*?<\/mask>/s, mask => mask.replaceAll('black', 'white')));
   }
-  const svg = doc ? guideSvg(doc.title, key, doc.job ? { job: doc.job } : {}) : ogSvg(card, logo);
+  const svg = doc ? guideSvg(doc.title, key, doc.job ? { job: doc.job } : {}, subtitle) : ogSvg(card, logo);
   const png = await svgToPng(svg, 1200);
   cache.set(key, png);
   return png;

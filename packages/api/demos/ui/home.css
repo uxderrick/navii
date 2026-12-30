@@ -1,0 +1,40 @@
+@font-face {
+  font-family: 'Changa One';
+  src:url('../million/display.ttf') format('truetype');
+  font-display:swap;
+}
+html { scrollbar-gutter:stable }
+body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.5 Inter,system-ui,sans-serif }
+#ui-home .playground {
+  background:#ece6ff radial-gradient(#7752cd38 1px,transparent 1px) center/16px 16px;
+  container-type:inline-size;
+}
+#ui-demo {
+  --preview-height:clamp(360px,50.4svh,516px);
+  --inset:clamp(10px,2cqw,22px);
+  position:relative;
+  padding:var(--inset) var(--inset) 0;
+  min-height:calc(var(--preview-height) + var(--inset));
+}
+#ui-demo .demo-frame {
+  height:var(--preview-height);
+  background:white;
+  border-radius:22px 22px 0 0;
+  overflow:clip;
+  box-shadow:0 0 0 1px #35146f0d;
+}
+#ui-demo .demo-page { height:100%; overflow:auto; scrollbar-width:thin; scroll-padding-bottom:56px }
+#ui-demo .np-page:not(.np-inbox) { padding:clamp(14px,3cqw,34px) clamp(14px,3cqw,34px) 64px }
+#ui-demo .np-inbox-layout { height:var(--preview-height); border:0; border-radius:0 }
+#ui-demo .np-inbox-list, #ui-demo .np-inbox-thread { padding-bottom:0 }
+#ui-demo .np-inbox-thread form { display:none }
+#ui-demo .rotation {
+  position:absolute; top:-22px; right:calc(var(--inset) + 12px); z-index:2;
+  display:grid; place-items:center; width:44px; height:44px; border-radius:50%;
+  border:1px solid var(--line); background:white; color:var(--ink); cursor:pointer; box-shadow:0 3px 10px #2916481f
+}
+#ui-demo .rotation:is(:hover,:focus-visible) { color:var(--accent-2); background:#eee9ff }
+@media(prefers-reduced-motion:no-preference) {
+  #ui-demo .demo-page { animation:preview-in 240ms ease-out }
+  @keyframes preview-in { from { opacity:.55 } }
+}

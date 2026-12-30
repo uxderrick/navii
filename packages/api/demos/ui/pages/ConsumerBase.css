@@ -1,0 +1,18 @@
+.ncv-planner { border:1px solid #e3e6ec; padding:clamp(13px,2.4cqw,26px); border-radius:18px; background:white; box-shadow:0 4px 19px #18234009; display:grid; grid-template-columns:minmax(0,1fr); gap:16px; color:#1a1e2a }
+.ncv-planner > strong { font-size:22px; letter-spacing:-.045em; line-height:1.25 }
+.ncv-host,.ncv-sub,.ncv-summary > div { display:flex; align-items:center; gap:10px; font-weight:560 }
+.ncv-sub,.ncv-summary > div { justify-content:space-between; font-size:13px }
+.ncv-planner small { display:block; font-size:12px; color:#636975; font-weight:450 }
+.ncv-host { border-bottom:1px solid #ebedf1; padding-bottom:16px; font-size:15px }
+.ncv-days,.ncv-times { display:grid; gap:6px; grid-template-columns:repeat(5,minmax(0,1fr)); margin-top:-6px }
+.ncv-times { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.ncv-planner button { font:inherit; background:white; border:1px solid #e1e5ed; border-radius:9px; min-height:43px; cursor:pointer; font-weight:550; padding:0 2px; color:inherit; font-size:13px }
+.ncv-planner button:hover { border-color:#2965ed }
+.ncv-planner .ncv-days button { display:grid; gap:3px; justify-items:center; padding:9px 0; background:#f5f6f9; border-color:transparent; font-size:15px }
+.ncv-days span { font-size:11px; font-weight:460 }
+.ncv-planner .ncv-primary,.ncv-planner button[aria-pressed=true] { background:var(--np-action); color:white; border-color:transparent; box-shadow:0 1px 3px #1c2d5914 }
+.ncv-planner .ncv-primary { font-size:14px; min-height:46px }
+.ncv-planner button:hover { box-shadow:inset 0 0 0 2px #245ccb }
+.ncv-summary { padding:13px; background:#f7f8fb; border-radius:12px; display:grid; gap:10px }
+.ncv-summary b { font-weight:550; text-align:right }
+.ncv-summary .ncv-success { border-top:1px solid #d9e0eb; padding-top:10px; color:#077152 }

@@ -1,9 +1,10 @@
 // Manual views keep filter history, avatar settings and arbitrary URL data out of Umami.
 // The tracker is optional. Never await analytics in the product's action handlers.
-export const resourceAnalytics = `<script id="resource-metrics">
+export function metrics(uiPaths?: string[]) {
+  return `<script id="resource-metrics">
 (() => {
   const page = location.pathname;
-  const pages = ['/resources', '/components/people-picker', '/tools/mock-users', '/builder'];
+  const pages = ${JSON.stringify(uiPaths ?? ['/resources', '/components/people-picker', '/tools/mock-users', '/builder'])};
   const figmaLink = document.querySelectorAll('main a.open[data-resource]')[0];
   if (figmaLink) pages.push('/resources/figma/' + figmaLink.dataset.resource);
   if (location.origin !== 'https://navii.dev' || !pages.includes(page) ||
@@ -46,6 +47,10 @@ export const resourceAnalytics = `<script id="resource-metrics">
   }
   function record(name, value) {
     const payload = { ...base, name, data: { item: value } };
+    if (name.startsWith('ui_')) {
+      payload.url = location.origin + value;
+      payload.title = document.title;
+    }
     if (ready) send(payload);
     else if (pending.length < 20) pending.push(payload);
   }
@@ -71,6 +76,12 @@ export const resourceAnalytics = `<script id="resource-metrics">
     });
   }
 
+  ${uiPaths ? `document.addEventListener('navii:ui', event => {
+    const item = location.pathname;
+    const action = event.detail;
+    if (!pages.includes(item) || !['preview','code','install','for-agents','copy-code','copy-command','copy-prompt','copy-link','copy-file','expand','figma'].includes(action)) return;
+    record('ui_' + action, item);
+  });` : ''}
   const tracker = document.createElement('script');
   tracker.src = 'https://analytics.uxderrick.com/script.js';
   tracker.dataset.websiteId = website;
@@ -84,3 +95,7 @@ export const resourceAnalytics = `<script id="resource-metrics">
   document.head.append(tracker);
 })();
 </script>`;
+
+}
+
+export const resourceAnalytics = metrics();

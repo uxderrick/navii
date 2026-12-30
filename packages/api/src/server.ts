@@ -17,6 +17,7 @@ const polarServer: 'production' | 'sandbox' | undefined =
 
 const numbersPath = process.env['NAVII_NUMBERS_FILE'];
 const app = createApp({
+  onUiDownload: item => log.info({ item }, 'ui_registry_download'),
   ...(numbersPath ? { numbers: await watchNumbers(numbersPath) } : {}),
   rateLimit: {
     windowMs: 60_000,

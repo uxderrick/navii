@@ -1,0 +1,31 @@
+.na-card { box-sizing:border-box; container-type:inline-size; display:grid; grid-template-columns:minmax(0,1fr); gap:12px; min-width:0; width:min(100%,368px); padding:18px; background:white; border-radius:22px; color:#24202f; box-shadow:0 4px 14px #241b390a; font:500 14px/1.4 Inter,system-ui,sans-serif; letter-spacing:-.015em; text-align:left; overflow-wrap:anywhere }
+.na-card[data-compact=true] { gap:8px; padding:12px; width:min(100%,308px); border-radius:16px }
+.na-card small { display:block; color:#645e70; font-size:12px; font-weight:400 }
+.na-person,.na-receipt,.na-clock,.na-buttons,.na-backup { display:flex; align-items:center; gap:8px; min-width:0 }
+.na-person > span:last-child { min-width:0 }
+.na-clock,.na-receipt,.na-backup { justify-content:space-between }
+.na-clock { background:#f3efff; padding:14px; border-radius:14px }
+.na-clock strong { font-size:clamp(20px,9cqw,30px); letter-spacing:-.05em; font-variant-numeric:tabular-nums }
+.na-card button,.na-card input { box-sizing:border-box; border:0; border-radius:22px; padding:6px 10px; min-height:42px; background:#f6f5f8; font:inherit; font-size:13px; color:inherit; cursor:pointer }
+.na-card .na-clock button { flex:none; background:white; width:48px }
+.na-card button[aria-pressed=true] { background:#eae1ff; color:#5529bc }
+.na-card button.na-save { background:#211e29; color:white }
+.na-card button:hover { background:#6434de; color:white }
+.na-card button:hover small { color:inherit }
+.na-card button:disabled { background:#f4f3f6; color:#666; cursor:default }
+.na-card :focus-visible { outline:2px solid #683be1; outline-offset:-2px }
+.na-buttons button { flex:1; padding:4px }
+.na-list { max-height:186px; overflow:auto; scrollbar-width:thin }
+.na-card[data-compact=true] .na-list { max-height:148px }
+.na-receipt { padding:9px 0 }
+.na-receipt > small { flex:none; max-width:34% }
+.na-list button { width:100%; text-align:left; border-radius:12px; margin-bottom:3px }
+.na-card .na-backup { border-radius:14px; text-align:left }
+.na-dates { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+.na-dates label { font-size:12px; min-width:0 }
+.na-dates input { display:block; width:100%; min-width:0; padding:4px; margin-top:4px; border-radius:10px; font-size:16px }
+@container (max-width:315px) {
+  .na-dates { grid-template-columns:minmax(0,1fr) }
+  .na-dates label { display:flex; align-items:center; justify-content:space-between; gap:4px }
+  .na-dates input { margin:0; width:152px; max-width:74% }
+}

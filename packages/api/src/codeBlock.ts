@@ -74,8 +74,8 @@ export const copyButton = `<button type="button" class="copy-icon" aria-label="C
   <span role="status">Copy</span>
 </button>`;
 
-export const copyScript = `
-document.querySelectorAll('[data-code-block]').forEach(block => {
+export const bindCopyScript = `
+function bindCodeCopy(block) {
   const button = block.querySelector('.copy-icon');
   const label = button.querySelector('[role=status]');
   const editor = block.querySelector('textarea');
@@ -88,6 +88,7 @@ document.querySelectorAll('[data-code-block]').forEach(block => {
       await navigator.clipboard.writeText(text);
       button.className = 'copy-icon ok';
       label.textContent = 'Copied';
+      if (block.dataset?.uiCopy !== undefined) document.dispatchEvent(new CustomEvent('navii:ui', { detail: 'copy-file' }));
       if (tab) document.dispatchEvent(new CustomEvent('navii:builder_copy', { detail: tab }));
     } catch {
       button.className = 'copy-icon failed';
@@ -99,7 +100,12 @@ document.querySelectorAll('[data-code-block]').forEach(block => {
       label.textContent = 'Copy';
     }, 1800);
   });
-});
+}
+`;
+
+export const copyScript = `
+${bindCopyScript}
+document.querySelectorAll('[data-code-block]').forEach(bindCodeCopy);
 `;
 
 export const highlightScript = `

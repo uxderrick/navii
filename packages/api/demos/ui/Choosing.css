@@ -1,0 +1,19 @@
+.nchoose { box-sizing:border-box; width:min(100%,364px); min-width:0; padding:14px; border-radius:21px; background:white; font:550 14px/1.4 Inter,system-ui,sans-serif; color:#211e29; text-align:left; overflow-wrap:anywhere }
+.nchoose[data-compact=true] { width:min(100%,300px); padding:10px }
+.nchoose input,.nchoose button { box-sizing:border-box; width:100%; border:0; border-radius:13px; font:inherit; color:inherit; padding:8px 10px; min-height:44px; background:#f6f5fa }
+.nchoose input { font-size:16px; font-weight:400 }
+.nchoose button { cursor:pointer; text-align:left; background:white }
+.nchoose :focus-visible { outline:2px solid #683be1; outline-offset:-2px }
+.nchoose-list { margin-top:6px; max-height:172px; overflow:auto; scrollbar-width:thin }
+.nchoose[data-compact=true] .nchoose-list { max-height:142px }
+.nchoose-list > :is(button,div) { display:flex; align-items:center; gap:10px; padding:6px 8px }
+.nchoose-list button:hover { background:#f6f5fa }
+.nchoose-list button[aria-pressed]::after { content:''; display:grid; place-items:center; width:18px; height:18px; flex:none; margin-left:auto; border-radius:50%; border:1px solid #d5d2dc }
+.nchoose-list button[aria-pressed=true] { color:#5127bf; background:#f1edff }
+.nchoose-list button[aria-pressed=true]::after { content:'✓'; background:#683be1; color:white; border-color:transparent }
+.nchoose-stack { display:flex; padding-left:10px; flex:none }
+.nchoose-stack .nv-face { margin-left:-10px; box-shadow:0 0 0 2px white }
+.nchoose small,.nchoose output { display:block; font-size:12px; color:#656274; font-weight:450 }
+.nchoose output:not(:empty) { padding:8px 8px 0 }
+.nchoose > button { margin-top:8px; border-radius:24px; color:white; background:#211e29; text-align:center }
+.nchoose > button:disabled { color:#66616e; background:#efedf4; cursor:default }

@@ -1,0 +1,7 @@
+.np-page { --np-action:linear-gradient(#2464e7,#114acc); container-type:inline-size; box-sizing:border-box; width:100%; min-width:0; color:#211e29; background:white; text-align:left; font:450 14px/1.45 Inter,system-ui,sans-serif; letter-spacing:-.015em; overflow-wrap:anywhere }
+.np-page *, .np-page *::before, .np-page *::after { box-sizing:border-box }
+.np-page :focus-visible { outline:2px solid #6436e8; outline-offset:-2px }
+.np-page button:focus-visible { outline:2px solid #211e29; outline-offset:-2px; box-shadow:inset 0 0 0 4px white }
+@media (pointer:coarse) {
+  .np-page input:is([type=search],[type=email],[type=text]),.np-page textarea { font-size:16px }
+}
