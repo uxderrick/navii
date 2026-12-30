@@ -19,7 +19,10 @@
 .pp-field:focus-within { border-color:var(--blue); box-shadow:0 0 0 3px #3779ff21 }
 .pp-field input { flex:1; min-width:0; height:100%; outline:none; color:var(--fg) }
 .pp-field input::placeholder { color:var(--secondary); opacity:1 }
-.pp-field[data-assigned=true] input::placeholder { color:var(--fg) }
+.pp-field[data-assigned=true] { position:relative; min-height:54px; height:auto; padding-block:4px }
+.pp-identity { min-width:0; flex:1; overflow-wrap:anywhere; color:var(--fg) }
+.pp-identity small { display:block; font-weight:400; color:var(--secondary); font-size:13px }
+.pp-field[data-assigned=true] input { position:absolute; inset:0 44px 0 0; width:calc(100% - 44px); cursor:pointer; caret-color:transparent }
 .pp-field button { flex:none; width:42px; height:42px; font-size:19px }
 .pp-menu { background:var(--paper); border:1px solid var(--edge); box-shadow:0 4px 16px #161e3310,0 2px 4px #161e3307; margin-top:6px; border-radius:16px; padding:5px }
 .pp [role=listbox] { max-height:min(330px,52dvh); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin }

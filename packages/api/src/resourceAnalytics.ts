@@ -66,7 +66,7 @@ export function metrics(uiPaths?: string[]) {
     }
   }
   const actions = {
-    '/components/people-picker': { picker_copy: ['Example.tsx', 'PeoplePicker.tsx', 'PeoplePicker.css'] },
+    '/components/people-picker': { picker_copy: ['all', 'sample.ts', 'Example.tsx', 'PeoplePicker.tsx', 'PeoplePicker.css'] },
     '/tools/mock-users': { mock_copy: ['json', 'csv', 'react'], mock_download: ['json', 'csv', 'react'] },
     '/builder': { builder_copy: ['url', 'html', 'react', 'ts'] }
   };
