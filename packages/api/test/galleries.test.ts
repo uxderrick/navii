@@ -20,11 +20,28 @@ it('links the full galleries and pack reference from site navigation and sitemap
     expect(html).toContain('id="explore-menu" popover');
     for (const target of ['/packs', '/professions']) {
       expect(html.split('<footer')[1]).toContain(`href="${target}"`);
-      expect(home.split('class="browse-links"')[1]).toContain(`href="${target}"`);
+      expect(home).toContain(`data-gallery href="${target}"`);
     }
   }
   expect((await page('/packs')).match(/<article data-id=/g)).toHaveLength(BUILT_IN_PACKS.length);
   expect((await page('/professions')).match(/<article data-id=/g)).toHaveLength(PROFESSION_IDS.length);
+});
+
+it('replaces the hero link row with two galleries of editable avatar examples', async () => {
+  const home = await page('/');
+  expect(home).not.toContain('browse-links');
+  expect(home.split('</header>')[0]).not.toContain('data-gallery');
+  for (const [id, route, count] of [['pack', 'packs', 3], ['job', 'professions', 6]] as const) {
+    const section = home.split(`id="${id}-gallery"`)[1]!.split('</section>')[0]!;
+    expect(section).toContain(`data-gallery href="/${route}"`);
+    const links = [...section.matchAll(/href="\/builder#(packs|professions)\/([^?]+)\?seed=([^"]+)"/g)];
+    expect(links).toHaveLength(count);
+    for (const [, target, item, seed] of links) {
+      expect(target).toBe(route);
+      expect(id === 'pack' ? BUILT_IN_PACKS.map(p => p.id) : PROFESSION_IDS).toContain(item);
+      expect(section).toContain(`/avatar/${seed}.svg?${id === 'pack' ? 'packs' : 'job'}=${item}&amp;`);
+    }
+  }
 });
 
 it('keeps all documented pack examples and Studio exports consistent with the API', async () => {
