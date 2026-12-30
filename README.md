@@ -496,7 +496,7 @@ Highlights:
 
 ## Develop
 
-Use Node.js 22.23.5+, 24.22.3+, or 26.13.1+ and pnpm 12.8.1. CI tests all three versions, and the API container uses Node.js 24.22.3.
+Use Node.js 22.23.5+, 24.22.3+, or 26.13.1+ and pnpm 12.8.1. CI tests all three versions. The API container runs Node.js 24.24.0.
 
 ```bash
 pnpm install
