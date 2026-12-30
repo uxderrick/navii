@@ -80,7 +80,7 @@ manually from `main`. Selecting a release tag can also publish packages.
 - [ ] Each framework package's `dependencies."@usenavii/core"` is `workspace:^<new version>`
 - [ ] `CHANGELOG.md` has a finalized section for the new version (move from `[Unreleased]`, add date, add compare link)
 - [ ] `node scripts/release-audit.mjs vX.Y.Z` finds the exact `## [X.Y.Z]` heading for the release.
-- [ ] `pnpm build && pnpm typecheck && pnpm test && pnpm test:artifacts` passes. The root `pnpm test` runs the release audit tests before the package tests.
+- [ ] `pnpm build && pnpm typecheck && pnpm test && pnpm test:artifacts` passes. The root `pnpm test` runs the package tests before the release audit tests.
 - [ ] Tag `vX.Y.Z` matches the version in `packages/core/package.json`
 - [ ] Push only the release tag with `git push origin vX.Y.Z`. CI publishes the SDKs, API image and GitHub release notes.
 - [ ] Confirm `packages/flutter` is **not** in the npm publish loop (pub.dev is separate)
