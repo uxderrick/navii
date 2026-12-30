@@ -1,6 +1,9 @@
 import { expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.js';
 import { filterPeople, togglePerson, type Selection } from '../demos/people-picker/PeoplePicker.js';
+import { exampleFiles, initial } from '../demos/people-picker/example.js';
+import { singleFile } from '../demos/ui/singleFile.js';
+import { readFileSync } from 'node:fs';
 import { users } from '../demos/people-picker/sample.js';
 
 vi.mock('@/components/ui/avatar', () => ({}));
@@ -47,4 +50,21 @@ it('replaces single values and removes only the matching ID while keeping other 
     expect(both).toEqual([editor,second]);
     expect(togglePerson(both, second, variant)).toEqual([editor]);
   }
+});
+
+it('packages the selected duplicate and its role in a self-contained picker example', () => {
+  const person = users.find(u => u.id === 'alex.design')!;
+  const files = exampleFiles('permissions', [{ ...person, role: 'Editor' }], true, 'slow');
+  const bundled = singleFile(files['Example.tsx'], {
+    ...files,
+    'PeoplePicker.tsx': readFileSync(new URL('../demos/people-picker/PeoplePicker.tsx', import.meta.url), 'utf8'),
+    'PeoplePicker.css': readFileSync(new URL('../demos/people-picker/PeoplePicker.css', import.meta.url), 'utf8'),
+  });
+  expect(bundled).not.toContain("from './");
+  expect(bundled).toContain('variant="permissions"');
+  expect(bundled).toContain('return filterPeople(users, query)');
+  expect(bundled).toContain('.pp-identity');
+  const selected = bundled.split('useState<Selection[]>(')[1]!.split(');')[0]!;
+  expect(JSON.parse(selected)).toEqual([{ ...person, role: 'Editor' }]);
+  expect(initial.permissions[0]?.role).toBeUndefined();
 });

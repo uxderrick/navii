@@ -1,109 +1,90 @@
-import { useState } from 'react';
+import { flushSync } from 'react-dom';
+import { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { PeoplePicker, type Variant, type Selection } from './people-picker/PeoplePicker.js';
+import { PeoplePicker, type Variant } from './people-picker/PeoplePicker.js';
 import { delayedSearch, users } from './people-picker/sample.js';
+import { exampleFiles, initial, type Simulation } from './people-picker/example.js';
+import { CodeDrawer } from './people-picker/CodeDrawer.js';
+import { Icon } from './ui/Icon.js';
 import './people-picker/demo.css';
 
-declare const PICKER_SOURCE: string;
-declare const PICKER_CSS: string;
-
-const examples = [
-  ['single', 'Single', 'Assign one person', 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2'],
-  ['multiple', 'Multiple', 'Select teammates', 'M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M17 5q5 3 0 6m1 4q4 1 4 6'],
-  ['mention', 'Mentions', 'Tag people by name', 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0m0-4v5a3 3 0 0 0 6 0 10 10 0 1 0-5 8'],
-  ['stack', 'Stack', 'Group collaborator avatars', 'M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5'],
-  ['permissions', 'Roles', 'Choose viewers and editors', 'M12 2 4 5v6q0 7 8 11 8-4 8-11V5z M8 11l3 3 5-5'],
+const choices = [
+  ['single','Assign one person','Single selection','Avatar'],
+  ['multiple','Select teammates','Multiple selection','Team Picker'],
+  ['mention','Mention people','Tag teammates with @','Mentions'],
+  ['stack','Stack avatars','Group collaborators','Avatar Group'],
+  ['permissions','Set roles','Choose viewers and editors','Permissions'],
 ] as const;
 
-function Icon({ path }: { path: string }) {
-  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-    strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path}/></svg>;
-}
-
-function Source({ variant, dark }: { variant: Variant; dark: boolean }) {
-  const usage = `'use client';
-import { useState } from 'react';
-import { PeoplePicker, type Selection } from './PeoplePicker';
-
-const users = ${JSON.stringify(users.slice(0, 5), null, 2)};
-
-export default function Example() {
-  const [value, setValue] = useState<Selection[]>([]);
-  return <PeoplePicker users={users} value={value}
-    onChange={setValue} variant="${variant}"${dark ? ' dark' : ''} />;
-}`;
-  const files = { 'Example.tsx': usage, 'PeoplePicker.tsx': PICKER_SOURCE, 'PeoplePicker.css': PICKER_CSS };
-  const [file, setFile] = useState<keyof typeof files>('Example.tsx');
-  const [message, setMessage] = useState('');
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(files[file]);
-      setMessage('Copied ' + file);
-      document.dispatchEvent(new CustomEvent('navii:picker_copy', { detail: file }));
-    } catch { setMessage('Select the code and copy it manually.'); }
-  }
-  return <section className="source">
-    <p>In a shadcn project, add the Avatar component and install <code>@usenavii/react</code>. Save these files together.</p>
-    <div className="files">{(Object.keys(files) as Array<keyof typeof files>).map(name =>
-      <button key={name} aria-pressed={name === file} onClick={() => { setFile(name); setMessage(''); }}>{name}</button>)}
-      <button className="copy" onClick={copy}><Icon path="M9 9h12v12H9zM15 6V3H3v12h3"/>Copy</button>
-    </div>
-    <span role="status">{message}</span>
-    <pre key={file} tabIndex={0}><code>{files[file]}</code></pre>
-  </section>;
-}
-
-const initial = { single: [], multiple: users.slice(0,2), mention: users.slice(2,3),
-  stack: users.slice(0,4), permissions: users.slice(0,1) };
-
 const brokenUsers = users.map(user => ({ ...user, photo: 'data:image/png;base64,AAAA' }));
-
-function Playground({ variant, dark }: { variant: Variant; dark: boolean }) {
-  const [value, setValue] = useState<Selection[]>(initial[variant]);
-  const [delayed, setDelayed] = useState(false);
-  const [broken, setBroken] = useState(false);
-  const directory = broken ? brokenUsers : users;
-  const selected = value.map(user => {
-    const person = directory.find(item => item.id === user.id) ?? user;
-    return user.role ? { ...person, role: user.role } : person;
-  });
-  return <div className="workbench" data-dark={dark}>
-    <div className="stage">
-      <PeoplePicker key={String(delayed)+String(broken)} users={directory} value={selected} variant={variant}
-        dark={dark} inline currentUserId="ama" defaultOpen onChange={setValue}
-        {...(delayed && { search: delayedSearch })}/>
-    </div>
-    <div className="settings">
-      <button role="switch" aria-checked={delayed} onClick={() => setDelayed(!delayed)} disabled={broken}>Simulate slow search</button>
-      <button role="switch" aria-checked={broken} onClick={() => setBroken(!broken)} disabled={delayed}>Broken photos</button>
-    </div>
-  </div>;
-}
+type Panel = 'examples' | 'settings' | 'code';
 
 function Demo() {
   const [variant, setVariant] = useState<Variant>('single');
+  const [values, setValues] = useState(initial);
   const [dark, setDark] = useState(false);
-  const [code, setCode] = useState(false);
+  const [simulation, setSimulation] = useState<Simulation>('none');
   const [reset, setReset] = useState(0);
+  const [file, setFile] = useState<import('./people-picker/CodeDrawer.js').FileName>('Example.tsx');
+  const [panel, setPanel] = useState<Panel>('examples');
+  const dialog = useRef<HTMLDialogElement>(null);
+  const current = choices.find(([id]) => id === variant)!;
+  const broken = simulation === 'broken';
+  const value = values[variant].map(person => broken ? { ...person, photo: 'data:image/png;base64,AAAA' } : person);
+  const close = () => dialog.current?.close();
+  function show(next: Panel, trigger: HTMLButtonElement) {
+    const rect = trigger.getBoundingClientRect();
+    const sheet = dialog.current!;
+    sheet.style.setProperty('--left', (next === 'settings' ? rect.right - 290 : rect.left) + 'px');
+    sheet.style.setProperty('--top', rect.bottom + 8 + 'px');
+    flushSync(() => setPanel(next));
+    sheet.showModal();
+  }
+
   return <>
-    <div className="toolbar">
-      <div className="seg"><button aria-pressed={!code} onClick={() => setCode(false)}>
-        <Icon path="M2 12q10-16 20 0-10 16-20 0M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/>Preview</button>
-        <button aria-pressed={code} onClick={() => setCode(true)}><Icon path="m7 7-5 5 5 5m10-10 5 5-5 5m-4-13-2 16"/>Code</button></div>
-      <button className="tool" aria-label={dark?'Use light mode':'Use dark mode'} onClick={() => setDark(!dark)}>
-        <Icon path={dark?'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1':'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z'}/></button>
-      <button className="tool" aria-label="Reset example" onClick={() => {setCode(false);setReset(reset+1)}}>
-        <Icon path="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></button>
-    </div>
-    <div className="layout">
-      <div className="variants" role="group" aria-label="Examples">
-        {examples.map(([key,name,hint,path])=><button key={key} aria-pressed={key===variant}
-          onClick={()=>setVariant(key)}><Icon path={path}/><span>{name}<small>{hint}</small></span></button>)}
+    <div className="workbench" data-dark={dark}>
+      <div className="toolbar">
+        <button className="example-choice" aria-haspopup="dialog" onClick={e => show('examples', e.currentTarget)}>
+          <Icon name={current[3]}/>{current[1]}
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg>
+        </button>
+        <button className="settings-trigger" aria-label="Preview settings" aria-haspopup="dialog" onClick={e => show('settings', e.currentTarget)}>
+          <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="1.7" aria-hidden="true">
+            <path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>
+          </svg>
+        </button>
+        <button className="primary" aria-label="View code" aria-haspopup="dialog" onClick={e => show('code', e.currentTarget)}>
+          <Icon name="Code"/><span>View code</span>
+        </button>
       </div>
-      <div hidden={code}><Playground key={variant+reset} variant={variant} dark={dark}/></div>
-      {code && <Source key={variant+String(dark)} variant={variant} dark={dark}/>}
+      <div className="stage">
+        <PeoplePicker key={variant+reset+simulation} users={broken ? brokenUsers : users} value={value} variant={variant}
+          dark={dark} inline currentUserId="ama" defaultOpen={variant !== 'single' || !value.length} onChange={next => setValues(previous => ({
+            ...previous, [variant]: next.map(({ photo, ...person }) => person),
+          }))} {...(simulation === 'slow' && { search: delayedSearch })}/>
+      </div>
     </div>
-    <p className="credit">UI inspired by <a href="https://www.boardui.com/components/combobox">BoardUI</a> · Avatars by Navii</p>
+    <dialog ref={dialog} aria-labelledby="picker-title" className={'picker-panel ' + panel}
+      onClick={event => { if (event.target === event.currentTarget) close(); }}>
+      {panel === 'code' ? <CodeDrawer file={file} select={setFile} example={exampleFiles(variant, value, dark, simulation)} close={close}/> :
+        <div className="panel-options">
+          <div className="panel-title"><h2 id="picker-title">{panel === 'examples' ? 'Examples' : 'Preview settings'}</h2>
+            <button aria-label="Close" onClick={close}><Icon name="Close"/></button>
+          </div>
+          {panel === 'examples' ? choices.map(([id, name, hint, icon]) =>
+            <button key={id} aria-pressed={variant === id} onClick={() => { setVariant(id); close(); }}>
+              <Icon name={icon}/><span>{name}<small>{hint}</small></span>{variant === id && <span aria-hidden="true">✓</span>}
+            </button>) : <>
+            <button role="switch" aria-checked={dark} onClick={() => setDark(!dark)}>Dark preview</button>
+            <button role="switch" aria-checked={simulation === 'slow'} onClick={() => setSimulation(simulation === 'slow' ? 'none' : 'slow')}>Slow search</button>
+            <button role="switch" aria-checked={broken} onClick={() => setSimulation(broken ? 'none' : 'broken')}>Broken photos</button>
+            <button onClick={() => {
+              setValues({...values, [variant]: initial[variant]});
+              setSimulation('none'); setReset(reset+1); close();
+            }}>Reset example</button>
+          </>}
+        </div>}
+    </dialog>
   </>;
 }
 

@@ -164,11 +164,12 @@ export function PeoplePicker({ users, value, onChange, variant = 'single',
       {single ? <Face user={single}/> : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
         <circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5"/>
       </svg>}
+      {single && <span className="pp-identity" aria-hidden="true">{single.name}<small>{single.email}</small></span>}
       <input id={uid} ref={input} role="combobox" autoComplete="off" spellCheck={false}
         aria-autocomplete="list" aria-expanded={open} aria-controls={uid+'-list'}
         aria-activedescendant={open && index >= 0 ? optionId(index) : undefined}
-        placeholder={single ? single.name + ' · ' + single.email : variant === 'mention' ? '@name or email' : 'Search people…'}
-        aria-description={single ? 'Assigned to ' + single.email : undefined}
+        placeholder={single ? '' : variant === 'mention' ? '@name or email' : 'Search people…'}
+        aria-description={single ? 'Assigned to ' + single.name + ', ' + single.email : undefined}
         value={query}
         onClick={() => setOpen(true)} onFocus={() => setOpen(true)}
         onChange={e => { update(e.target.value); setOpen(true); }}

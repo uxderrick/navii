@@ -1,3 +1,4 @@
+import { codeStyles, highlightScript } from './codeBlock.js';
 import { pageMeta } from './pageMeta.js';
 import { resourceAnalytics } from './resourceAnalytics.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
@@ -13,19 +14,21 @@ ${pageMeta('/components/people-picker', 'React People Picker with Search & Multi
   'people-picker.jpg', 'People Picker search results showing teammates and their Navii avatars')}
 <link rel="icon" href="/favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
-<style>${siteTheme}${siteNavStyles}${siteFooterStyles}</style>
+<style>${siteTheme}${siteNavStyles}${siteFooterStyles}${codeStyles}</style>
 <link rel="stylesheet" href="/playgrounds/peoplePicker.css">
 </head><body>${siteNav()}
 <main id="picker">
-  <header><div><h1>People Picker</h1><p>Search by name, email or team. Try “Alex Kim” to see two matches.</p></div>
+  <header><div><h1>People Picker</h1><p>Search by name, email or team. Try “Alex Kim” to compare two matches.</p></div>
     <div class="mascots" aria-hidden="true">${['designer','developer','artist'].map(job =>
       `<img alt="" src="/avatar/picker-${job}?job=${job}&amp;size=160&amp;fit=mascot">`).join('')}</div>
   </header>
   <div id="picker-demo"><noscript>Enable JavaScript to try the People Picker.</noscript></div>
-  <p class="credit">Use the React component to assign a task, select teammates, add mentions, stack avatars or set roles.
-    <a href="/tools/mock-users">Generate mock users</a> or <a href="/docs/sdk-react">add avatars to React</a>.</p>
+  <div class="picker-links"><a href="/tools/mock-users">Generate mock users</a>
+    <a href="/docs/sdk-react">React docs</a>
+    <span>Inspired by <a href="https://www.boardui.com/components/combobox">BoardUI</a></span></div>
 </main>
 ${siteFooter}${resourceAnalytics}
+<script>${highlightScript}</script>
 <script src="/playgrounds/peoplePicker.js"></script>
 </body></html>`;
 }
