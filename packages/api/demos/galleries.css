@@ -1,7 +1,7 @@
 body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 Inter,system-ui,sans-serif }
 main { margin:auto; max-width:1144px; padding:clamp(30px,5vw,68px) var(--gutter) 0 }
 main * { box-sizing:border-box }
-main header,.tools,.caption,.related,.seed { display:flex; align-items:center; gap:14px }
+main header,.tools,.caption { display:flex; align-items:center; gap:14px }
 main header,.caption { justify-content:space-between }
 main h1,main h2,main p { margin:0 }
 main h1 { font-size:clamp(38px,6vw,76px); letter-spacing:-.07em; line-height:1.1 }
@@ -11,17 +11,12 @@ main input,main select,main button { border:0; background:transparent; color:inh
 main select,main button { cursor:pointer }
 main a { color:inherit; text-decoration:none }
 main a:hover, main button:hover { color:var(--accent) }
-.seed { padding:6px; border:2px solid; background:white; border-radius:50px; width:min(44%,410px); gap:4px }
-.seed:focus-within { border-color:var(--accent) }
-.seed input { width:100%; padding-left:14px; font-size:20px; font-weight:650; outline:0 }
-.seed button { flex:none; background:var(--accent); border-radius:30px; padding:0 20px; height:48px; font-weight:600; color:white }
-.seed button:hover { background:var(--accent-2); color:white }
-.tools { margin:30px 0 22px; flex-wrap:wrap }
+main header { margin-bottom:30px }
+.read-docs { display:inline-flex; align-items:center; justify-content:center; min-height:50px; padding:0 24px; border-radius:30px; background:var(--accent); color:white; font-weight:600; white-space:nowrap }
+main .read-docs:hover { background:var(--accent-2); color:white }
+.tools { margin:0 0 22px; flex-wrap:wrap }
 .tools input,.tools select { background:white; border-radius:32px; height:48px; padding:0 18px; border:1px solid var(--line-2); width:min(248px,100%) }
 .tools select { appearance:none; padding-right:39px; background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23211e29' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center }
-.related { color:var(--accent); font-size:15px; font-weight:600; gap:22px }
-.related a:hover { text-decoration:underline }
-[data-gallery=professions] .related { margin-left:auto }
 .catalog { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px 22px }
 [data-gallery=professions] .catalog { grid-template-columns:repeat(4,minmax(0,1fr)) }
 .picture { display:flex; justify-content:center; align-items:center; border-radius:28px; background:var(--wash); aspect-ratio:1.55; isolation:isolate }
@@ -47,15 +42,12 @@ main a:hover, main button:hover { color:var(--accent) }
 @media(max-width:960px) {
   .catalog { grid-template-columns:repeat(2,minmax(0,1fr)) }
   [data-gallery=professions] .catalog { grid-template-columns:repeat(3,minmax(0,1fr)) }
-  [data-gallery=professions] .related { margin-left:0 }
 }
 @media(max-width:720px) {
-  main header { display:grid; gap:20px; grid-template-columns:minmax(0,1fr) }
-  .seed { width:100% }
-  .seed button { padding:0 16px }
+  main header { flex-wrap:wrap; gap:18px; margin-bottom:22px }
+  .read-docs { min-height:46px; padding:0 18px }
   .tools { margin:14px 0 18px; gap:10px; display:grid; grid-template-columns:1fr 1fr }
   .tools input,.tools select { width:100%; padding-left:12px; font-size:16px }
-  .related { grid-column:1/-1; font-size:14px; gap:14px; flex-wrap:wrap }
   .catalog { gap:20px 12px }
   [data-gallery=professions] .catalog { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .picture { border-radius:20px }

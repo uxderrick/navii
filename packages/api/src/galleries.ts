@@ -40,7 +40,6 @@ export function galleryHtml(route: keyof typeof grids) {
   const jobs = route === 'professions';
   const title = jobs ? 'Professions' : 'Packs';
   const copy = jobs ? 'Keep the face. Change the job.' : 'See the same name in every style.';
-  const other = jobs ? 'packs' : 'professions';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   ${pageMeta('/' + route, 'Avatar ' + title, copy + ' Customize a free mascot in the Navii Builder.')}
@@ -48,16 +47,15 @@ export function galleryHtml(route: keyof typeof grids) {
   <link rel="stylesheet" href="/playgrounds/galleries.css"></head><body id="top">
   ${siteNav()}<main data-gallery="${route}" data-api="${api}">
     <header><div><h1>${title}<sup>${jobs ? roles.length : packs.length}</sup></h1><p>${copy}</p></div>
-    <div class="seed"><input id="seed" aria-label="Name or ID" maxlength="64" placeholder="Name or ID" value="Aria" autocomplete="off"><button id="randomize">Randomize</button></div></header>
-    <div class="tools">
-      ${jobs ? `<input type="search" placeholder="Search professions" aria-label="Search professions" maxlength="120">
-      <select aria-label="Industry"><option value="">All industries</option>${Object.keys(PROFESSION_GROUPS).map(group => `<option>${group}</option>`).join('')}</select>` : ''}
-      <div class="related"><a id="other" href="/${other}">${jobs ? 'Browse packs' : 'Browse professions'} →</a>
-      <a href="/docs/${route}">Read the docs →</a></div>
+      <a class="read-docs" href="/docs/${route}">Read docs</a>
+    </header>
+    ${jobs ? `<div class="tools">
+      <input type="search" placeholder="Search professions" aria-label="Search professions" maxlength="120">
+      <select aria-label="Industry"><option value="">All industries</option>${Object.keys(PROFESSION_GROUPS).map(group => `<option>${group}</option>`).join('')}</select>
     </div>
     <div id="results" role="status" class="visually-hidden"></div>
+    <div id="empty" hidden>No matching professions. <button>Clear filters</button></div>` : ''}
     <div class="catalog">${grids[route]}</div>
-    <div id="empty" hidden>No matching professions. <button>Clear filters</button></div>
     <div id="notice" role="status"></div>
   </main>${siteFooter}<script type="module" src="/playgrounds/galleries.js"></script></body></html>`;
 }

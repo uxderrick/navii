@@ -2,30 +2,26 @@ import './galleries.css';
 import { createAvatar, selectAvatar } from '@usenavii/core';
 
 const root = document.querySelector('[data-gallery]');
-const seed = root.querySelector('#seed');
 const cards = [...root.querySelectorAll('article')];
 const jobs = root.dataset.gallery === 'professions';
 const search = root.querySelector('input[type=search]');
 const industry = root.querySelector('select');
 const notice = root.querySelector('#notice');
-const name = () => seed.value.trim().toWellFormed() || 'Aria';
-let previous = 'Aria';
-let timer;
+let seed = 'Aria';
 
+// Retain a seed shared by the homepage or Builder without asking for it again.
 function draw() {
-  clearTimeout(timer);
-  const value = name();
-  const params = new URLSearchParams({ seed: value });
-  root.querySelector('#other').hash = params;
-  if (previous === value) return;
+  const value = (new URLSearchParams(location.hash.slice(1)).get('seed') || '').slice(0,64).trim().toWellFormed() || 'Aria';
+  if (seed === value) return;
+  seed = value;
+  const params = new URLSearchParams({ seed });
   for (const card of cards) {
     const id = card.dataset.id;
     const options = jobs ? { job: id, professionParts: { classic: true } } : { packs: [id] };
     const image = card.querySelector(jobs ? 'img' : 'img:nth-child(2)');
-    image.src = 'data:image/svg+xml,' + encodeURIComponent(createAvatar(value, { ...options, size: 320 }));
+    image.src = 'data:image/svg+xml,' + encodeURIComponent(createAvatar(seed, { ...options, size: 320 }));
     for (const link of card.querySelectorAll('a')) link.hash = root.dataset.gallery + '/' + id + '?' + params;
   }
-  previous = value;
 }
 
 function filter() {
@@ -52,24 +48,13 @@ if (jobs) {
   };
   filter();
 }
-seed.oninput = () => {
-  clearTimeout(timer);
-  timer = setTimeout(draw, 120);
-};
-seed.onchange = draw;
-root.querySelector('#randomize').onclick = () => {
-  const names = ['Ama','Remi','Kweku','Zara','Ivy','Maya','Noah','Leo'].filter(n => n !== name());
-  seed.value = names[Math.floor(Math.random() * names.length)];
-  draw();
-};
 let dismissal;
 root.querySelector('.catalog').onclick = async event => {
   const button = event.target.closest('button');
   if (!button) return;
-  draw();
   const id = button.closest('article').dataset.id;
   const params = new URLSearchParams({ size: '320', ...(jobs ? { job: id, identity: 'classic' } : { packs: id }) });
-  const url = root.dataset.api + '/avatar/' + encodeURIComponent(name()).replaceAll('%25','%2525') + '.svg?' + params;
+  const url = root.dataset.api + '/avatar/' + encodeURIComponent(seed).replaceAll('%25','%2525') + '.svg?' + params;
   try {
     await navigator.clipboard.writeText(url);
     clearTimeout(dismissal);
@@ -79,9 +64,5 @@ root.querySelector('.catalog').onclick = async event => {
     prompt('Copy avatar URL', url);
   }
 };
-function init() {
-  seed.value = (new URLSearchParams(location.hash.slice(1)).get('seed') || 'Aria').slice(0,64);
-  draw();
-}
-window.addEventListener('hashchange', init);
-init();
+window.addEventListener('hashchange', draw);
+draw();

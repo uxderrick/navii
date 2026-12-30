@@ -52,3 +52,12 @@ it('opens every role with the same classic identity shown in the gallery', async
     expect(await page(preview.path)).toBe(preview.svg);
   }
 });
+
+it.each(['packs', 'professions'])('offers one direct docs action on %s without generator controls', async route => {
+  const main = (await page('/' + route)).split('<main ')[1]!.split('</main>')[0]!;
+  expect(main.match(/class="read-docs"/g)).toHaveLength(1);
+  expect(main).toContain(`href="/docs/${route}">Read docs</a>`);
+  expect(main).not.toMatch(/Randomize|id="seed"|Browse packs|Browse professions|Read the docs/);
+  expect(main.includes('type="search"')).toBe(route === 'professions');
+  expect(main.includes('aria-label="Industry"')).toBe(route === 'professions');
+});
