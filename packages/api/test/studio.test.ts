@@ -10,6 +10,7 @@ describe('Studio', () => {
   it('reserves all five panels before hydration and keeps style choices outside Details', async () => {
     const html = await (await app.request('/builder')).text();
     const editor = html.slice(html.indexOf('id="customize"'), html.indexOf('</section></main>'));
+    expect(editor).toMatch(/<h1>Build your Navii<\/h1>\s*<div class="tabs">/);
     for (const page of ['Look', 'Face', 'Style', 'Adjust', 'Details']) {
       expect(editor).toContain(`data-page="${page}"`);
       expect(editor).toContain(`id="${page}"`);

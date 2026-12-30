@@ -131,9 +131,9 @@ ${siteFooterStyles}
 <body id="top">
 ${siteNav()}
 <div class="studio" data-api="${API_BASE}">
-<h1 class="sr">Avatar builder</h1>
 <main><section id="portrait"><div id="scene"></div><div id="history"></div><div id="bar"><div class="name"><input id="seed" aria-label="Name or ID" maxlength="64" value="Derrick"><button class="purple" id="btn-random">Randomize</button></div><div class="actions"></div></div></section>
 <section id="customize" aria-label="Customize">
+  <h1>Build your Navii</h1>
   <div class="tabs">
     ${['Look','Face','Style','Adjust','Details'].map(name => `<button data-page="${name}" aria-pressed="${name === 'Look'}">${name}</button>`).join('')}
     <button class="reset" data-act="reset" aria-label="Reset"><span>Reset</span></button>
