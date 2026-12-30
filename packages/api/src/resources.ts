@@ -252,13 +252,12 @@ main :focus-visible { outline:3px solid var(--accent); outline-offset:4px }
 .picker-list div:first-child::after { content:'✓'; margin-left:auto; color:#683be1 }
 .kit .picker-list img { width:10cqw; border-radius:50% }
 .sample img { background:#fffefb; border-radius:5cqw }
-.kit small { margin-top:6px; color:var(--muted); line-height:1.5 }
 .kit h2 { margin:18px 0 7px; font-size:20px; font-weight:500; letter-spacing:-.035em; line-height:1.3 }
-.kit span { margin-top:auto; padding-top:14px; padding-bottom:9px; color:var(--accent); font-weight:600 }
+.kit span { margin-top:auto; padding-bottom:9px; color:var(--accent); font-weight:600 }
 .kit:is(:hover,:focus-visible) span { text-decoration:underline }
 .template { position:relative }
 .template img { aspect-ratio:16/9; object-fit:contain; background:white; border:1px solid var(--line) }
-.template-links { display:flex; flex-wrap:wrap; gap:0 22px; margin-top:auto; padding-top:5px }
+.template-links { display:flex; flex-wrap:wrap; gap:0 22px; margin-top:auto }
 .template-links a { display:inline-flex; align-items:center; gap:4px; min-height:44px; font-weight:600; text-decoration:none }
 .template-links a:first-child::after { content:""; position:absolute; inset:0; border-radius:18px }
 .template-links a:last-child { position:relative }
@@ -290,32 +289,28 @@ ${siteNav()}
   </header>
   <p class="sr" role="status"></p>
   <section class="kits" aria-label="Tools, templates and Figma kits">
-    <a class="kit" href="/tools/mock-users" data-resource="mock-users" data-types="tools" data-keywords="mock data generator tools json csv react jsx seed sample names fake user profiles">
+    <a class="kit" href="/tools/mock-users" data-resource="mock-users" data-types="tools" data-keywords="mock data generator tools json csv react jsx seed sample names fake user profiles Create fictional users with matching avatars and export them as JSON, CSV or React.">
       <div class="sample" aria-hidden="true">${['pilot','developer','doctor','chef','designer','teacher','photographer','student'].map(job =>
         `<img width="128" height="128" alt="" src="/avatar/sample-${job}?job=${job}&amp;size=128&amp;fit=mascot">`).join('')}</div>
       <h2>Mock User Generator</h2>
-      <p>Create fictional users with matching avatars and export them as JSON, CSV or React.</p>
       <span>Open generator <b aria-hidden="true">→</b></span>
     </a>
-    <a class="kit" href="/components/people-picker" data-resource="people-picker" data-types="components" data-keywords="react component combobox multi-select dropdown assignee mentions permissions roles team shadcn code">
+    <a class="kit" href="/components/people-picker" data-resource="people-picker" data-types="components" data-keywords="react component combobox multi-select dropdown assignee mentions permissions roles team shadcn code Search and select teammates in five examples, then copy the React component.">
       <div class="picker-cover" aria-hidden="true"><div class="picker-list">
         ${[['Ama Mensah','designer'],['Alex Kim','developer'],['Mina Park','artist']].map(([name,job]) =>
           `<div><img width="128" height="128" alt="" src="/avatar/sample-${job}?job=${job}&amp;size=128&amp;fit=mascot">${name}</div>`).join('')}
       </div></div>
       <h2>People Picker</h2>
-      <p>Search and select teammates in five examples, then copy the React component.</p>
       <span>Try picker <b aria-hidden="true">→</b></span>
     </a>
-    ${kits.map(kit => `<a class="kit" href="${kitPath(kit)}" data-resource="${kit.cover.slice(0, -4)}" data-types="figma${'category' in kit ? ' ' + kit.category : ''}" data-keywords="figma ${kit.keywords} svg editable kits">
+    ${kits.map(kit => `<a class="kit" href="${kitPath(kit)}" data-resource="${kit.cover.slice(0, -4)}" data-types="figma${'category' in kit ? ' ' + kit.category : ''}" data-keywords="figma ${kit.keywords} svg editable kits ${kit.example} ${kitLayouts(kit)}">
       <img src="/resources/${kitCover(kit)}" alt="" width="1920" height="1080">
       <h2>${kit.title}</h2>
-      <p>${kit.example}</p>${kitLayouts(kit)}
       <span>View details <b aria-hidden="true">→</b></span>
     </a>`).join('')}
-    <article class="kit template" data-types="templates" data-keywords="nextjs starter vercel supabase react source code fern studio profiles employees staff">
+    <article class="kit template" data-types="templates" data-keywords="nextjs starter vercel supabase react source code fern studio profiles employees staff Build a searchable Next.js directory with team filters, profile photos and fallback avatars.">
       <img src="/resources/${directoryCover}" alt="" width="1440" height="920">
       <h2>Team Directory Template</h2>
-      <p>Build a searchable Next.js directory with team filters, profile photos and fallback avatars.</p>
       <div class="template-links">
         <a href="https://navii-team-directory.vercel.app/" data-resource="directory-demo">Live demo <b aria-hidden="true">↗</b></a>
         <a href="https://github.com/uxderrick/navii-team-directory" data-resource="directory-source">View on GitHub <b aria-hidden="true">↗</b></a>

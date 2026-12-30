@@ -21,7 +21,7 @@ export function kitCover(kit: Kit) {
 }
 
 export function kitLayouts(kit: Kit) {
-  return kit.category ? '' : '<small>Light and dark desktop layouts · 3 mobile screens</small>';
+  return kit.category ? '' : 'Light and dark desktop layouts · 3 mobile screens';
 }
 
 export function kitPath(kit: Kit) {
@@ -30,6 +30,7 @@ export function kitPath(kit: Kit) {
 
 export function figmaResource(kit: Kit) {
   const path = kitPath(kit);
+  const layouts = kitLayouts(kit);
   const [task, step, check] = kit.guide;
   const name = kit.title.replaceAll('&', '&amp;');
   const type = kit.category === 'templates' ? 'UI template' : kit.category ? 'Component library' : 'Avatar kit';
@@ -100,7 +101,7 @@ p { color:var(--muted); text-wrap:pretty }
 </section>
 <section class="notes">
 <div><h2>${task}</h2><p>${step}</p><p>${check}</p></div>
-<div><h2>Free Figma file</h2>${kitLayouts(kit)}<p>${type} by <a href="https://www.figma.com/@uxderrick">Derrick Tsorme</a>.
+<div><h2>Free Figma file</h2>${layouts ? `<small>${layouts}</small>` : ''}<p>${type} by <a href="https://www.figma.com/@uxderrick">Derrick Tsorme</a>.
 Duplicate it in Figma Community to edit your copy.</p>
 <p>Under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, credit the creator, link to the file and license, and note any changes.</p>
 ${kit.keywords.includes('boardui') ? '<p>UI inspired by <a href="https://www.boardui.com/">BoardUI</a>.</p>' : ''}</div>
