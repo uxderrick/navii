@@ -1,0 +1,18 @@
+[Unit]
+Description=Navii Sentry error stream %i
+After=network-online.target docker.service caddy.service
+StartLimitIntervalSec=0
+
+[Service]
+EnvironmentFile=/etc/navii-sentry/environment
+ExecStart=/bin/bash /etc/navii-sentry/stream.sh %i
+Restart=always
+RestartSec=5s
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+MemoryMax=192M
+
+[Install]
+WantedBy=multi-user.target
