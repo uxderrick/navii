@@ -7,8 +7,9 @@
   "type": "module",
   "packageManager": "pnpm@12.31.0",
   "scripts": {
+    "verify": "pnpm build && pnpm typecheck && pnpm test && pnpm test:artifacts",
     "build": "pnpm -r --filter './packages/*' run build",
-    "test": "node --test scripts/release-audit.test.mjs && pnpm -r --filter './packages/*' run test",
+    "test": "pnpm -r --filter './packages/*' run test && node --test scripts/release-audit.test.mjs",
     "test:artifacts": "node scripts/test-framework-artifacts.mjs && node scripts/test-sdk-licenses.mjs",
     "typecheck": "pnpm -r --filter './packages/*' run typecheck",
     "dev:api": "pnpm --filter @usenavii/api run dev"
