@@ -1,6 +1,6 @@
 {
   "name": "@usenavii/react-native",
-  "version": "0.34.0",
+  "version": "0.34.1",
   "description": "React Native binding for Navii deterministic avatars — <Navii seed=\"...\" />.",
   "type": "module",
   "main": "./dist/index.js",
@@ -51,7 +51,7 @@
   },
   "dependencies": {
     "@mhaadi/svg": "^0.5.1",
-    "@usenavii/core": "workspace:^0.34.0"
+    "@usenavii/core": "workspace:^0.34.1"
   },
   "peerDependencies": {
     "react": "^19.2.3",

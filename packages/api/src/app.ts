@@ -166,7 +166,7 @@ export function createApp(options: AppOptions = {}) {
   app.get('/api', (c) =>
     c.json({
       name: 'navii',
-      version: '0.34.0',
+      version: '0.34.1',
       site: 'https://navii.dev',
       packages: {
         core: '@usenavii/core',

@@ -1,7 +1,7 @@
 import * as React from 'react';
 import TestRenderer, { act } from 'react-test-renderer';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Navii, NaviiGroup } from '../src/index.js';
+import { createAvatar, Navii, NaviiGroup } from '../src/index.js';
 
 vi.mock('react-native', () => ({
   View: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) =>
@@ -46,6 +46,21 @@ describe('Navii', () => {
     expect(svg.props.src).toContain('<svg');
     expect(svg.props.width).toBe(80);
     expect(svg.props.height).toBe(80);
+  });
+
+  it('passes only the original color stops to static gradients in avatars and groups', () => {
+    const seeds = ['adjoa', 'efua'];
+    const group = render(<NaviiGroup seeds={seeds} />).root.findAllByType('SvgRoot');
+
+    seeds.forEach((seed, index) => {
+      const single = render(<Navii seed={seed} />).root.findByType('SvgRoot');
+      const stops = createAvatar(seed).match(/<stop\b[^>]*\/>/g);
+      expect(stops).toHaveLength(2);
+      for (const svg of [single, group[index]]) {
+        const gradient = svg?.props.src.match(/<radialGradient[^>]*>([\s\S]*?)<\/radialGradient>/);
+        expect(gradient?.[1]).toBe(stops?.join(''));
+      }
+    });
   });
 
   it('sets native accessibility and forwards style', () => {

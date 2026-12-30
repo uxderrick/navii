@@ -12,6 +12,12 @@ The Flutter SDK in [`packages/flutter`](./packages/flutter) versions **independe
 | -------------------- | --------------------------------------- |
 | `0.1.0-dev.1`        | `0.9.x` – `0.10.0`                      |
 
+## [0.34.1] - 2026-12-30
+
+### Fixed
+
+- Static React Native avatars now show the same gradient colors as animated avatars on iOS and Android. This fixes dark patches that obscured faces in individual avatars and groups.
+
 ## [0.34.0] - 2026-12-29
 
 ### Added
@@ -482,6 +488,7 @@ Deployment-only release. No changes to `@usenavii/core` or `@usenavii/react` (bo
 - Dual ESM/CJS build via tsup. TypeScript types included.
 
 [Unreleased]: https://github.com/uxderrick/navii/compare/v0.34.0...HEAD
+[0.34.1]: https://github.com/uxderrick/navii/compare/v0.34.0...v0.34.1
 [0.34.0]: https://github.com/uxderrick/navii/compare/v0.33.1...v0.34.0
 [0.33.1]: https://github.com/uxderrick/navii/compare/v0.33.0...v0.33.1
 [0.33.0]: https://github.com/uxderrick/navii/compare/v0.32.0...v0.33.0

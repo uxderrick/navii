@@ -1650,6 +1650,8 @@ function pageChangelog(): string {
     </header>
 
     <section>
+      <h2 id="native-gradients">v0.34.1</h2>
+      <p>Static React Native avatars now show the same gradient colors as animated avatars on iOS and Android. The fix applies to individual avatars and groups.</p>
       <h2 id="technology-roles">v0.34.0</h2>
       <p>The <a href="/docs/professions">Professions pack</a> now includes Student, Developer + Data, Developer + Designer, Data Engineer, QA Engineer and Cloud &amp; DevOps. More job titles match automatically. Pack-only assignments stay the same.</p>
       <h2 id="native-motion">v0.33.0</h2>
