@@ -4,7 +4,8 @@
 # Stage 1: install workspace deps + build core/api.
 # Stage 2: copy only prod artifacts into a slim runtime.
 
-FROM node:24.22.3-bookworm-slim AS build
+FROM node:24.24.0-bookworm-slim AS node-base
+FROM node-base AS build
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
 RUN npm install --global pnpm@12.8.1
 
@@ -34,16 +35,20 @@ RUN pnpm --filter @usenavii/core run build \
 RUN pnpm deploy --filter=@usenavii/api --prod /out
 
 # --- runtime image -----------------------------------------------------------
-FROM node:24.22.3-bookworm-slim AS runtime
+FROM debian:bookworm-slim AS runtime
 ENV NODE_ENV=production \
     PORT=8787 \
     HOST=0.0.0.0 \
     TRUST_PROXY=1
 
-# Native deps for @resvg/resvg-js (libstdc++ already in slim image; fonts help)
+# Keep the Node image's UID/GID and libc, without shipping its package managers.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends fonts-dejavu-core ca-certificates \
- && rm -rf /var/lib/apt/lists/*
+ && apt-get upgrade -y \
+ && apt-get install -y --no-install-recommends libstdc++6 fonts-dejavu-core ca-certificates \
+ && rm -rf /var/lib/apt/lists/* \
+ && groupadd --gid 1000 node \
+ && useradd --uid 1000 --gid node --create-home node
+COPY --from=node-base /usr/local/bin/node /usr/local/bin/node
 
 WORKDIR /app
 COPY --from=build /out /app
