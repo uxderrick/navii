@@ -1,3 +1,4 @@
+import { galleryCards } from './pageMeta.js';
 import { guideIndex, guidePage, guides, roleStrip } from './avatarGuides.js';
 import { contributorsPage } from './contributors.js';
 import { codeStyles, copyButton, copyScript, highlightScript, syntaxColors } from './codeBlock.js';
@@ -84,6 +85,13 @@ const PAGES: DocPage[] = [
   { slug: 'changelog',   section: 'Operate',   title: 'Changelog',           summary: 'Version history and breaking changes.', body: pageChangelog },
   { slug: 'contributors', section: 'Community', title: 'Contributors', summary: 'Meet the people behind Navii and learn how to contribute.', body: () => contributorsPage(API_BASE) },
 ];
+
+export function docCard(slug: string) {
+  const page = PAGES.find(p => p.slug === slug);
+  if (!page || galleryCards.has('/docs/' + slug)) return;
+  const job = guides.find(g => g.slug === slug)?.icon;
+  return { title: page.title, ...(job ? { job } : {}) };
+}
 
 export function isDocSlug(slug: string): boolean {
   return PAGES.some((p) => p.slug === slug);
@@ -174,7 +182,10 @@ function shell(title: string, content: string, currentSlug: string, summary: str
   const pageTitle = `${escapeHtml(guides.find(g => g.slug === currentSlug)?.heading ?? title)} — Navii docs`;
   const desc = escapeHtml(summary);
   const url = `${SITE_BASE}/docs/${currentSlug}`;
-  const ogImage = `${API_BASE}/og.png`;
+  const card = galleryCards.get('/docs/' + currentSlug);
+  const file = card?.file ?? (isDocSlug(currentSlug) ? 'docs-' + currentSlug + '.png' : null);
+  const ogImage = file ? `${SITE_BASE}/og/${file}` : `${API_BASE}/og.png`;
+  const ogAlt = escapeHtml(card?.alt ?? 'Navii documentation for ' + title);
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -201,6 +212,7 @@ ${guides.some(g => g.slug === currentSlug) ? `<link rel="alternate" type="text/m
 <meta property="og:description" content="${desc}" />
 <meta property="og:url" content="${url}" />
 <meta property="og:image" content="${ogImage}" />
+<meta property="og:image:alt" content="${ogAlt}" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 
@@ -209,6 +221,7 @@ ${guides.some(g => g.slug === currentSlug) ? `<link rel="alternate" type="text/m
 <meta name="twitter:title" content="${pageTitle}" />
 <meta name="twitter:description" content="${desc}" />
 <meta name="twitter:image" content="${ogImage}" />
+<meta name="twitter:image:alt" content="${ogAlt}" />
 
 ${styleBlock()}
 

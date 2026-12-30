@@ -212,8 +212,7 @@ export function resourcesHtml() {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 ${pageMeta('/resources', 'Free Figma Avatar Kits, React Components & Tools',
-  'Browse free editable Figma avatars, UI templates and React examples. Generate mock users or try a searchable people picker with Navii avatars.',
-  'people.png', 'Navii People Kit with 50 profession avatars')}
+  'Browse free editable Figma avatars, UI templates and React examples. Generate mock users or try a searchable people picker with Navii avatars.')}
 <link rel="icon" href="/favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
 <style>
