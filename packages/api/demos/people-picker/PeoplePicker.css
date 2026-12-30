@@ -1,0 +1,50 @@
+.pp {
+  --paper:#fff; --base:#f3f4f6; --edge:#e6e7eb; --fg:#191a1e; --secondary:#656975; --blue:#155deb;
+  width:100%; max-width:430px; min-width:0; color:var(--fg); font:500 14px/1.4 Inter,system-ui,sans-serif;
+  letter-spacing:-.015em; text-align:left;
+}
+.pp[data-dark=true] { --paper:#252629; --base:#34353a; --edge:#424449; --fg:#f9fafb; --secondary:#bec1ca; --blue:#8ab4ff }
+.pp *, .pp { box-sizing:border-box }
+.pp button,.pp input { appearance:none; border:none; background:none; padding:0; color:inherit; font:inherit }
+.pp button,.pp-field,.pp-chip,.pp-face,.pp [role=option] { display:flex; align-items:center }
+.pp button { cursor:pointer; justify-content:center }
+.pp button:focus-visible { outline:2px solid var(--blue); outline-offset:2px }
+.pp label { display:block; margin-bottom:8px; font-size:14px; font-weight:600 }
+.pp-field { padding-left:12px; gap:9px; height:44px; color:var(--secondary); border:1px solid var(--edge); background:var(--base); border-radius:12px }
+.pp-field:focus-within { border-color:var(--blue); box-shadow:0 0 0 3px #3779ff21 }
+.pp-field input { flex:1; min-width:0; height:100%; outline:none; color:var(--fg) }
+.pp-field input::placeholder { color:var(--secondary); opacity:1 }
+.pp-field[data-assigned=true] input::placeholder { color:var(--fg) }
+.pp-field button { flex:none; width:42px; height:42px; font-size:19px }
+.pp-menu { background:var(--paper); border:1px solid var(--edge); box-shadow:0 4px 16px #161e3310,0 2px 4px #161e3307; margin-top:6px; border-radius:16px; padding:5px }
+.pp [role=listbox] { max-height:min(330px,52dvh); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin }
+.pp [role=option] { min-height:55px; border-radius:10px; padding:7px 10px; gap:10px; cursor:pointer }
+.pp [data-highlight=true] { background:var(--base) }
+.pp-face { flex:none; width:34px; height:34px; overflow:hidden; border-radius:50%; background:var(--base) }
+.pp-face [data-slot],.pp-face img { display:block; width:100%; height:100%; object-fit:cover; border-radius:50% }
+.pp-info { flex:1; min-width:0; overflow-wrap:anywhere }
+.pp-info small { display:block; font:400 12px/1.5 Inter,system-ui,sans-serif; color:var(--secondary) }
+.pp-dept { font-size:12px; font-weight:450; color:var(--secondary); overflow-wrap:anywhere; max-width:27% }
+.pp-mark { width:14px; color:var(--blue); font-size:17px; font-weight:600 }
+.pp [role=status]:not(:empty) { padding:28px 8px; color:var(--secondary); text-align:center }
+.pp-chosen { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 9px }
+.pp-chip { border:1px solid var(--edge); background:var(--paper); border-radius:9px; max-width:100% }
+.pp-chip button { padding:4px 9px 4px 5px; gap:6px; font-size:13px; min-width:0; min-height:34px; overflow-wrap:anywhere }
+.pp-chip small { display:block; font-size:11px; font-weight:400; color:var(--secondary) }
+.pp-chip button { text-align:left }
+.pp-chip button:hover { color:var(--blue) }
+.pp-chip .pp-face { width:24px; height:24px }
+.pp-stack { gap:0; padding-left:6px }
+.pp-stack .pp-chip { border-radius:50%; margin-left:-6px; border:2px solid var(--paper) }
+.pp-stack .pp-face { width:32px; height:32px }
+.pp-stack button { padding:0; border-radius:50% }
+.pp-stack button:hover { outline:2px solid var(--blue); z-index:1 }
+.pp-permissions .pp-chip { width:100%; justify-content:space-between }
+.pp-chip button[aria-pressed] { flex:none; color:var(--blue) }
+@media (max-width:600px) {
+  .pp-field input { font-size:16px }
+  .pp-chip button { min-height:40px }
+  .pp [role=option] { padding:7px 6px; gap:8px }
+  .pp-dept { display:none }
+  .pp-stack button { min-height:32px }
+}

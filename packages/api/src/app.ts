@@ -15,6 +15,7 @@ import { log } from './log.js';
 import { framerHtml, filamentHtml, reviewerPickerHtml, partnersHtml, integrationsHtml, makerkitHtml, starterHtml, shadcnHtml } from './ecosystem.js';
 import { registry, registryFiles } from './registry.js';
 import { publicNumbers } from './numbers.js';
+import { peoplePickerHtml } from './peoplePicker.js';
 import { mockUsersHtml } from './mockUsers.js';
 import { resourcesHtml, resourceCovers } from './resources.js';
 import { landingHtml } from './landing.js';
@@ -219,6 +220,7 @@ export function createApp(options: AppOptions = {}) {
     return c.html(html);
   });
   app.get('/partners', c => c.html(partnersHtml()));
+  app.get('/components/people-picker', c => c.html(peoplePickerHtml()));
   app.get('/tools/mock-users', c => c.html(mockUsersHtml()));
   app.get('/resources', c => c.html(resourcesHtml()));
   app.get('/resources/:cover', async c => {
@@ -245,7 +247,7 @@ export function createApp(options: AppOptions = {}) {
   app.get('/supabase', async c => c.html(await starterHtml('supabase')));
   app.get('/playgrounds/:file', async c => {
     const file = c.req.param('file');
-    if (file !== 'mockUsers.js' && !/^(shadcn|framer|makerkit|nextjs|supabase|better-auth|nuxt-ui|laravel|clerk|appwrite|filament|lovable-v0|million)\.(js|css)$/.test(file)) return c.text('not found', 404);
+    if (file !== 'mockUsers.js' && !/^(peoplePicker|shadcn|framer|makerkit|nextjs|supabase|better-auth|nuxt-ui|laravel|clerk|appwrite|filament|lovable-v0|million)\.(js|css)$/.test(file)) return c.text('not found', 404);
     const asset = new URL('../dist/playgrounds/' + file, import.meta.url);
     const type = file.endsWith('.css') ? 'text/css' : 'text/javascript';
     return c.body(await readFile(asset), 200, { 'content-type': type + '; charset=utf-8' });
@@ -547,6 +549,7 @@ export function createApp(options: AppOptions = {}) {
     '/integrations',
     '/resources',
     '/tools/mock-users',
+    '/components/people-picker',
     '/lovable-v0',
     '/shadcn',
     '/framer',
