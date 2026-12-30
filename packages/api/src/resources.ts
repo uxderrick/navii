@@ -6,6 +6,7 @@ import { siteTheme } from './siteTheme.js';
 const kits = [
   {
     title: 'Avatar Components',
+    category: 'components',
     cover: 'avatar-components.png',
     url: 'https://www.figma.com/community/file/1719911706263707620/navii-avatar-components',
     example: 'Swap mascots, photos and initials in six sizes. Add status badges and avatar stacks.',
@@ -13,6 +14,7 @@ const kits = [
   },
   {
     title: 'People Components',
+    category: 'components',
     cover: 'people-components.png',
     url: 'https://www.figma.com/community/file/1720019647368250510/navii-people-components',
     example: 'Build a people picker, assign tasks and invite teammates with 18 light and dark variants.',
@@ -90,10 +92,11 @@ const kits = [
   },
 ] as const;
 
+const filters = ['All', 'Tools', 'Components', 'Figma', 'Templates'];
 const directoryCover = 'team-directory.png';
 export const resourceCovers = new Set([...kits.map(kit => kit.cover), directoryCover]);
 
-const description = 'Free tools, Figma kits and templates for working with Navii avatars.';
+const description = 'Free tools, components, Figma kits and templates for Navii avatars.';
 
 export function resourcesHtml() {
   return `<!doctype html>
@@ -128,7 +131,13 @@ search svg { position:absolute; top:15px; left:18px; color:var(--muted); pointer
 input { font:inherit; background:white; color:inherit; width:100%; border:1px solid var(--line-2); border-radius:32px; padding:11px 18px 11px 48px }
 input::placeholder { color:var(--muted-2) }
 main :focus-visible { outline:3px solid var(--accent); outline-offset:4px }
-.kits { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:36px 24px; margin-top:42px }
+.filters:not([hidden]) { display:flex; justify-content:safe center; gap:6px; overflow-x:auto; scrollbar-width:none; mask-image:linear-gradient(to right,transparent,#000 15px,#000 calc(100% - 15px),transparent); padding:8px var(--gutter); margin:18px calc(-1 * var(--gutter)) 0 }
+.filters a { display:flex; align-items:center; gap:8px; min-height:44px; padding:0 15px; font-size:15px; font-weight:550; text-decoration:none; color:var(--muted); border-radius:24px }
+.filters span { font-size:12px; font-variant-numeric:tabular-nums; min-width:21px; padding:1px 6px; border-radius:12px; background:var(--bg-3); color:var(--muted) }
+.filters a:hover { background:var(--bg-2); color:var(--ink) }
+.filters a[aria-current] { color:white; background:var(--ink) }
+.filters a[aria-current] span { color:white; background:#ffffff30 }
+.kits { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:36px 24px; margin-top:26px }
 .kit { display:flex; flex-direction:column; border-radius:18px; text-decoration:none; color:inherit }
 .kit[hidden] { display:none }
 .kit img { width:100%; height:auto; border-radius:18px }
@@ -154,7 +163,7 @@ main :focus-visible { outline:3px solid var(--accent); outline-offset:4px }
 #empty button { font:inherit; color:var(--accent); background:none; border:0; min-height:44px; cursor:pointer; text-decoration:underline }
 .credit { margin-top:42px; padding-top:22px; border-top:1px solid var(--line); font-size:15px }
 @media(max-width:940px) { .kits { grid-template-columns:repeat(2,minmax(0,1fr)) } }
-@media(max-width:640px) { .kits { grid-template-columns:1fr; margin-top:32px } }
+@media(max-width:640px) { .filters a { padding:0 12px; gap:6px; font-size:14px } .kits { grid-template-columns:1fr; margin-top:18px } }
 </style>
 </head>
 <body id="top">
@@ -168,17 +177,23 @@ ${siteNav()}
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
       <input type="search" aria-label="Search resources" placeholder="Search resources">
     </search>
+    <nav class="filters" aria-label="Resource categories" hidden>
+      ${filters.map(label => {
+        const type = label.toLowerCase();
+        return `<a href="/resources${type === 'all' ? '' : '?type=' + type}" data-type="${type}">${label} <span></span></a>`;
+      }).join('')}
+    </nav>
   </header>
   <p class="sr" role="status"></p>
   <section class="kits" aria-label="Tools, templates and Figma kits">
-    <a class="kit" href="/tools/mock-users" data-keywords="mock data generator tools json csv react jsx seed sample names fake user profiles">
+    <a class="kit" href="/tools/mock-users" data-types="tools" data-keywords="mock data generator tools json csv react jsx seed sample names fake user profiles">
       <div class="sample" aria-hidden="true">${['pilot','developer','doctor','chef','designer','teacher','photographer','student'].map(job =>
         `<img width="128" height="128" alt="" src="/avatar/sample-${job}?job=${job}&amp;size=128&amp;fit=mascot">`).join('')}</div>
       <h2>Mock User Generator</h2>
       <p>Create fictional users with matching avatars and export them as JSON, CSV or React.</p>
       <span>Open generator <b aria-hidden="true">→</b></span>
     </a>
-    <a class="kit" href="/components/people-picker" data-keywords="react component combobox multi-select dropdown assignee mentions permissions roles team shadcn code">
+    <a class="kit" href="/components/people-picker" data-types="components" data-keywords="react component combobox multi-select dropdown assignee mentions permissions roles team shadcn code">
       <div class="picker-cover" aria-hidden="true"><div class="picker-list">
         ${[['Ama Mensah','designer'],['Alex Kim','developer'],['Mina Park','artist']].map(([name,job]) =>
           `<div><img width="128" height="128" alt="" src="/avatar/sample-${job}?job=${job}&amp;size=128&amp;fit=mascot">${name}</div>`).join('')}
@@ -187,13 +202,13 @@ ${siteNav()}
       <p>Search and select teammates in five examples, then copy the React component.</p>
       <span>Try picker <b aria-hidden="true">→</b></span>
     </a>
-    ${kits.map(kit => `<a class="kit" href="${kit.url}" data-keywords="${kit.keywords} svg editable kits">
+    ${kits.map(kit => `<a class="kit" href="${kit.url}" data-types="figma${'category' in kit ? ' ' + kit.category : ''}" data-keywords="${kit.keywords} svg editable kits">
       <img src="/resources/${kit.cover}" alt="" width="1920" height="1080">
       <h2>${kit.title}</h2>
       <p>${kit.example}</p>
       <span>Open in Figma <b aria-hidden="true">↗</b></span>
     </a>`).join('')}
-    <article class="kit template" data-keywords="nextjs starter vercel supabase react source code fern studio profiles employees staff">
+    <article class="kit template" data-types="templates" data-keywords="nextjs starter vercel supabase react source code fern studio profiles employees staff">
       <img src="/resources/${directoryCover}" alt="" width="1440" height="920">
       <h2>Team Directory Template</h2>
       <p>Build a searchable Next.js directory with team filters, profile photos and fallback avatars.</p>
@@ -212,28 +227,62 @@ ${siteFooter}
   const input = search.querySelector('input');
   const empty = document.querySelector('#empty');
   const statusText = document.querySelector('main [role="status"]');
+  const filters = document.querySelector('.filters');
+  const links = [...filters.querySelectorAll('a')];
   const cards = [...document.querySelectorAll('.kit')].map(card => ({
     card,
+    types: ['all', ...card.dataset.types.split(' ')],
     text: (card.textContent + ' ' + card.dataset.keywords + ' free avatars navii').toLowerCase(),
   }));
   function filterResources() {
     const terms = input.value.trim().toLowerCase().split(/\\s+/);
-    let count = 0;
-    for (const {card, text} of cards) {
-      card.hidden = !terms.every(term => text.includes(term));
-      if (!card.hidden) count++;
+    const type = new URLSearchParams(location.search).get('type');
+    const active = links.find(link => link.dataset.type === type) || links[0];
+    const counts = new Map();
+    for (const { card, types, text } of cards) {
+      const matches = terms.every(term => text.includes(term));
+      card.hidden = !matches || !types.includes(active.dataset.type);
+      if (matches) {
+        for (const key of types) counts.set(key, (counts.get(key) || 0) + 1);
+      }
     }
+    for (const link of links) {
+      link.querySelector('span').textContent = counts.get(link.dataset.type) || 0;
+      if (link === active) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+    const count = counts.get(active.dataset.type) || 0;
     empty.hidden = count > 0;
     statusText.textContent = count === 1 ? '1 resource' : count + ' resources';
   }
-  search.hidden = false;
+  function showCategory() {
+    filterResources();
+    const active = filters.querySelector('[aria-current]');
+    const left = active.offsetLeft - filters.offsetLeft;
+    const right = left + active.offsetWidth;
+    if (left < filters.scrollLeft + 16) filters.scrollLeft = left - 16;
+    else if (right > filters.scrollLeft + filters.clientWidth - 16) filters.scrollLeft = right - filters.clientWidth + 16;
+  }
+  for (const link of links) {
+    link.addEventListener('click', event => {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (link.hasAttribute('aria-current')) return;
+      history.pushState(null, '', link.href);
+      showCategory();
+    });
+  }
+  search.hidden = filters.hidden = false;
+  showCategory();
+  window.addEventListener('popstate', showCategory);
+  window.addEventListener('resize', showCategory);
   input.addEventListener('input', filterResources);
   empty.querySelector('button').addEventListener('click', () => {
     input.value = '';
     filterResources();
     input.focus();
   });
-  window.addEventListener('pageshow', filterResources);
+  window.addEventListener('pageshow', showCategory);
 </script>
 </body></html>`;
 }
