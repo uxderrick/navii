@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Avatar } from '../People.js';
+import { Avatar, EmailAddress } from '../People.js';
 import type { Person } from '../../people-picker/PeoplePicker.js';
 import './TeamRoster.css';
 
@@ -86,7 +86,7 @@ export function TeamRoster({ members, suspended, manage, update }: {
             onChange={event => setSelected(event.target.checked ? [...selected, user.id] : selected.filter(id => id !== user.id))}/>
           <div className="nt-person">
             <Avatar user={user} size={36}/>
-            <span>{user.name}<small>{user.email}</small></span>
+            <span>{user.name}<EmailAddress email={user.email}/></span>
           </div>
           <TeamMenu label={'Role for ' + user.email} value={access.role} options={teamRoles}
             choose={value => update([{ user, access, index }], value)}/>

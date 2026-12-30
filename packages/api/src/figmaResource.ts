@@ -96,7 +96,7 @@ p { color:var(--muted); text-wrap:pretty }
     <circle cx="16" cy="12" r="4" fill="#1abcfe"/>
     <path fill="#0acf83" d="M12 16H8a4 4 0 1 0 4 4Z"/>
   </svg>
-  Open in Figma <span aria-hidden="true">↗</span></a></div>
+  Open in Figma</a></div>
 <img src="/resources/${kitCover(kit)}" alt="${name} preview" width="1920" height="1080">
 </section>
 <section class="notes">

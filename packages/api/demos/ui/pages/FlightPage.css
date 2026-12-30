@@ -26,7 +26,7 @@
 .ncf-key span:nth-child(2)::before { background:var(--np-action) }
 .ncf-key span:last-child::before { background:var(--np-line) }
 .ncf-map { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:clamp(4px,1cqw,10px); align-items:center; text-align:center }
-.ncf-map button { background:#e2edff; box-shadow:inset 0 -4px #172a660b; border-radius:10px; height:clamp(38px,6cqw,48px); min-height:0; font-weight:500 }
+.ncf-map button { background:#e2edff; box-shadow:inset 0 -4px #172a660b; border-radius:10px; height:clamp(44px,6cqw,48px); min-height:0; font-weight:500 }
 .ncf-map button:hover:enabled { outline:2px solid var(--np-action) }
 .ncf-map button:disabled { background:var(--np-line); cursor:default }
 .ncf-map button[data-held=true] { background:#f4f8ff; border:2px solid var(--np-action); color:var(--np-action) }
@@ -40,13 +40,17 @@
 .ncf-stub { display:flex; flex-wrap:wrap; justify-content:space-between; border-top:2px dashed #d4dce8; padding-top:16px; gap:10px }
 .ncf-stub > div { width:100%; height:52px; background:repeating-linear-gradient(90deg,#14203a 0 2px,transparent 2px 5px,#14203a 5px 9px,transparent 9px 11px,#14203a 11px 12px,transparent 12px 16px) }
 .ncf-content[data-done=true] .ncf-cta { width:min(100%,360px); justify-self:center }
-@container (max-width:700px) {
+@container (max-width:767px) {
   .ncf-details { width:100%; padding:13px 0 0; margin:5px 0 0; border-top:1px dashed #b1c6e6; border-left:none }
   .ncf-content { grid-template-columns:minmax(0,1fr); gap:16px; margin-top:16px }
   .ncf-seating { grid-row:auto }
   .ncf-people { gap:8px }
 }
-@container (max-width:330px) {
+@container (max-width:364px) {
+  .ncf-map { grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; gap:6px }
+  .ncf-map small { display:none }
+  .ncf-map button::before { content:attr(data-seat); margin-right:3px }
+  .ncf-map button:nth-of-type(6n+4) { margin-bottom:8px }
   .ncf-key { font-size:12px }
   .ncf-key span::before { width:10px; height:10px }
   .ncf-people button { padding:8px; gap:7px }

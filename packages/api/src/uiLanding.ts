@@ -120,7 +120,7 @@ const landingStyles = `
 #ui-home :is(h1,h2,h3,p) { margin:0 }
 #ui-home > header { display:grid; grid-template-columns:minmax(0,1fr); gap:clamp(30px,4vw,54px) }
 #ui-home .pitch { text-align:center; position:relative; isolation:isolate; container-type:inline-size }
-#ui-home h1 { font:400 min(8.08cqw,68.8px)/1.02 'Changa One',system-ui,sans-serif; letter-spacing:-.04em; white-space:nowrap }
+#ui-home h1 { font:400 min(8.08cqw,68.8px)/1.02 'Changa One',system-ui,sans-serif; letter-spacing:-.04em; overflow-wrap:anywhere; text-wrap:balance }
 #ui-home .ship { color:var(--accent) }
 #ui-home .pitch p { max-width:49ch; margin:22px auto; color:var(--muted); font-size:clamp(15px,1.45vw,18px); text-wrap:balance }
 #ui-home a { color:inherit; text-decoration:none }

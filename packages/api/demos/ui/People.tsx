@@ -6,6 +6,11 @@ import { Avatar as Root, AvatarImage, AvatarFallback } from '@/components/ui/ava
 import { AvatarMotion, filterPeople, type Person } from '../people-picker/PeoplePicker.js';
 import './People.css';
 
+export function EmailAddress({ email }: { email: string }) {
+  const split = email.lastIndexOf('@') + 1;
+  return <small title={email}>{email.slice(0, split)}<wbr/>{email.slice(split)}</small>;
+}
+
 export function Avatar({ user, size = 64, square = false }: {
   user: Person; size?: number; square?: boolean;
 }) {

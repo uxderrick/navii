@@ -40,6 +40,7 @@ it('links the published kits to their guides before Community, with search and r
     const action = guide.split('class="open"')[1]!.split('</a>')[0]!;
     expect(action).toContain('<svg aria-hidden="true"');
     expect(action).toContain('Open in Figma');
+    expect(action).not.toContain('↗');
   }
   expect(html).not.toContain('figma.com/design/');
   expect((await (await app.request('/')).text()).match(/href="\/resources"/g)).toHaveLength(3);

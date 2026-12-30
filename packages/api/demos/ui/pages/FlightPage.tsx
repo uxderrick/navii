@@ -72,7 +72,7 @@ export function FlightPage({ users }: { users: Person[] }) {
               const seat = row + column;
               if (!column) return <small key={row}>{row}</small>;
               const held = passengers.find((_,i) => i !== active && seats[i] === seat);
-              return <button key={seat} type="button" disabled={occupiedSeats.has(seat) || !!held}
+              return <button key={seat} data-seat={seat} type="button" disabled={occupiedSeats.has(seat) || !!held}
                 aria-pressed={seats[active] === seat} data-held={!!held} aria-label={'Seat ' + seat + (held ? ', ' + held.name : '')}
                 onClick={() => setSeats(seats.map((value,i) => i === active ? seat : value))}>
                 {seats[active] === seat ? '✓' : held ? held.name.slice(0,1) : ''}

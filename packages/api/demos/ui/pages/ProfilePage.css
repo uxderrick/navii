@@ -43,7 +43,7 @@
 .np-profile-card { overflow:hidden; border:1px solid var(--line); border-radius:14px; box-shadow:0 3px 9px #10264708,0 1px 2px #10264706 }
 .np-profile-cover { position:relative }
 .np-profile-cover > svg { display:block; width:100%; aspect-ratio:5/2 }
-.np-profile-cover button { position:absolute; top:10px; right:10px; background:#ffffffed; border:0; font-size:12px; padding:0 10px; min-height:32px; gap:5px; box-shadow:0 1px 4px #15244124 }
+.np-profile-cover button { position:absolute; top:10px; right:10px; background:#ffffffed; border:0; font-size:13px; padding:0 10px; min-height:32px; gap:5px; box-shadow:0 1px 4px #15244124 }
 .np-profile-cover button svg { width:14px }
 .np-profile-body { padding:0 clamp(17px,2.3cqw,25px) 23px; display:flex; flex-direction:column; align-items:flex-start; color:var(--muted) }
 .np-profile-body > .nv-face { margin:-43px 0 14px; box-shadow:0 0 0 4px white; position:relative }
@@ -67,10 +67,13 @@
 }
 @container (max-width:440px) {
   .np-profile-tabs { justify-content:space-between }
-  .np-profile-tabs button { font-size:clamp(12px,4cqw,14px); padding:0 }
+  .np-profile-tabs button { font-size:13px; padding:0 }
   .np-profile-tabs svg { display:none }
   .np-profile-fields { grid-template-columns:minmax(0,1fr); gap:15px }
   .np-profile-fields :is(input,textarea), .np-profile-settings input { font-size:16px }
   .np-profile-actions span { width:100% }
   .np-profile-actions button { padding:0 11px }
+}
+@media (pointer:coarse) {
+  .np-profile-cover button { min-height:44px; min-width:44px }
 }

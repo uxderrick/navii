@@ -34,3 +34,6 @@
   .ncp-images button { flex:1 }
   .ncp-title { display:grid; gap:4px }
 }
+@media (pointer:coarse) {
+  .ncp-images button,.ncp-list button { min-height:44px; min-width:44px }
+}

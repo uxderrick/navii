@@ -25,7 +25,7 @@
   .nv-typing i:nth-child(3) { animation-delay:.28s }
   @keyframes nv-type { 0%,60%,100% { transform:translateY(0); opacity:.5 } 30% { transform:translateY(-4px); opacity:1 } }
 }
-.nv-presence-face + span small { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.nv-presence-face + span small { white-space:normal; overflow-wrap:anywhere; text-wrap:balance }
 .nv-presence { container-type:inline-size }
 @container (max-width:315px) {
   .nv-presence li:has(time) { display:grid; grid-template-columns:auto minmax(0,1fr); gap:2px 8px; padding:6px 0; box-sizing:border-box }

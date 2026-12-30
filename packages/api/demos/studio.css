@@ -31,7 +31,7 @@
   button,
   a {
     cursor: pointer;
-    font-weight: 580;
+    font-weight: 500;
     transition:
       background 0.16s,
       color 0.16s,
@@ -76,7 +76,7 @@
   }
   .ink {
     background: var(--ink);
-    color: white;
+    color: var(--bg);
   }
   .soft {
     background: var(--soft);
@@ -215,6 +215,7 @@
     font-weight: 600;
   }
   .tabs {
+    flex-wrap: wrap;
     background: var(--bg-3);
     border-radius: 12px;
     padding: 3px;
@@ -242,6 +243,7 @@
     margin: 0;
   }
   .row {
+    flex-wrap: wrap;
     justify-content: space-between;
     margin-bottom: 14px;
   }
@@ -252,6 +254,7 @@
     font-weight: 500;
   }
   .row button {
+    min-height: 44px;
     font-size: 14px;
     color: var(--purple);
   }
@@ -313,7 +316,7 @@
     font-size: 12px;
     line-height: 1.2;
     overflow-wrap: anywhere;
-    font-weight: 550;
+    font-weight: 500;
     margin-top: 9px;
   }
   #Look .entry label {
@@ -437,11 +440,12 @@
   }
   .setting {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     min-height: 54px;
-    font-weight: 550;
+    font-weight: 500;
   }
   .setting + .setting {
     border-top: 1px solid var(--line);
@@ -450,7 +454,7 @@
   .size-grid {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: 1fr;
+    grid-auto-columns: minmax(0, 1fr);
     gap: 3px;
   }
   .segments {
@@ -462,7 +466,9 @@
   }
   .segments button,
   .size-grid button {
-    height: var(--segment-height);
+    min-height: var(--segment-height);
+    white-space: normal;
+    overflow-wrap: anywhere;
     font-size: 13px;
   }
   .segments button:hover,
@@ -472,7 +478,7 @@
   .segments [aria-pressed='true'],
   .size-grid [aria-pressed='true'] {
     background: var(--ink);
-    color: white;
+    color: var(--bg);
   }
   .segments [aria-pressed='true']:hover,
   .size-grid [aria-pressed='true']:hover {
@@ -491,7 +497,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    font-weight: 550;
+    font-weight: 500;
     font-size: 14px;
     cursor: pointer;
   }
@@ -674,7 +680,10 @@
     }
     .actions a,
     .actions button {
-      height: 46px;
+      min-width: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      min-height: 46px;
     }
     .actions .icon {
       width: 46px;
@@ -701,7 +710,7 @@
       margin-top: 21px;
     }
     .row {
-      margin-bottom: 10px;
+      margin-bottom: 4px;
     }
     h2 {
       font-size: 17px;
@@ -829,6 +838,7 @@
     pre { letter-spacing: normal; }
   }
   .code-toolbar {
+    flex-wrap: wrap;
     padding: 0 6px;
     button {
       font-size: 13px;
@@ -859,7 +869,7 @@
       padding: 0 2px;
       button { padding: 0 clamp(4px, 1.8vw, 9px); font-size: 13px; }
       .copy-icon { width: 42px; padding: 0; }
-      .copy-icon span { position: absolute; clip-path: inset(50%); }
+      .copy-icon span { width: 1px; overflow: hidden; position: absolute; clip-path: inset(50%); }
     }
   }
   pre {
@@ -905,7 +915,7 @@
 
 .studio #pack-options {
   margin-top:24px;
-  label:not(.motion) { display:grid; gap:8px; font-size:18px; font-weight:650 }
+  label:not(.motion) { display:grid; gap:8px; font-size:18px; font-weight:500 }
   select { border:2px solid var(--ink); background:white; border-radius:30px; padding:12px 18px; color:inherit; font:inherit; width:100% }
   .pack-moods { display:grid; grid-template-columns:repeat(3,1fr); gap:6px }
   .pack-moods button { background:var(--soft); height:var(--group-height); font-size:13px }
@@ -956,7 +966,7 @@
     pointer-events: none;
     border-radius: 24px;
     background: var(--ink);
-    color: white;
+    color: var(--bg);
     padding: 10px 16px;
   }
   @media (max-width: 400px), (min-width: 741px) and (max-width: 980px) {

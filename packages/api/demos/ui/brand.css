@@ -16,6 +16,7 @@
 #ui-home .actions a:focus-visible { color:var(--accent-2) }
 #ui-home .actions a:has(.agents) { padding-inline:8px clamp(10px,2vw,16px) }
 #ui-home .actions .agents { gap:0; color:#51515a }
+#ui-home .actions a:is(:hover,:focus-visible) .agents { color:inherit }
 #ui-home .actions .agents svg {
   box-sizing:border-box; flex:none; width:26px; height:26px; padding:4px;
   border-radius:50%; background:#eaeaec; box-shadow:0 0 0 2px var(--bg);

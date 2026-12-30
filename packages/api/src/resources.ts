@@ -226,7 +226,7 @@ a { color:var(--accent); text-underline-offset:4px }
 .skip:not(:focus),.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
 header { text-align:center; padding-top:var(--page-space) }
 h1,h2,p { margin:0 }
-h1 { font-size:var(--page-title); font-weight:600; letter-spacing:-.045em; line-height:1.06 }
+h1 { overflow-wrap:anywhere; font-size:var(--page-title); font-weight:600; letter-spacing:-.045em; line-height:1.06 }
 p { color:var(--muted); text-wrap:pretty }
 header p { margin:14px auto 24px; font-size:var(--page-intro) }
 search { position:relative; max-width:450px; margin:auto }
@@ -239,7 +239,7 @@ main :focus-visible { outline:3px solid var(--accent); outline-offset:4px }
 .filters span { text-align:center; line-height:18px; font-size:12px; font-variant-numeric:tabular-nums; min-width:21px; padding:1px 6px; border-radius:12px; background:var(--bg-3); color:var(--muted) }
 .filters a:hover { background:var(--bg-2); color:var(--ink) }
 .filters a[aria-current] { color:var(--accent-2); background:var(--selected) }
-.filters a[aria-current] span { color:var(--accent-2); background:white }
+.filters a[aria-current] span { color:var(--accent-2); background:var(--bg) }
 .kits { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:36px 24px; margin-top:26px }
 .kit { display:flex; flex-direction:column; border-radius:18px; text-decoration:none; color:inherit }
 .kit[hidden] { display:none }

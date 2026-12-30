@@ -79,7 +79,8 @@
   .np-dir-arrow { display:none }
   .np-dir-person > button:first-child { grid-template-columns:100%; gap:10px }
   .np-dir-art { aspect-ratio:1; }
-  .np-dir-person > .np-dir-star { width:31px; height:31px; right:6px; top:6px }
+  .np-dir-person > .np-dir-star { width:44px; height:44px; right:2px; top:2px }
+  .np-dir-person > .np-dir-star::before { inset:0 }
   .np-dir-person > .np-dir-star svg { width:16px }
   [data-list=true] .np-dir-person > .np-dir-star { top:50% }
 }

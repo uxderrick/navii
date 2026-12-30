@@ -6,7 +6,7 @@ body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.5 Inter,sys
 .search,.control,.heading,.toolbar,.variants,.seg,.file-bar,.heading a { display:flex; align-items:center }
 .heading,.toolbar { justify-content:space-between }
 #library > header h1,.ui-guide h1 {
-  margin:20px 0 0; font:400 clamp(29px,6.6vw,48px)/1.08 'Changa One',system-ui,sans-serif; letter-spacing:-.035em; word-spacing:.06em
+  overflow-wrap:anywhere; margin:20px 0 0; font:400 clamp(min(8.125vw,29px),6.6vw,48px)/1.08 'Changa One',system-ui,sans-serif; letter-spacing:-.035em; word-spacing:.06em
 }
 #library > header h1 span,.ui-guide h1 > span:first-child { color:var(--accent) }
 .ui-guide h1 .agents { gap:.08em; vertical-align:-.04em }
@@ -24,7 +24,7 @@ body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.5 Inter,sys
 #catalogue .heading a { flex:none; margin-left:auto }
 #catalogue .heading:has(.copy-link) { gap:0; justify-content:flex-start }
 .heading .copy-link { position:relative; flex:none; width:44px; min-height:44px; padding:0; border-radius:50%; justify-content:center }
-.copy-link span { position:absolute; clip-path:inset(50%) }
+.copy-link span { position:absolute; right:0; clip-path:inset(50%) }
 .copy-link[data-feedback=true] { color:var(--accent-2) }
 .copy-link[data-feedback=true] span { clip-path:none; top:100%; z-index:2; background:var(--ink); color:white; border-radius:8px; padding:5px 9px; font-size:12px }
 #catalogue .browse h3 { margin:25px 14px 7px; font-size:13px; color:var(--muted-2); font-weight:500 }
@@ -118,14 +118,20 @@ body:has(.component-sheet[open],#code-reference:modal) { overflow:hidden }
 .source pre { flex:1; min-width:0; scrollbar-width:thin }
 @media(max-width:800px) {
   #library,main.ui-guide { padding-top:16px }
-  #catalogue { display:block; margin-top:22px; min-height:720px }
+  #library { padding-top:10px }
+  #library > header h1 { margin-top:10px }
+  #library > header p { margin-top:6px }
+  #catalogue { display:block; margin-top:14px; min-height:720px }
   .search input { font-size:16px }
   #catalogue > aside { display:none }
-  #catalogue .browse-toggle { display:flex; width:100%; min-height:46px; font-size:15px; padding:0 10px 0 16px; gap:10px; background:white; border:1px solid var(--ui-outline); border-radius:24px; color:var(--ink); margin-bottom:22px }
-  .browse-toggle span { margin-left:auto; line-height:20px; padding:2px 9px; background:var(--bg-3); color:var(--ink); font-size:13px; border-radius:20px }
-  #catalogue > section > p { min-height:3em }
+  #catalogue .heading { flex-wrap:wrap }
+  #catalogue .heading h2 { min-width:min(6em,100%); flex:1 1 6em }
+  #catalogue .heading a { max-width:100%; white-space:normal; overflow-wrap:anywhere }
+  #catalogue .browse-toggle { display:flex; white-space:normal; overflow-wrap:anywhere; text-align:left; flex-wrap:wrap; width:100%; min-height:46px; font-size:15px; padding:0 10px 0 16px; gap:10px; background:white; border:1px solid var(--ui-outline); border-radius:24px; color:var(--ink); margin-bottom:12px }
+  .browse-toggle span { flex:none; margin-left:auto; line-height:1.5; padding:2px 9px; background:var(--bg-3); color:var(--ink); font-size:13px; border-radius:20px }
+  #catalogue > section > p { margin-top:4px }
   #catalogue .heading a { font-size:13px; gap:6px; padding:0 10px }
-  .panel { margin-top:16px }
+  .panel { margin-top:12px }
   .control { font-size:13px; padding:0 9px }
   .stage { padding:12px }
   #catalogue > section { --base-height:clamp(240px,calc(100svh - 560px),310px) }
@@ -163,8 +169,8 @@ body:has(.component-sheet[open],#code-reference:modal) { overflow:hidden }
 }
 @container (max-width:500px) {
   .toolbar { gap:6px; --inset:7px }
-  .seg { flex:1; gap:0 }
-  .seg .control { flex:auto; justify-content:center; padding:0 3px; font-size:clamp(12px,3.7cqw,13px) }
+  .seg { flex:1; flex-wrap:wrap; gap:0 }
+  .seg .control { white-space:normal; overflow-wrap:anywhere; flex:auto; justify-content:center; padding:0 3px; font-size:clamp(12px,3.7cqw,13px) }
   .copy-all { width:40px; min-height:40px; position:relative; padding:0 }
   .copy-all span { position:absolute; right:0; clip-path:inset(50%) }
   .copy-all[data-feedback=true] span { clip-path:none; top:44px; right:0; z-index:1; background:var(--ink); border-radius:8px; padding:6px 10px }

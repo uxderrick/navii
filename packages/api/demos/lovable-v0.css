@@ -3,7 +3,7 @@
 #review-kit {display:grid;grid-template-columns:1.6fr 1fr;gap:clamp(20px,4vw,48px);align-items:center;color:var(--ink);font-size:15px;line-height:1.5}
 #review-kit :is(section,div){min-width:0}
 #review-kit h2 {font-size:22px;letter-spacing:-.04em;line-height:1.25;margin:0}
-#review-kit :is(button,a){cursor:pointer;color:inherit;font-weight:600;letter-spacing:-.015em;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:11px;background:white;border:1px solid var(--line-2);padding:10px 14px;min-height:46px;font-size:14px}
+#review-kit :is(button,a){cursor:pointer;color:inherit;font-weight:600;letter-spacing:-.015em;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:11px;background:var(--field,white);border:1px solid var(--line-2);padding:10px 14px;min-height:46px;font-size:14px}
 #review-kit :is(button,a):hover{border-color:var(--accent);color:var(--accent-2)}
 #review-kit :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 #review-kit .rk-preview {background:var(--bg-2);border-radius:24px;padding:clamp(16px,2.5vw,30px)}
@@ -13,9 +13,9 @@
 #review-kit #rk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 20px}
 #review-kit #rk-grid button{position:relative;flex-direction:column;gap:0;border-radius:16px;padding:18px 4px 14px;border:1px solid var(--line);font-size:16px}
 #review-kit #rk-grid button:hover{border-color:var(--accent)}
-#review-kit #rk-grid [aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:#f7f4ff}
-#review-kit #rk-grid button::after{content:"";position:absolute;right:10px;top:10px;width:18px;height:18px;border-radius:50%;border:1px solid var(--line-2);background:white}
-#review-kit #rk-grid [aria-pressed=true]::after{content:"✓";color:white;background:var(--accent);border-color:var(--accent);font-size:13px;line-height:18px}
+#review-kit #rk-grid [aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--selected)}
+#review-kit #rk-grid button::after{content:"";position:absolute;right:10px;top:10px;width:18px;height:18px;border-radius:50%;border:1px solid var(--line-2);background:var(--field,white)}
+#review-kit #rk-grid [aria-pressed=true]::after{content:"✓";color:white;background:var(--action,var(--accent));border-color:var(--accent);font-size:13px;line-height:18px}
 #review-kit img{display:block;object-fit:contain;border-radius:50%;background:var(--wash)}
 #review-kit #rk-grid img{width:min(75%,104px);height:auto;margin-bottom:8px}
 #review-kit small{font-weight:400;color:var(--muted);font-size:13px;line-height:1.5}
@@ -23,9 +23,9 @@
 #review-kit #rk-stack img{margin-left:-10px;border:2px solid var(--bg-2)}
 #review-kit #rk-count{font-weight:600;font-size:14px}
 #review-kit p{margin:8px 0 16px;color:var(--muted)}
-#review-kit textarea{display:block;resize:vertical;min-height:120px;width:100%;height:178px;padding:14px 16px;background:white;color:var(--ink);border:1px solid var(--line-2);border-radius:12px;font-family:inherit;font-size:14px;line-height:1.55}
-#review-kit #rk-copy{width:100%;background:var(--accent);color:white;border:0;margin-top:12px}
-#review-kit #rk-copy:hover{background:var(--accent-2)}
+#review-kit textarea{display:block;resize:vertical;min-height:120px;width:100%;height:178px;padding:14px 16px;background:var(--field,white);color:var(--ink);border:1px solid var(--line-2);border-radius:12px;font-family:inherit;font-size:14px;line-height:1.55}
+#review-kit #rk-copy{width:100%;background:var(--action,var(--accent));color:white;border:0;margin-top:12px}
+#review-kit #rk-copy:hover{background:var(--action-hover,var(--accent-2))}
 #review-kit #rk-feedback{display:block;color:var(--muted);font-size:13px;margin-top:6px}
 #review-kit .rk-links{display:grid;gap:10px;margin-top:18px}
 #review-kit .rk-links a{justify-content:space-between}

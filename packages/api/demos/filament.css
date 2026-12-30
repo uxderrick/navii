@@ -11,27 +11,27 @@
 #nv-fil .fil-bar{justify-content:space-between;flex-wrap:wrap}
 #nv-fil .fil-choices{gap:2px;background:var(--bg-3);padding:3px;border-radius:12px;flex-wrap:wrap}
 #nv-fil .fil-choices button,#nv-fil .copy{min-height:var(--segment-height);font-size:13px;font-weight:500;padding:0 10px;border-radius:9px}
-#nv-fil .fil-choices button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #30234524;color:var(--accent-2)}
+#nv-fil .fil-choices button[aria-pressed=true]{background:var(--field,white);box-shadow:0 1px 4px #30234524;color:var(--accent-2)}
 #nv-fil button:hover{color:var(--accent-2)}
-#nv-fil .demo{display:grid;grid-template-columns:1.16fr 1fr;border:1px solid var(--line);border-radius:20px;background:white;margin:14px 0 34px}
+#nv-fil .demo{display:grid;grid-template-columns:1.16fr 1fr;border:1px solid var(--line);border-radius:20px;background:var(--field,white);margin:14px 0 34px}
 #nv-fil .team{padding:10px;min-width:0}
 #nv-fil .person{width:100%;text-align:left;padding:12px;gap:14px;border-radius:13px}
 #nv-fil .person:hover{background:var(--bg-2)}
-#nv-fil .person[aria-pressed=true]{background:#f3efff;color:var(--accent-2)}
+#nv-fil .person[aria-pressed=true]{background:var(--selected);color:var(--accent-2)}
 #nv-fil .person strong{font-size:15px;letter-spacing:-.02em}
 #nv-fil small{display:block;font-size:13px;color:var(--muted);font-weight:400}
 #nv-fil .source{margin-left:auto;font-size:13px;color:var(--muted)}
 #nv-fil .face{display:grid;place-items:center;border-radius:50%;width:54px;height:54px;flex:none;background:#f6f5fa;overflow:hidden;font-weight:600}
 #nv-fil .face>*{width:100%;height:100%;object-fit:contain;display:block}
 #nv-fil .initials{background:#16151c;color:white}
-#nv-fil .detail{border-radius:0 19px 19px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;min-width:0;background:#f7f4ff}
+#nv-fil .detail{border-radius:0 19px 19px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;min-width:0;background:var(--selected)}
 #nv-fil .detail .face{width:152px;height:152px;font-size:44px;box-shadow:0 0 0 6px white,0 9px 25px #57428a21;margin:8px 0 18px}
 #nv-fil .detail label{display:flex;align-items:center;gap:7px;cursor:pointer;min-height:44px;font-size:14px}
 #nv-fil input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
 #nv-fil .detail code{font-size:12px;overflow-wrap:anywhere;max-width:100%;color:var(--muted)}
-#nv-fil .copy{color:white;background:var(--accent)}
-#nv-fil .copy:hover{background:var(--accent-2)}
-#nv-fil .snippet{border:1px solid var(--line);border-radius:16px;margin-top:14px;background:white}
+#nv-fil .copy{color:white;background:var(--action,var(--accent))}
+#nv-fil .copy:hover{background:var(--action-hover,var(--accent-2))}
+#nv-fil .snippet{border:1px solid var(--line);border-radius:16px;margin-top:14px;background:var(--field,white)}
 #nv-fil .file{padding:10px 16px;background:var(--bg-2);border-radius:15px 15px 0 0;font-size:13px;overflow-wrap:anywhere}
 #nv-fil pre{padding:20px;overflow:auto;line-height:1.75;font-size:14px;tab-size:4}
 #nv-fil mark{background:none;color:var(--accent-2)}
