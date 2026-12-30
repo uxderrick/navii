@@ -1,4 +1,4 @@
-import type { Profession } from '@usenavii/core';
+import { createRng, type Profession } from '@usenavii/core';
 import { professionPicker } from './professionPicker.js';
 import { serialize, shuffleSeed, users } from './mockData.js';
 
@@ -11,8 +11,10 @@ const body = byId<HTMLTableSectionElement>('people');
 const code = byId<HTMLPreElement>('code');
 const status = byId<HTMLElement>('status');
 const selectors = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-format]'));
-const random = () => crypto.getRandomValues(new Uint32Array(1))[0]!;
-let seed = random();
+// Seed the demo's local generator once. Its draws are only for fictional profiles.
+const rng = createRng(crypto.getRandomValues(new Uint32Array(4)).join('-'));
+const draw = () => rng.int(2 ** 32);
+let seed = shuffleSeed(undefined, draw);
 let format = 'gallery';
 let rows = users(seed, Number(count.value));
 professionPicker(jobs => { roles = jobs; refresh(); });
@@ -97,7 +99,7 @@ for (const button of selectors) button.onclick = () => { format = button.dataset
 count.oninput = refresh;
 byId('minus').onclick = () => { count.stepDown(); refresh(); };
 byId('plus').onclick = () => { count.stepUp(); refresh(); };
-byId('shuffle').onclick = () => { seed = shuffleSeed(seed, random()); refresh(); status.textContent = 'Generated ' + rows.length + ' new users'; };
+byId('shuffle').onclick = () => { seed = shuffleSeed(seed, draw); refresh(); status.textContent = 'Generated ' + rows.length + ' new users'; };
 byId('copy').onclick = async () => {
   const data = serialize(rows, format);
   try {

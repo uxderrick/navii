@@ -15,9 +15,17 @@ export function title(job: string) {
 
 const colors = 'mint rose amber violet teal coral lime sky indigo peach fuchsia cyan'.split(' ');
 
-export function shuffleSeed(previous: number, random: number) {
-  // Never keep a row's palette on Shuffle, even with a single profession.
-  return previous % colors.length === random % colors.length ? random + 1 : random;
+// Only use complete first-name, last-name and palette cycles from a 32-bit draw.
+const cycle = first.length * last.length * colors.length;
+const limit = Math.floor(2 ** 32 / cycle) * cycle;
+
+export function shuffleSeed(previous: number | undefined, draw: () => number) {
+  // Redraw a repeated palette so its neighbor gets no extra probability.
+  let seed: number;
+  do {
+    seed = draw();
+  } while (seed >= limit || (previous !== undefined && seed % colors.length === previous % colors.length));
+  return seed;
 }
 
 export function users(seed: number, count: number, jobs: readonly Profession[] = PROFESSION_IDS) {

@@ -4,6 +4,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { createApp } from '../src/app.js';
 import { examples, exampleTemplates } from '../src/landingTemplates.js';
 import { docSlugs } from '../src/docs.js';
+import { snippets } from './snippets.js';
 
 const app = createApp();
 const POLAR_ORG = '00000000-0000-0000-0000-000000000001';
@@ -315,7 +316,7 @@ describe('api', () => {
       expect(html).toContain(`<option value="${slug}">`);
       const panel = html.split(`<div data-sdk="${slug}">`)[1]?.split('</a>')[0] ?? '';
       expect(panel).toContain(`href="/docs/${slug}"`);
-      const command = panel.match(/<pre[^>]*>([\s\S]*?)<\/pre>/)?.[1]?.replace(/<[^>]*>/g, '');
+      const [command] = snippets(panel);
       const name = slug.slice(4);
       expect(command).toBe(name === 'flutter' ? 'flutter pub add usenavii'
         : 'npm i @usenavii/' + name + (name === 'react-native' ? ' react-native-svg@^15.16.1 react-native-reanimated@~4.8.0 react-native-worklets@~0.14.0' : ''));
@@ -348,7 +349,7 @@ describe('api', () => {
   it('shows the same native setup in Quickstart, Recipes and the SDK guide', async () => {
     for (const slug of ['quickstart', 'recipes', 'sdk-react-native']) {
       const html = await (await get('/docs/' + slug)).text();
-      expect(html.replace(/<[^>]*>/g, '')).toContain('npm i @usenavii/react-native react-native-svg@^15.16.1 react-native-reanimated@~4.8.0 react-native-worklets@~0.14.0');
+      expect(snippets(html).join('\n')).toContain('npm i @usenavii/react-native react-native-svg@^15.16.1 react-native-reanimated@~4.8.0 react-native-worklets@~0.14.0');
       expect(html).toContain('react-native-worklets/plugin');
       expect(html).toContain('New Architecture');
     }

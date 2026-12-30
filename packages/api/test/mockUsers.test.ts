@@ -48,10 +48,20 @@ it('exports the selected dataset and escapes CSV delimiters', () => {
   expect(csv[1]).toContain('"Last, ""First"""');
 });
 
+it('redraws incomplete seed cycles and repeated palettes instead of favoring the next color', () => {
+  const draws = [0xffffffff, 1, 13, 9];
+  expect(shuffleSeed(1, () => draws.shift()!)).toBe(9);
+  expect(draws).toHaveLength(0);
+  expect(shuffleSeed(undefined, () => 0)).toBe(0);
+  const initial = [0xffffffff, 42];
+  expect(shuffleSeed(undefined, () => initial.shift()!)).toBe(42);
+});
+
 it('changes every palette on shuffle, including repeated random draws and a locked job', () => {
   for (const next of [1, 13, 48, 4294967295]) {
     const before = users(1, 100, ['doctor']);
-    const after = users(shuffleSeed(1, next), 100, ['doctor']);
+    const draws = [next, 9];
+    const after = users(shuffleSeed(1, () => draws.shift()!), 100, ['doctor']);
     for (const [i, row] of after.entries()) {
       const params = new URL(row.avatar).searchParams;
       expect(params.get('job')).toBe('doctor');
