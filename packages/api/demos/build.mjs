@@ -10,6 +10,7 @@ for (const { name, content } of components) {
 await build({
   loader: { '.ttf': 'dataurl' },
   entryPoints: [
+    'demos/mockUsers.ts',
     'demos/framer.js',
     'demos/filament.js',
     'demos/lovable-v0.js',
