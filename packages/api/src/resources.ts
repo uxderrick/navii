@@ -224,41 +224,40 @@ body { margin:0; font:16px/1.55 Inter,system-ui,sans-serif; color:var(--ink); ba
 main { max-width:1192px; margin:auto; padding:0 var(--gutter) }
 a { color:var(--accent); text-underline-offset:4px }
 .skip:not(:focus),.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
-header { text-align:center; padding-top:clamp(36px,5vw,68px) }
+header { text-align:center; padding-top:var(--page-space) }
 h1,h2,p { margin:0 }
-h1 { font-size:clamp(43px,6vw,64px); letter-spacing:-.062em; line-height:1.06 }
+h1 { font-size:var(--page-title); font-weight:600; letter-spacing:-.045em; line-height:1.06 }
 p { color:var(--muted); text-wrap:pretty }
-header p { margin:14px auto 24px; font-size:clamp(17px,1.8vw,21px) }
+header p { margin:14px auto 24px; font-size:var(--page-intro) }
 search { position:relative; max-width:450px; margin:auto }
 search svg { position:absolute; top:15px; left:18px; color:var(--muted); pointer-events:none }
 input { font:inherit; background:white; color:inherit; width:100%; border:1px solid var(--line-2); border-radius:32px; padding:11px 18px 11px 48px }
 input::placeholder { color:var(--muted-2) }
 main :focus-visible { outline:3px solid var(--accent); outline-offset:4px }
 .filters:not([hidden]) { display:flex; justify-content:safe center; gap:6px; overflow-x:auto; scrollbar-width:none; mask-image:linear-gradient(to right,transparent,#000 15px,#000 calc(100% - 15px),transparent); padding:8px var(--gutter); margin:18px calc(-1 * var(--gutter)) 0 }
-.filters a { display:flex; align-items:center; gap:8px; min-height:44px; padding:0 15px; font-size:15px; font-weight:550; text-decoration:none; color:var(--muted); border-radius:24px }
-.filters span { font-size:12px; font-variant-numeric:tabular-nums; min-width:21px; padding:1px 6px; border-radius:12px; background:var(--bg-3); color:var(--muted) }
+.filters a { display:flex; align-items:center; gap:6px; min-height:var(--group-height); padding:0 calc((var(--group-height) - 20px) / 2) 0 11px; font-size:13px; font-weight:500; text-decoration:none; color:var(--muted); border-radius:24px }
+.filters span { text-align:center; line-height:18px; font-size:12px; font-variant-numeric:tabular-nums; min-width:21px; padding:1px 6px; border-radius:12px; background:var(--bg-3); color:var(--muted) }
 .filters a:hover { background:var(--bg-2); color:var(--ink) }
-.filters a[aria-current] { color:white; background:var(--ink) }
-.filters a[aria-current] span { color:white; background:#ffffff30 }
+.filters a[aria-current] { color:var(--accent-2); background:var(--selected) }
+.filters a[aria-current] span { color:var(--accent-2); background:white }
 .kits { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:36px 24px; margin-top:26px }
 .kit { display:flex; flex-direction:column; border-radius:18px; text-decoration:none; color:inherit }
 .kit[hidden] { display:none }
 .kit img { width:100%; height:auto; border-radius:18px }
 .sample { container-type:inline-size; display:grid; grid-template-columns:repeat(4,1fr); align-content:center; gap:3%; padding:0 5%; aspect-ratio:16/9; background:#d6f5e9; border-radius:18px }
-.picker-cover { container-type:inline-size; aspect-ratio:16/9; display:grid; place-items:center; background:#e8e2ff; border-radius:18px }
+.picker-cover { container-type:inline-size; aspect-ratio:16/9; display:grid; place-items:center; background:var(--preview); border-radius:18px }
 .picker-list { width:76%; background:white; color:#211e29; border-radius:4cqw; padding:2cqw; box-shadow:0 2cqw 4cqw #33188010; font-size:4cqw; font-weight:500 }
 .picker-list div { display:flex; align-items:center; gap:3cqw; padding:1.5cqw 2cqw; border-radius:2.5cqw }
 .picker-list div:first-child { background:#f1edff }
 .picker-list div:first-child::after { content:'✓'; margin-left:auto; color:#683be1 }
 .kit .picker-list img { width:10cqw; border-radius:50% }
 .sample img { background:#fffefb; border-radius:5cqw }
-.kit small { margin-top:6px; color:var(--muted); line-height:1.5 }
-.kit h2 { margin:18px 0 7px; font-size:clamp(22px,2vw,27px); letter-spacing:-.045em; line-height:1.2 }
-.kit span { margin-top:auto; padding-top:14px; padding-bottom:9px; color:var(--accent); font-weight:600 }
+.kit h2 { margin:18px 0 7px; font-size:20px; font-weight:500; letter-spacing:-.035em; line-height:1.3 }
+.kit span { margin-top:auto; padding-bottom:9px; color:var(--accent); font-weight:600 }
 .kit:is(:hover,:focus-visible) span { text-decoration:underline }
 .template { position:relative }
 .template img { aspect-ratio:16/9; object-fit:contain; background:white; border:1px solid var(--line) }
-.template-links { display:flex; flex-wrap:wrap; gap:0 22px; margin-top:auto; padding-top:5px }
+.template-links { display:flex; flex-wrap:wrap; gap:0 22px; margin-top:auto }
 .template-links a { display:inline-flex; align-items:center; gap:4px; min-height:44px; font-weight:600; text-decoration:none }
 .template-links a:first-child::after { content:""; position:absolute; inset:0; border-radius:18px }
 .template-links a:last-child { position:relative }
@@ -267,7 +266,7 @@ main :focus-visible { outline:3px solid var(--accent); outline-offset:4px }
 #empty button { font:inherit; color:var(--accent); background:none; border:0; min-height:44px; cursor:pointer; text-decoration:underline }
 .credit { margin-top:42px; padding-top:22px; border-top:1px solid var(--line); font-size:15px }
 @media(max-width:940px) { .kits { grid-template-columns:repeat(2,minmax(0,1fr)) } }
-@media(max-width:640px) { .filters a { padding:0 12px; gap:6px; font-size:14px } .kits { grid-template-columns:1fr; margin-top:18px } }
+@media(max-width:640px) { .kits { grid-template-columns:1fr; margin-top:18px } }
 </style>
 </head>
 <body id="top">
@@ -290,32 +289,28 @@ ${siteNav()}
   </header>
   <p class="sr" role="status"></p>
   <section class="kits" aria-label="Tools, templates and Figma kits">
-    <a class="kit" href="/tools/mock-users" data-resource="mock-users" data-types="tools" data-keywords="mock data generator tools json csv react jsx seed sample names fake user profiles">
+    <a class="kit" href="/tools/mock-users" data-resource="mock-users" data-types="tools" data-keywords="mock data generator tools json csv react jsx seed sample names fake user profiles Create fictional users with matching avatars and export them as JSON, CSV or React.">
       <div class="sample" aria-hidden="true">${['pilot','developer','doctor','chef','designer','teacher','photographer','student'].map(job =>
         `<img width="128" height="128" alt="" src="/avatar/sample-${job}?job=${job}&amp;size=128&amp;fit=mascot">`).join('')}</div>
       <h2>Mock User Generator</h2>
-      <p>Create fictional users with matching avatars and export them as JSON, CSV or React.</p>
       <span>Open generator <b aria-hidden="true">→</b></span>
     </a>
-    <a class="kit" href="/components/people-picker" data-resource="people-picker" data-types="components" data-keywords="react component combobox multi-select dropdown assignee mentions permissions roles team shadcn code">
+    <a class="kit" href="/components/people-picker" data-resource="people-picker" data-types="components" data-keywords="react component combobox multi-select dropdown assignee mentions permissions roles team shadcn code Search and select teammates in five examples, then copy the React component.">
       <div class="picker-cover" aria-hidden="true"><div class="picker-list">
         ${[['Ama Mensah','designer'],['Alex Kim','developer'],['Mina Park','artist']].map(([name,job]) =>
           `<div><img width="128" height="128" alt="" src="/avatar/sample-${job}?job=${job}&amp;size=128&amp;fit=mascot">${name}</div>`).join('')}
       </div></div>
       <h2>People Picker</h2>
-      <p>Search and select teammates in five examples, then copy the React component.</p>
       <span>Try picker <b aria-hidden="true">→</b></span>
     </a>
-    ${kits.map(kit => `<a class="kit" href="${kitPath(kit)}" data-resource="${kit.cover.slice(0, -4)}" data-types="figma${'category' in kit ? ' ' + kit.category : ''}" data-keywords="figma ${kit.keywords} svg editable kits">
+    ${kits.map(kit => `<a class="kit" href="${kitPath(kit)}" data-resource="${kit.cover.slice(0, -4)}" data-types="figma${'category' in kit ? ' ' + kit.category : ''}" data-keywords="figma ${kit.keywords} svg editable kits ${kit.example} ${kitLayouts(kit)}">
       <img src="/resources/${kitCover(kit)}" alt="" width="1920" height="1080">
       <h2>${kit.title}</h2>
-      <p>${kit.example}</p>${kitLayouts(kit)}
       <span>View details <b aria-hidden="true">→</b></span>
     </a>`).join('')}
-    <article class="kit template" data-types="templates" data-keywords="nextjs starter vercel supabase react source code fern studio profiles employees staff">
+    <article class="kit template" data-types="templates" data-keywords="nextjs starter vercel supabase react source code fern studio profiles employees staff Build a searchable Next.js directory with team filters, profile photos and fallback avatars.">
       <img src="/resources/${directoryCover}" alt="" width="1440" height="920">
       <h2>Team Directory Template</h2>
-      <p>Build a searchable Next.js directory with team filters, profile photos and fallback avatars.</p>
       <div class="template-links">
         <a href="https://navii-team-directory.vercel.app/" data-resource="directory-demo">Live demo <b aria-hidden="true">↗</b></a>
         <a href="https://github.com/uxderrick/navii-team-directory" data-resource="directory-source">View on GitHub <b aria-hidden="true">↗</b></a>

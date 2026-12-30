@@ -17,7 +17,8 @@
   .tools button {color:var(--action);background:transparent;padding:0 8px}
   .toggle {font-size:15px;cursor:pointer;font-weight:500}
   input[type=checkbox] {margin:0;width:19px;height:19px;accent-color:var(--action)}
-  .options {flex-wrap:wrap;justify-content:center}
+  .options {flex-wrap:wrap;justify-content:center;gap:6px}
+  .options button {min-height:var(--group-height);font-size:13px;padding-inline:11px}
   .rename,select,input[type=text] {margin-top:9px}
   input:not([type=file],[type=checkbox]),select,button {border-radius:99px;min-height:46px;padding:0 17px}
   input:not([type=file],[type=checkbox]),select {width:100%;min-width:0;border:1.5px solid var(--line-2);background:white;font-size:16px;font-weight:500}
@@ -44,5 +45,5 @@
   #playground .starter {grid-template-columns:100%;padding:7px;border-radius:30px}
   #playground .starter .preview {grid-row:1}
   #playground .starter .tools {font-size:13px;padding-inline:4px}
-  #playground .starter .controls button {padding-inline:12px;font-size:14px}
+  #playground .starter .controls button {padding-inline:10px;font-size:13px}
 }

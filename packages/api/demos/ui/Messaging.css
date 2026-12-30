@@ -1,12 +1,14 @@
-.nmsg-card { box-sizing:border-box; min-width:0; width:min(100%,364px); padding:16px; color:#24202f; background:white; border:0; border-radius:22px; font:500 14px/1.45 Inter,system-ui,sans-serif; letter-spacing:-.015em; text-align:left; overflow-wrap:anywhere; box-shadow:0 4px 14px #241b390a }
-.nmsg-card[data-compact=true] { width:min(100%,304px); padding:10px; border-radius:16px }
+.nmsg-card { box-sizing:border-box; min-width:0; width:min(100%,364px); padding:14px; color:#211e29; background:white; border:0; border-radius:24px; font:500 15px/1.45 Inter,system-ui,sans-serif; letter-spacing:-.015em; text-align:left; overflow-wrap:anywhere; box-shadow:0 0 0 1px #211e290a,0 3px 12px #211e2908 }
+.nmsg-card[data-compact=true] { width:min(100%,304px); padding:10px; border-radius:20px }
 .nmsg-card .nv-face { flex:none }
-.nmsg-card small { display:block; font-size:12px; color:#656274; font-weight:400 }
-.nmsg-card button { box-sizing:border-box; display:flex; align-items:center; justify-content:center; min-width:42px; min-height:42px; max-width:100%; border-radius:22px; background:#f6f5fa; border:none; font:inherit; color:inherit; cursor:pointer; padding:4px 9px; overflow-wrap:anywhere }
+.nmsg-card strong { font-weight:500 }
+dialog.nmsg-card strong { font-size:20px; letter-spacing:-.035em }
+.nmsg-card small { display:block; font-size:13px; color:#656274; font-weight:400 }
+.nmsg-card button { box-sizing:border-box; display:flex; align-items:center; justify-content:center; min-width:44px; min-height:44px; max-width:100%; border-radius:22px; background:#f5f5f7; border:none; font:inherit; color:inherit; cursor:pointer; padding:4px 9px; overflow-wrap:anywhere }
 .nmsg-card button:hover,.nmsg-card button[aria-expanded=true],.nmsg-card button[aria-pressed=true] { color:#5724ca; background:#ede7ff }
-.nmsg-card button.nmsg-primary { color:white; background:#6634e5 }
+.nmsg-card button.nmsg-primary { color:white; background:#211e29 }
 .nmsg-card button.nmsg-primary:hover { background:#5021c5 }
-.nmsg-card button:disabled { color:#797481; background:#efedf3; cursor:default }
+.nmsg-card button.nmsg-primary:disabled,.nmsg-card button:disabled { color:#67616f; background:#efedf3; cursor:default }
 .nmsg-card :focus-visible { outline:2px solid #331584; outline-offset:-2px }
 .nmsg-row,.nmsg-launch { display:flex; align-items:center; gap:8px }
 .nmsg-row > span:not(.nv-face) { flex:1; min-width:0 }
@@ -14,14 +16,14 @@
 .nmsg-row > small { white-space:nowrap }
 .nmsg-bubble { border-bottom-left-radius:5px; padding-bottom:10px }
 .nmsg-bubble button,form.nmsg-card .nmsg-row button,dialog.nmsg-card button[aria-label=Close] { font-size:20px }
-.nmsg-text,.nmsg-sent { white-space:pre-wrap; margin:10px 0 6px; max-height:100px; overflow:auto }
-.nmsg-sent:not(:empty) { margin:0 0 10px auto; padding:8px 12px; width:fit-content; max-width:90%; border-radius:14px 14px 3px 14px; background:#eee9ff }
+.nmsg-text,.nmsg-sent { font-weight:400; white-space:pre-wrap; margin:10px 0 6px; max-height:100px; overflow:auto }
+.nmsg-sent:not(:empty) { box-sizing:border-box; margin:0 0 10px auto; padding:8px 12px; width:fit-content; max-width:90%; border-radius:14px 14px 3px 14px; background:#eee9ff }
 .nmsg-sent:empty { margin:0 }
-.nmsg-card textarea { display:block; box-sizing:border-box; width:100%; padding:10px; border-radius:12px; color:inherit; background:#f7f6fa; font:400 16px/1.4 Inter,system-ui,sans-serif; border:none; resize:vertical; margin-bottom:10px }
+.nmsg-card textarea { display:block; box-sizing:border-box; width:100%; padding:10px; border-radius:10px; color:inherit; background:#f5f5f7; font:400 16px/1.4 Inter,system-ui,sans-serif; border:none; resize:vertical; margin-bottom:10px }
 form.nmsg-card > .nmsg-row { gap:4px; flex-wrap:wrap }
 form.nmsg-card > button { margin-bottom:6px }
 .nmsg-list { overflow:auto; max-height:120px; margin-top:8px; scrollbar-width:thin }
-.nmsg-card .nmsg-list .nmsg-row { padding:7px 4px; background:white; text-align:left; width:100%; box-sizing:border-box; border-radius:12px }
+.nmsg-card .nmsg-list .nmsg-row { padding:7px 4px; background:white; text-align:left; width:100%; box-sizing:border-box; border-radius:10px }
 .nmsg-list button.nmsg-row:hover { background:#f6f3ff }
 .nmsg-launch { width:fit-content; max-width:100%; justify-content:center; flex-wrap:wrap; gap:16px }
 .nmsg-launch > span { padding-left:9px }

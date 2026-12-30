@@ -46,6 +46,18 @@ it('links the published kits to their guides before Community, with search and r
   expect(await (await app.request('/sitemap.xml')).text()).toContain('<loc>https://navii.dev/resources</loc>');
 });
 
+it('keeps resource cards to a preview, heading and action links', async () => {
+  const html = await (await app.request('/resources')).text();
+  const grid = html.split('<section class="kits"')[1]?.split('</section>')[0] ?? '';
+  const cards = grid.split(/<(?:a|article) class="kit[ "]/).slice(1);
+  expect(cards).toHaveLength(18);
+  for (const card of cards) {
+    expect(card).toContain('<img ');
+    expect(card).toMatch(/<h2>[^<]+<\/h2>\s*<(?:span>|div class="template-links">)/);
+    expect(card).not.toMatch(/<(?:p|small)\b/);
+  }
+});
+
 it('serves the full-size PNG previews and rejects unknown files', async () => {
   const html = await (await app.request('/resources')).text();
   const original = [

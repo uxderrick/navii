@@ -1,27 +1,27 @@
 .nv-face { display:inline-flex; flex:0 1 auto; min-width:0; overflow:hidden; vertical-align:middle; background:#f1f3f6 }
 .nv-face img,.nv-face [data-slot] { display:block; width:100%; height:100%; object-fit:cover }
-.nv-group,.nv-directory,.nv-members { font:500 14px/1.4 Inter,system-ui,sans-serif; letter-spacing:-.015em; color:#1a1c23; text-align:left }
-.nv-group { display:flex; align-items:center; flex-wrap:wrap; max-width:100%; padding-left:10px }
+.nv-group,.nv-directory,.nv-members { font:500 15px/1.4 Inter,system-ui,sans-serif; letter-spacing:-.015em; color:#1a1c23; text-align:left }
+.nv-group { display:flex; align-items:center; flex-wrap:wrap; max-width:100%; box-sizing:border-box; padding-left:10px }
 .nv-group > .nv-face,.nv-group > .nv-more { margin-left:-10px; box-shadow:0 0 0 3px white }
 .nv-group button { border:none; cursor:pointer; background:#f0f2f6; color:inherit; padding:0; font:inherit; border-radius:50% }
-.nv-group .nv-more { min-width:48px; height:48px; font-weight:650; font-variant-numeric:tabular-nums }
+.nv-group .nv-more { flex:none; box-sizing:border-box; width:48px; height:auto; aspect-ratio:1; font-weight:500; font-variant-numeric:tabular-nums }
 .nv-group button:hover { background:#e5ecff; color:#174dcc }
 .nv-group button:focus-visible,.nv-directory label:focus-within,.nv-directory ul:focus-visible { outline:2px solid #155deb; outline-offset:2px }
 .nv-members { width:min(370px,92vw); max-height:90dvh; margin:auto; padding:0; background:white; border:0; border-radius:20px; box-shadow:0 12px 52px #18203725 }
 .nv-members::backdrop { background:#141a3066 }
-.nv-members header { display:flex; align-items:center; justify-content:space-between; padding:10px 10px 0 18px; font-size:16px; font-weight:600 }
-.nv-members header button { width:40px; height:40px; font-size:21px; font-weight:400; background:white }
-.nv-directory { container-type:inline-size; box-sizing:border-box; width:100%; max-width:370px; min-width:0; background:white; border:1px solid #e6e7eb; padding:10px; border-radius:18px; box-shadow:0 3px 12px #161e3308 }
+.nv-members header { display:flex; align-items:center; justify-content:space-between; padding:10px 10px 0 18px; font-size:20px; font-weight:500; letter-spacing:-.035em }
+.nv-members header button { width:44px; height:44px; font-size:20px; font-weight:400; background:white }
+.nv-directory { container-type:inline-size; box-sizing:border-box; width:100%; max-width:370px; min-width:0; background:white; border:1px solid #e6e7eb; padding:10px; border-radius:21px; box-shadow:0 3px 12px #161e3308 }
 .nv-members .nv-directory { border:none; box-shadow:none }
 .nv-directory label,.nv-directory li { display:flex; align-items:center; gap:10px; padding:0 10px }
 .nv-directory label { background:#f4f5f7; border-radius:10px; height:44px; color:#626775 }
-.nv-directory input { min-width:0; flex:1; height:100%; padding:0; font:inherit; color:#1a1c23; outline:none; background:none; border:0 }
+.nv-directory input { min-width:0; flex:1; height:100%; padding:0; font:inherit; font-weight:400; color:#1a1c23; outline:none; background:none; border:0 }
 .nv-directory input::placeholder { color:#626775 }
 .nv-directory ul { list-style:none; height:192px; overflow:auto; scrollbar-width:thin; margin:6px 0 0; padding:0; border-radius:10px }
 .nv-directory li { min-height:64px; overflow-wrap:anywhere }
 .nv-directory li + li { border-top:1px solid #f1f2f4; box-sizing:border-box }
 .nv-directory li > span:nth-child(2) { flex:1 }
-.nv-directory small,.nv-directory li > span:nth-child(3) { display:block; font-size:12px; font-weight:400; color:#626775 }
+.nv-directory small,.nv-directory li > span:nth-child(3) { display:block; font-size:13px; font-weight:400; color:#626775 }
 .nv-directory li > span:nth-child(3) { max-width:30% }
 .nv-directory[data-compact=true] li { min-height:48px }
 .nv-directory li:not(:has(span)) { justify-content:center; color:#626775 }

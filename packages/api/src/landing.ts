@@ -5,7 +5,7 @@ import { siteTheme } from './siteTheme.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
 import { siteNav, siteNavStyles } from './siteNav.js';
 import { BUILT_IN_PACKS, renderAvatarInner, selectAvatar, PROFESSION_GROUPS, PROFESSION_IDS, type Profession } from '@usenavii/core';
-import { examples, exampleTemplates } from './landingTemplates.js';
+import { inApp } from './inApp.js';
 
 // Back row first. Positions are percentages of the whole illustration.
 const cast = [
@@ -79,14 +79,11 @@ function gallerySample(route: 'packs' | 'professions', id: string, seed: string)
 
 const pluginLink = '<a class="secondary" href="/figma" target="_blank" rel="noopener">Get Figma Plugin ↗</a>';
 const actions = `<div class="hero-ctas">
-  <a class="primary" href="/docs/quickstart">Install Navii →</a>
-  <a class="secondary" href="/builder" data-builder>Try the Builder →</a>
+  <a class="primary" href="/docs/quickstart">Install Navii</a>
+  <a class="secondary" href="/builder" data-builder>Try the Builder</a>
   ${pluginLink}
 </div>`;
 const styleOption = (id: string) => `<option value="${id}">${id === 'dj' ? 'DJ' : id[0]!.toUpperCase() + id.slice(1).replaceAll('-', ' ')}</option>`;
-const templates = exampleTemplates(API_BASE);
-const templatesJson = JSON.stringify(templates).replaceAll('<', '\\u003c');
-
 export function landingHtml(numbers?: unknown): string {
   return `<!doctype html>
 <html lang="en">
@@ -152,6 +149,7 @@ export function landingHtml(numbers?: unknown): string {
   license: 'https://opensource.org/licenses/MIT',
 })}</script>
 
+<link rel="stylesheet" href="/playgrounds/inApp.css">
 <style>
   ${siteTheme}
 ${codeStyles}
@@ -180,18 +178,18 @@ ${codeStyles}
 ${siteFooterStyles}
 
   .feature { display: grid; grid-template-columns: 1fr 1.15fr; align-items: center; gap: 6%; }
-  .hero { text-align: center; padding-top: clamp(48px, 6vw, 96px); }
-  h1 { position: relative; width: fit-content; margin: auto; font-size: clamp(54px, 7vw, 100px); line-height: 1.04; letter-spacing: -.058em; font-weight: 650; }
+  .hero { text-align: center; padding-top: var(--page-space); }
+  h1 { position: relative; width: fit-content; margin: auto; font-size: clamp(44px, 6vw, 78px); line-height: 1.04; letter-spacing: -.058em; font-weight: 650; }
   h1 em { margin-left: .06em; font-style: normal; color: var(--accent); white-space: nowrap; position: relative; }
   h1 svg { position: absolute; width: 93%; left: 3%; top: 94%; height: .19em; overflow: visible; }
   .hero .spark { position: absolute; width: .54em; height: .54em; top: -.14em; left: -7%; }
   .hero .spark:last-child { width: .42em; top: .56em; left: 103%; transform: rotate(18deg); }
-  .lede, .feature p, .blurb { color: var(--muted); font-size: clamp(16px,1.42vw,20px); line-height: 1.5; max-width: 44ch; margin: 20px 0; }
-  .lede { margin: 32px auto 26px; text-wrap: balance; }
+  .lede, .feature p, .blurb { color: var(--muted); font-size: var(--page-intro); line-height: 1.5; max-width: 44ch; margin: 20px 0; }
+  .lede { margin: 24px auto 20px; text-wrap: balance; }
   .feature .hero-ctas { justify-content: flex-start; }
   .cast-section {
     margin: 14px calc(50% - 50vw) 0; overflow-x: auto; scrollbar-width: none;
-    background: linear-gradient(transparent 20%, #fff1d7 65%, transparent);
+    background: linear-gradient(var(--bg), transparent 28%, transparent 70%, var(--bg) 98%), var(--preview);
   }
   .cast-grid { position: relative; min-width: 1020px; aspect-ratio: 100 / 42; container-type: inline-size; }
   /* Keep the original baseline above the bottom, including room for tilt and motion. */
@@ -268,7 +266,7 @@ ${siteFooterStyles}
   #copy-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #copy-status:empty + svg .check, #copy-status:not(:empty) + svg .link { display: none; }
   #copy-avatar .check { stroke: var(--good); }
-  #copy-avatar:hover, .scenes button:hover { color: var(--accent); background: #ede6ff; }
+  #copy-avatar:hover { color: var(--accent); background: #ede6ff; }
   .style-field { position: relative; flex: 1; min-width: 0; }
   .style-field select { cursor: pointer; appearance: none; text-overflow: ellipsis; width: 100%; height: 100%; border-radius: inherit; border: 2px solid var(--ink); background: white; padding: 0 46px 0 24px; color: inherit; }
   .style-field svg { position: absolute; right: 22px; width: 18px; fill: none; stroke: currentColor; stroke-width: 2; pointer-events: none; }
@@ -286,16 +284,16 @@ ${siteFooterStyles}
   .hero-ctas { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
   .hero-ctas a {
     display: inline-flex; align-items: center; gap: 8px;
-    padding: 10px 19px; min-height: 46px; justify-content: center;
+    padding: 8px 20px; min-height: 44px; justify-content: center;
     border-radius: 999px;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 15px;
+    font-weight: 500;
     transition: border-color .15s, color .15s, background .15s;
   }
   .hero-ctas a.primary, #shuffle {
-    background: var(--accent);
+    background: var(--ink);
     color: white;
-    border: 1px solid var(--accent);
+    border: 1px solid var(--ink);
   }
   .hero-ctas a.primary:hover, #shuffle:hover { background: var(--accent-2); border-color: var(--accent-2); color: white; }
   .hero-ctas a.secondary {
@@ -307,143 +305,22 @@ ${siteFooterStyles}
   .hero-ctas a.secondary:hover { color: var(--accent); border-color: var(--accent); }
   .hero-ctas a svg { width: 14px; height: 14px; }
 
-  /* ── playground (full-width 2-col) ── */
-  .playground {
-    margin: 0 0 28px;
-    display: grid;
-    grid-template-columns: 1fr 1.25fr;
-    gap: 24px;
-    align-items: stretch;
-  }
-  @media (max-width: 840px) { .playground { grid-template-columns: 1fr; gap: 16px; } }
-
-  .code-toolbar .framework-select {
-    padding: 0 12px;
-    color: var(--ink);
-    font-size: 16px;
-  }
-  .seed-bar input, .seed-bar .toggle { min-height: 44px; }
-  .seed-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--bg-2); border-bottom: 1px solid var(--line); }
-  .seed-bar label { color: var(--muted-2); font: 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
-  .seed-field { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
-  .seed-bar input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: var(--accent); font: 13.5px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 4px 0; }
-  .seed-bar input::placeholder { color: #52525b; }
-  #seed-measure {
-    position: absolute;
-    visibility: hidden;
-    white-space: pre;
-    pointer-events: none;
-    font: 13.5px ui-monospace, SFMono-Regular, Menlo, monospace;
-    padding: 4px 0;
-  }
-  .seed-caret {
-    position: absolute;
-    top: 50%;
-    left: 0;
-    width: 2px;
-    height: 16px;
-    background: var(--accent);
-    transform: translate(0, -50%);
-    pointer-events: none;
-    animation: seed-blink 1s steps(1) infinite;
-    box-shadow: 0 0 6px rgba(192, 132, 252, 0.45);
-    border-radius: 1px;
-  }
-  .seed-field.focused .seed-caret { display: none; }
-  @keyframes seed-blink {
-    0%, 49%   { opacity: 1; }
-    50%, 100% { opacity: 0; }
-  }
-  .seed-bar .toggle {
-    background: transparent;
-    border: 1px solid var(--line-2);
-    color: var(--muted);
-    border-radius: 999px;
-    padding: 3px 10px 3px 8px;
-    cursor: pointer;
-    font: 11px ui-monospace, SFMono-Regular, Menlo, monospace;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    white-space: nowrap;
-    transition: color .15s, border-color .15s, background .15s;
-  }
-  .seed-bar .toggle::before {
-    content: '';
-    width: 6px; height: 6px; border-radius: 50%;
-    background: var(--line-2);
-    transition: background .15s, box-shadow .15s;
-  }
-  .seed-bar .toggle:hover { color: var(--ink); border-color: var(--muted-2); }
-  .seed-bar .toggle.on { color: var(--accent); border-color: var(--accent); background: rgba(192,132,252,0.08); }
-  .seed-bar .toggle.on::before { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
-
-  .editor-body { height: 360px; }
-  .code-area { position: relative; height: 100%; }
-  .code-area pre { pointer-events: none; height: 100%; overflow: hidden; }
-  .code-area textarea {
-    position: absolute;
-    inset: 0;
-    width: 100%; height: 100%;
-    background: transparent;
-    border: 0;
-    resize: none;
-    color: transparent;
-    caret-color: var(--ink);
-    -webkit-text-fill-color: transparent;
-  }
-  .code-area textarea::selection { background: rgba(192, 132, 252, 0.28); -webkit-text-fill-color: transparent; }
-
-  /* preview column */
-  .preview-card {
-    background: linear-gradient(135deg, #eeeaff, var(--bg));
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    min-height: 320px;
-  }
-  section h2 { font-size: clamp(26px,3vw,38px); line-height: 1.1; letter-spacing: -.045em; font-weight: 600; margin: 0; }
+  section h2 { font-size: clamp(24px,2.5vw,32px); line-height: 1.1; letter-spacing: -.045em; font-weight: 600; margin: 0; }
   .blurb a { color: var(--accent); }
   .blurb { max-width: none; margin: 14px 0 22px; }
   #examples { scroll-margin-top: 80px; }
   ${numbersStyles}
   .stage {
-    background: #e2f6ed;
+    background: var(--preview);
     padding: 8%; border-radius: 32px;
   }
-  #figma .stage { background: #efe9ff; }
-  .plugin, .sample { box-shadow: 0 12px 26px #43286c15; }
-  .sample { width: 100%; max-width: 360px; border: 1px solid var(--line); border-radius: 18px; padding: 22px; background: white; }
-  .sample strong { display: block; margin: 0 0 12px; }
-  .person { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; }
-  .sample img { border-radius: 50%; }
-  .person small { display: block; color: var(--muted); font-size: 13px; }
-  .scenes { margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 6px; }
-  .scenes button { min-height: 44px; cursor: pointer; border: 1px solid var(--line-2); border-radius: 32px; padding: 10px 14px; background: transparent; font: inherit; font-size: 14px; color: var(--ink); }
-  .scenes button[aria-pressed=true] { border-color: var(--accent); color: white; background: var(--accent); }
-  .sample.profile, .sample.group { text-align: center; }
-  .sample.profile .person { flex-direction: column; font-size: 20px; border: none; }
-  .sample.profile strong { display: none; }
-  .sample.profile img { width: 112px; height: 112px; }
-  .sample.group img { width: min(27%, 64px); height: auto; }
-  .sample.group img + img { margin-left: -14px; }
-  .sample.chat .person { padding: 8px 0; border: 0; align-items: flex-start; }
-  .sample.chat small { padding: 6px 10px; border-radius: 4px 14px 14px; background: #eee9ff; color: var(--ink); }
-  .sample.jobs .person::after { content: 'New'; color: var(--good); font-size: 12px; margin-left: auto; }
+  .plugin { box-shadow: 0 12px 26px #43286c15; }
   .plugin { display: block; width: 100%; border-radius: 10px; }
   .contributors-link { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 44px auto; width: fit-content; color: var(--ink); font-weight: 600; }
   .contributors-link span { display: flex; }
   .contributors-link img { border-radius: 50%; border: 2px solid var(--bg); }
   .contributors-link img + img { margin-left: -10px; }
   #reference > a { color: var(--accent); font-size: 14px; }
-  .playground > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
   @media (max-width: 1000px) {
     .feature { grid-template-columns: 1fr; text-align: center; gap: 36px; }
     .hero { padding-top: 54px; }
@@ -459,8 +336,8 @@ ${siteFooterStyles}
   }
   @media (max-width: 540px) {
     .container { padding: 0 16px; }
-    h1 { font-size: clamp(46px,14.4vw,72px); }
-    .hero { padding-top: 42px; }
+    h1 { font-size: clamp(38px,12vw,60px); }
+    .hero { padding-top: 30px; }
     .lede { margin: 24px auto 18px; }
     .cast-section { margin-top: 26px; }
     .hero-ctas { gap: 8px; }
@@ -468,10 +345,8 @@ ${siteFooterStyles}
     .hero .primary { width: 100%; }
     .hero .secondary { flex: 1; white-space: nowrap; padding-inline: 6px; font-size: clamp(12px, 3.6vw, 13px); }
 
-    .scenes button { flex: 1 0 25%; font-size: 13px; padding-inline: 6px; white-space: nowrap; }
 
     .stage { padding: 14px; }
-    .sample { padding: 14px; }
 
   }
   @media (prefers-reduced-motion: reduce) {
@@ -521,8 +396,6 @@ ${siteFooterStyles}
   .logo img.lg { height: 36px; }
 
   @media (max-width: 540px) {
-    .preview-card { min-height: 196px; padding: 14px; }
-    .editor-body { height: 300px; }
     .logo img.lg { height: 34px; max-width: 106px; }
   }
 
@@ -776,61 +649,7 @@ ${siteNav()}
     </div>
   </section>
 
-  <section id="install">
-    <h2 id="examples">In your app</h2>
-    <p class="blurb">Use an image URL or <a href="/docs/quickstart">install the SDK →</a></p>
-    <div class="scenes" id="usecases" role="group" aria-label="App example">
-      ${examples.map(({ id, label }) =>
-        `<button type="button" data-usecase="${id}" aria-pressed="${id === 'team'}">${label}</button>`).join('')}
-    </div>
-
-  <div class="playground">
-    <div class="preview-card" id="preview-wrap" aria-live="polite">
-      ${examples.map(({ id, title, people }) => `
-      <div class="sample ${id}" data-pv="${id}" ${id === 'team' ? '' : 'hidden'}>
-        <strong>${title}</strong>
-        ${people.map(({ name, detail }, i) => {
-          const src = templates[id]!.urls[i]!.replace('__SEED__', '42').replace('__ANIM__', '').replaceAll('&', '&amp;');
-          if (id === 'group') return `<img loading="lazy" src="${src}" alt="${name}" width="64" height="64">`;
-          return `<div class="person">
-            <img loading="lazy" src="${src}" alt="" width="52" height="52">
-            <div>${name}<small>${detail}</small></div>
-          </div>`;
-        }).join('')}
-      </div>`).join('')}
-    </div>
-    <div class="editor-card" data-code-block>
-      <div class="code-toolbar">
-        <select id="framework-select" class="framework-select" aria-label="framework">
-          <option value="html">HTML</option>
-          <option value="react">React</option>
-          <option value="next">Next.js</option>
-          <option value="vue">Vue</option>
-          <option value="svelte">Svelte</option>
-          <option value="curl">curl</option>
-          <option value="fetch">fetch</option>
-          <option value="url">URL</option>
-        </select>
-        ${copyButton}
-      </div>
-      <div class="seed-bar">
-        <label for="seed-input">user id</label>
-        <div class="seed-field">
-          <input id="seed-input" type="text" value="42" autocomplete="off" spellcheck="false" placeholder="user.id, email, uuid…" />
-          <span id="seed-measure" aria-hidden="true"></span>
-          <span id="seed-caret" class="seed-caret" aria-hidden="true"></span>
-        </div>
-        <button id="animated-toggle" class="toggle" type="button" aria-pressed="false" title="toggle animated preview">animated</button>
-      </div>
-      <div class="editor-body">
-        <div class="code-area">
-          <pre id="code-display" aria-hidden="true"><code></code></pre>
-          <textarea id="code-input" aria-label="Editable example" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="soft"></textarea>
-        </div>
-      </div>
-    </div>
-  </div>
-  </section>
+  ${inApp(API_BASE, copyButton)}
 
   <hr class="rule" />
 
@@ -838,7 +657,7 @@ ${siteNav()}
     <div>
       <h2 id="pack-title">Avatar packs</h2>
       <p>Give your whole team a shared look, from the colors of Accra to the glow of Neon.</p>
-      <div class="hero-ctas"><a class="secondary" data-gallery href="/packs">Explore all ${BUILT_IN_PACKS.length} packs →</a></div>
+      <div class="hero-ctas"><a class="secondary" data-gallery href="/packs">Explore all ${BUILT_IN_PACKS.length} packs</a></div>
     </div>
     <div class="gallery-art pack-art">
       ${packSamples.map(id => gallerySample('packs', id, 'Aria')).join('')}
@@ -850,7 +669,7 @@ ${siteNav()}
     <div>
       <h2 id="job-title">Professions</h2>
       <p>From a chef’s hat to a pilot’s cap, give each person the gear that fits their job.</p>
-      <div class="hero-ctas"><a class="secondary" data-gallery href="/professions">Explore all ${PROFESSION_IDS.length} professions →</a></div>
+      <div class="hero-ctas"><a class="secondary" data-gallery href="/professions">Explore all ${PROFESSION_IDS.length} professions</a></div>
     </div>
     <div class="gallery-art job-art">
       ${jobSamples.map(([job, seed]) => gallerySample('professions', job, seed)).join('')}
@@ -999,134 +818,10 @@ ${copyScript}
   openLegacyDemo();
   window.addEventListener('hashchange', openLegacyDemo);
 
-  const input   = document.getElementById('code-input');
-  const display = document.querySelector('#code-display code');
-  const wrap    = document.getElementById('preview-wrap');
-  const usecases = document.getElementById('usecases');
-  let t = null;
-
-  const frameworkSel = document.getElementById('framework-select');
-  const seedInput = document.getElementById('seed-input');
-  const animBtn = document.getElementById('animated-toggle');
-  const state = { framework: 'html', usecase: 'team', seed: seedInput.value, animated: false };
-  const TEMPLATES = ${templatesJson};
-
-  function fillTemplate(template) {
-    const seed = encodeURIComponent(state.seed).replaceAll("'", '%27');
-    return template.replaceAll('__ANIM__', state.animated ? '&animated=1' : '').replaceAll('__SEED__', seed);
-  }
-
-  function renderSnippet() {
-    return fillTemplate(TEMPLATES[state.usecase][state.framework]);
-  }
-
-  ${highlightScript}
-
-  function refreshPreview() {
-    const urls = TEMPLATES[state.usecase].urls;
-    for (const panel of wrap.children) {
-      panel.hidden = panel.dataset.pv !== state.usecase;
-      if (panel.hidden) continue;
-      panel.querySelectorAll('img').forEach((img, i) => {
-        const src = fillTemplate(urls[i]);
-        if (img.getAttribute('src') !== src) img.src = src;
-      });
-    }
-  }
-
-  function rebuild() {
-    input.value = renderSnippet();
-    input.scrollTop = 0;
-    highlightCode(display, input.value);
-    refreshPreview();
-  }
-
-  function syncSeedFromCode() {
-    const m = input.value.match(/\\/avatar\\/([^?\\s'"<>]+?)\\.svg\\?/);
-    if (!m) return;
-    let next;
-    try { next = decodeURIComponent(m[1]); } catch { return; }
-    if (!next || next === state.seed) return;
-    state.seed = next;
-    if (seedInput.value !== next) seedInput.value = next;
-  }
-
-  function onInput() {
-    highlightCode(display, input.value);
-    syncSeedFromCode();
-    clearTimeout(t);
-    t = setTimeout(refreshPreview, 140);
-  }
-
-  input.addEventListener('input', onInput);
-  input.addEventListener('scroll', function () {
-    display.parentElement.scrollTop = input.scrollTop;
-    display.parentElement.scrollLeft = input.scrollLeft;
-  });
-  input.addEventListener('keydown', function (e) {
-    if (e.key === 'Tab') {
-      e.preventDefault();
-      const s = input.selectionStart, e2 = input.selectionEnd;
-      input.value = input.value.slice(0, s) + '  ' + input.value.slice(e2);
-      input.selectionStart = input.selectionEnd = s + 2;
-      onInput();
-    }
-  });
-
-  usecases.addEventListener('click', function (ev) {
-    const btn = ev.target.closest('button[data-usecase]');
-    if (!btn) return;
-    const key = btn.getAttribute('data-usecase');
-    if (!key || !TEMPLATES[key]) return;
-    if (state.usecase === key) return;
-    state.usecase = key;
-    for (const button of usecases.children) button.setAttribute('aria-pressed', String(button === btn));
-    rebuild();
-  });
-
-  frameworkSel.addEventListener('change', function () {
-    state.framework = frameworkSel.value;
-    rebuild();
-  });
-
-  animBtn.addEventListener('click', function () {
-    state.animated = !state.animated;
-    animBtn.classList.toggle('on', state.animated);
-    animBtn.setAttribute('aria-pressed', state.animated ? 'true' : 'false');
-    rebuild();
-  });
-
-  const seedField = seedInput.parentElement;
-  const seedMeasure = document.getElementById('seed-measure');
-  const seedCaret = document.getElementById('seed-caret');
-  function positionCaret() {
-    if (!seedMeasure || !seedCaret) return;
-    seedMeasure.textContent = seedInput.value || seedInput.placeholder || '';
-    const w = seedMeasure.getBoundingClientRect().width;
-    const max = seedInput.getBoundingClientRect().width;
-    const x = Math.min(w, Math.max(0, max - 2));
-    seedCaret.style.left = x + 'px';
-  }
-  seedInput.addEventListener('focus', function () { if (seedField) seedField.classList.add('focused'); });
-  seedInput.addEventListener('blur',  function () { if (seedField) seedField.classList.remove('focused'); positionCaret(); });
-  window.addEventListener('resize', positionCaret);
-  setTimeout(positionCaret, 0);
-
-  let seedT = null;
-  seedInput.addEventListener('input', function () {
-    state.seed = seedInput.value.trim() || seedInput.defaultValue;
-    positionCaret();
-    clearTimeout(seedT);
-    input.value = renderSnippet();
-    highlightCode(display, input.value);
-    seedT = setTimeout(refreshPreview, 140);
-  });
-
-  rebuild();
-
 })();
+${highlightScript}
 </script>
-
+<script defer src="/playgrounds/inApp.js"></script>
 </body>
 </html>`;
 }

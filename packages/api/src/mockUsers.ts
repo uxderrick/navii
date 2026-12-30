@@ -1,7 +1,8 @@
 import { pageMeta } from './pageMeta.js';
 import { resourceAnalytics } from './resourceAnalytics.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
-import { siteNav, siteNavStyles } from './siteNav.js';
+import { navAction } from './uiNav.js';
+import { backLinkStyles, siteNav, siteNavStyles } from './siteNav.js';
 import { siteTheme } from './siteTheme.js';
 
 export function mockUsersHtml() {
@@ -16,15 +17,16 @@ ${pageMeta('/tools/mock-users', 'Free Mock User Generator with Avatars',
 <style>
 ${siteTheme}
 ${siteNavStyles}
+${backLinkStyles}
 ${siteFooterStyles}
 * { box-sizing:border-box }
 body { margin:0; font:16px/1.5 Inter,system-ui,sans-serif; background:var(--bg); color:var(--ink) }
 main { max-width:1192px; margin:auto; padding:0 var(--gutter) }
 main a { color:var(--accent); text-decoration:none; font-weight:550; font-size:14px }
-main a:hover { text-decoration:underline }
-header { margin:44px 0 32px; text-align:center }
-h1 { font-size:clamp(36px,4.5vw,58px); letter-spacing:-.048em; line-height:1.06; margin:14px 0 }
-p { margin:0; color:var(--muted); font-size:17px }
+main a:not(.ui-action):hover { text-decoration:underline }
+header { margin:var(--page-space) 0 28px; text-align:center }
+h1 { font-size:var(--page-title); font-weight:600; letter-spacing:-.045em; line-height:1.06; margin:14px 0 }
+p { margin:0; color:var(--muted); font-size:var(--page-intro) }
 .controls,.toolbar,.actions,.formats,.step,td:first-child { display:flex; align-items:center }
 .controls { justify-content:center; gap:12px; flex-wrap:wrap }
 label { font-size:14px; font-weight:500; color:var(--muted) }
@@ -39,15 +41,16 @@ button:disabled { opacity:.5; cursor:default }
 input[type=number] { appearance:textfield; border-radius:0; font-size:16px }
 input::-webkit-inner-spin-button { appearance:none }
 main button:enabled:hover { background:var(--bg-2) }
-#shuffle { display:flex; align-items:center; justify-content:center; gap:9px; color:white; background:var(--accent); border:0; padding:0 23px }
+#shuffle { display:flex; align-items:center; justify-content:center; gap:9px; color:white; background:var(--ink); border:0; border-radius:24px; padding:0 20px }
 #shuffle:enabled:hover { background:var(--accent-2) }
-#download { color:white; background:var(--ink); border:0 }
-#download:enabled:hover { background:#453f50 }
+#download { color:white; background:var(--ink); border:0; border-radius:24px }
+#download:enabled:hover { background:var(--accent-2) }
 .toolbar { justify-content:space-between; gap:12px; margin:44px 0 18px; flex-wrap:wrap; position:relative }
 .formats { background:var(--bg-2); border:1px solid var(--line); padding:3px; border-radius:12px }
-.formats button { border:0; background:transparent; color:var(--muted); min-height:36px; padding:0 14px; border-radius:8px }
+.formats button { border:0; background:transparent; color:var(--muted); min-height:var(--segment-height); padding:0 10px; font-size:13px; border-radius:8px }
 .formats [aria-pressed=true] { background:white; color:var(--ink); box-shadow:0 1px 4px #211e2929 }
-.actions { gap:8px }
+.actions { gap:6px }
+.actions button { min-height:var(--group-height); padding:0 10px; font-size:13px }
 #status { position:absolute; right:0; bottom:calc(100% + 4px); font-size:13px; color:var(--muted) }
 #error { color:var(--bad); font-size:14px }
 #scroll:has(table:not([hidden])),pre { border:1px solid var(--line); border-radius:15px; overflow:auto; max-height:590px; background:white; margin:0 }
@@ -111,7 +114,6 @@ td:last-child,th:last-child { text-align:right }
   .step label { position:absolute; clip-path:inset(50%) }
   #shuffle,.actions,.formats { width:100% }
   .formats button,.actions button { flex:1; padding:0 3px; font-size:13px }
-  .formats button { min-height:40px }
   .step input { width:32px }
   .toolbar { gap:10px; margin:30px 0 12px }
   tr>:last-child { display:none }
@@ -132,7 +134,7 @@ td:last-child,th:last-child { text-align:right }
 ${siteNav()}
 <main>
 <header>
-<a href="/resources">← Resources</a>
+${navAction('back','/resources','Resources')}
 <h1>Mock User Generator</h1>
 <p>Create sample users with matching avatars. Export JSON, CSV or React.</p>
 </header>

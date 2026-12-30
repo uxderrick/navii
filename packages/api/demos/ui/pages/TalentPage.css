@@ -1,33 +1,33 @@
 .nc-talent { color:#151723 }
 .nc-talent button,.nc-talent input { border:none; border-radius:10px; background:white; color:inherit; font:inherit; letter-spacing:inherit; min-height:42px; min-width:0 }
-.nc-talent button { cursor:pointer; font-weight:560; padding:0 12px }
+.nc-talent button { cursor:pointer; font-weight:500; padding:0 12px }
 .nc-talent button:hover { background:#eff4ff; color:#185ccd }
 .nct-heading,.nct-person,.nct-stats,.nct-tabs,.nct-skills,.nc-talent button { display:flex; gap:10px; align-items:center }
 .nct-heading { justify-content:space-between; flex-wrap:wrap }
-.nct-heading strong { font-size:clamp(27px,5cqw,38px); letter-spacing:-.055em }
+.nct-heading strong { font-size:20px; letter-spacing:-.025em }
 .nct-heading input { background:#f4f5f7; padding:0 18px; border-radius:28px; width:min(100%,300px); font-size:16px }
-.nct-tabs { border-bottom:1px solid #e6e8ed; margin:15px 0 24px; gap:20px }
-.nct-tabs button { color:#5a5f6f; padding:0 3px; border-radius:0; min-height:48px }
-.nct-tabs button[aria-pressed=true] { color:#135de9; box-shadow:0 2px currentColor }
+.nct-tabs { flex-wrap:wrap; border-bottom:1px solid var(--np-line); margin:15px 0 24px; gap:clamp(8px,3cqw,20px) }
+.nct-tabs button { color:var(--np-muted); padding:0 3px; border-radius:0; min-height:var(--np-control); font-size:13px }
+.nct-tabs button[aria-pressed=true] { color:var(--np-action); box-shadow:0 2px currentColor }
 .nct-tabs span { font-size:12px; padding:1px 7px; background:#f1f3f7; border-radius:20px }
 .nct-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px }
-.nct-card,.nc-talent dialog > div { border:1px solid #e4e6ec; border-radius:17px; display:flex; flex-direction:column; padding:clamp(14px,2cqw,21px); gap:15px; box-shadow:0 2px 5px #10142705 }
-.nct-person strong,.nc-talent dialog strong { font-size:17px; letter-spacing:-.035em; font-weight:630 }
-.nc-talent small,.nct-skills { display:block; color:#636979; font-size:13px }
+.nct-card,.nc-talent dialog > div { border:1px solid var(--np-line); border-radius:16px; display:flex; flex-direction:column; padding:clamp(14px,2cqw,21px); gap:15px; box-shadow:0 2px 5px #10142705 }
+.nct-person strong,.nc-talent dialog strong { font-size:15px; letter-spacing:-.025em; font-weight:500 }
+.nc-talent small,.nct-skills { display:block; color:var(--np-muted); font-size:13px }
 .nct-person button { margin-left:auto; color:#5b6375; padding:0 8px }
-.nct-person button[aria-pressed=true] { color:#2563eb }
-.nc-talent svg[role=img] { width:100%; border-radius:11px }
-.nct-stats { justify-content:space-between; color:#535865; font-size:13px; gap:4px }
+.nct-person button[aria-pressed=true] { color:var(--np-action) }
+.nc-talent svg[role=img] { width:100%; border-radius:8px }
+.nct-stats { justify-content:space-between; color:var(--np-muted); font-size:15px; gap:4px }
 .nct-stats strong { color:#151723 }
-.nct-stats b { color:#e58c16; font-size:16px }
+.nct-stats b { color:#e58c16; font-size:15px }
 .nct-skills { font-size:12px }
-.nct-skills span { display:inline-block; background:#fff4d9; color:#885009; border-radius:6px; padding:4px 7px; margin-right:10px; font-weight:550 }
+.nct-skills span { display:inline-block; background:#fff4d9; color:#885009; border-radius:6px; padding:4px 7px; margin-right:10px; font-weight:500 }
 .nct-skills [data-now=true] { color:#086a43; background:#ddf8ec }
 .nc-talent .nct-action { border:1px solid #dfe2ea; justify-content:center; margin-top:auto }
-.nc-talent .nct-action:hover,.nc-talent dialog .nct-action { color:white; background:#1d62ed }
+.nc-talent .nct-action:hover,.nc-talent dialog .nct-action { color:white; background:var(--np-action) }
 .nct-empty { display:grid; justify-items:center; gap:10px; padding-block:55px }
 .nct-empty button { color:#185ccd }
-.nc-talent dialog { padding:0; width:min(94vw,430px); margin:auto; border:none; color:inherit; border-radius:17px }
+.nc-talent dialog { padding:0; width:min(94vw,430px); margin:auto; border:none; color:inherit; border-radius:16px }
 .nc-talent dialog::backdrop { background:#18254665 }
 @container (max-width:900px) { .nct-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
 @container (max-width:575px) { .nct-grid { grid-template-columns:minmax(0,1fr) } .nct-heading input { width:100% } }

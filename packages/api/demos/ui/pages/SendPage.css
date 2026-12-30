@@ -3,42 +3,47 @@
 .ncs-heading,.ncs-contacts button,.ncs-wallet,.ncs-recipient,.ncs-amount,.ncs-quick,.ncs-summary > div,.ncs-actions { display:flex; align-items:center; gap:12px }
 .ncs-heading,.ncs-wallet,.ncs-summary > div { justify-content:space-between; flex-wrap:wrap }
 .ncs-heading { margin-bottom:22px; gap:5px }
-.ncs-heading strong { font-size:clamp(26px,4.3cqw,36px); letter-spacing:-.055em }
+.ncs-heading strong { font-size:20px; letter-spacing:-.025em }
 .ncs-heading span { font-size:12px; color:#285aa6; background:#eef4ff; border-radius:20px; padding:5px 10px }
 .ncs-layout { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:clamp(18px,3cqw,36px); align-items:start }
 .nc-send input,.nc-send button { min-width:0; font:inherit; letter-spacing:inherit; background:white; border:none; color:inherit }
-.nc-send button { cursor:pointer; border-radius:10px; min-height:44px; font-weight:550 }
+.nc-send button { cursor:pointer; border-radius:10px; min-height:44px; font-weight:500 }
 .nc-send button:disabled { cursor:default }
-.nc-send small { font-size:13px; font-weight:450; color:#5f677a; display:block }
+.nc-send small { font-size:15px; font-weight:400; color:var(--np-muted); display:block }
 .nc-send [role=alert] { color:#a32d38 }
-.ncs-layout strong { font-size:19px; letter-spacing:-.035em; font-weight:630 }
-.ncs-contacts,.ncs-transfer { border:1px solid #e2e6ed; border-radius:19px; overflow:hidden }
+.ncs-layout strong { font-size:15px; letter-spacing:-.025em; font-weight:500 }
+.ncs-contacts,.ncs-transfer { border:1px solid var(--np-line); border-radius:16px; overflow:hidden }
 .ncs-contacts,.ncs-body { padding:clamp(14px,2.6cqw,27px); display:grid; grid-template-columns:minmax(0,1fr); gap:18px }
 .ncs-contacts input { padding:12px 15px; background:#f4f6f9; border-radius:25px }
-.ncs-contacts > div { overflow:auto; max-height:440px; scrollbar-width:thin; display:grid; gap:4px }
+.ncs-contacts > div { overflow:auto; max-height:440px; scrollbar-width:thin; display:grid; grid-auto-rows:max-content; gap:4px }
 .ncs-contacts button { padding:10px; text-align:left }
-.ncs-contacts i { font-style:normal; margin-left:auto; color:#1a64ed; font-size:18px }
+.ncs-contacts .nv-face { flex:none }
+.ncs-contacts button small { font-size:13px }
+.ncs-contacts button > span:last-child { flex:1; min-width:0 }
+.ncs-contacts i { float:right; font-style:normal; margin-left:4px; color:var(--np-action); font-size:15px }
 .ncs-contacts button:hover:enabled,.ncs-contacts button[aria-pressed=true],.ncs-quick button:hover,.ncs-quick [aria-pressed=true] { color:#134ecb; background:#ebf3ff }
-.ncs-wallet { background:radial-gradient(ellipse at 95% 130%,#51c7fa,transparent 55%),linear-gradient(125deg,#1233b7,#216bf9); padding:clamp(18px,3cqw,33px); color:white }
+.ncs-wallet { background:var(--np-action); padding:clamp(18px,3cqw,33px); color:white }
 .ncs-wallet small { color:#ecf3ff }
-.ncs-wallet b,.ncs-amount { font-size:clamp(25px,4cqw,36px); font-weight:630; letter-spacing:-.045em }
-.ncs-recipient { font-weight:590; font-size:16px }
+.ncs-wallet b,.ncs-amount { font-size:20px; font-weight:500; letter-spacing:-.025em }
+.ncs-recipient { font-weight:500; font-size:15px }
 .ncs-amount { gap:8px; color:#34476b }
 .ncs-amount input { flex:1; color:#141a29; width:100%; border-bottom:1px solid #ced7e3 }
 .ncs-quick { gap:6px }
-.ncs-quick button,.ncs-actions button { padding:0 10px; border:1px solid #dce2ed; font-size:13px }
+.ncs-quick button,.ncs-actions button { padding:0 10px; border:1px solid #dce2ed; font-size:15px }
 .ncs-quick button { flex:auto; padding:0 2px }
-.ncs-summary { display:grid; gap:10px; font-size:13px; color:#5d6777 }
-.ncs-summary b { font-weight:560; color:#191e2b }
+.ncs-summary { display:grid; gap:10px; font-size:15px; color:var(--np-muted) }
+.ncs-summary b { font-weight:500; color:#191e2b }
 .ncs-actions button:last-child { flex:1; border:0; color:white; background:var(--np-action); font-size:15px; min-height:48px }
 .ncs-actions button:last-child:hover { background:#1049ca }
 .ncs-actions button:last-child:disabled { background:#e4e9f3; color:#666f81 }
+@container (max-width:840px) {
+  .ncs-contacts button { padding:7px; gap:6px }
+}
 @container (max-width:690px) {
   .ncs-layout { grid-template-columns:minmax(0,1fr) }
   .ncs-contacts > div { max-height:174px }
   .ncs-contacts { gap:10px }
   .ncs-contacts input { font-size:16px }
-  .ncs-contacts button { padding:7px; gap:6px }
   .nc-send small { font-size:12px }
   .ncs-contacts:has(input:disabled) { display:none }
 }

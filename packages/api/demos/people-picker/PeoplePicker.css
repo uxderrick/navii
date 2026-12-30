@@ -3,6 +3,11 @@
   width:100%; max-width:430px; min-width:0; color:var(--fg); font:500 14px/1.4 Inter,system-ui,sans-serif;
   letter-spacing:-.015em; text-align:left;
 }
+.pp:not([data-dark]) { font-size:15px; --blue:#6530de }
+.pp:not([data-dark]) label { font-size:15px; font-weight:500 }
+.pp:not([data-dark]) .pp-dept { font-weight:400 }
+.pp:not([data-dark]) .pp-mark { font-weight:500 }
+.pp:not([data-dark]) .pp-info small { font-size:13px }
 .pp[data-dark=true] { --paper:#252629; --base:#34353a; --edge:#424449; --fg:#f9fafb; --secondary:#bec1ca; --blue:#8ab4ff }
 .pp *, .pp { box-sizing:border-box }
 .pp button,.pp input { appearance:none; border:none; background:none; padding:0; color:inherit; font:inherit }
@@ -37,14 +42,18 @@
 .pp-stack { gap:0; padding-left:6px }
 .pp-stack .pp-chip { border-radius:50%; margin-left:-6px; border:2px solid var(--paper) }
 .pp-stack .pp-face { width:32px; height:32px }
-.pp-stack button { padding:0; border-radius:50% }
+.pp-stack .pp-chip button { padding:0; min-height:0; border-radius:50% }
+@media (pointer:coarse), (max-width:600px) {
+  .pp-chip button { min-height:44px }
+  .pp-stack { padding-left:0 }
+  .pp-stack .pp-chip { margin-left:0 }
+  .pp-stack .pp-face { width:44px; height:44px }
+}
 .pp-stack button:hover { outline:2px solid var(--blue); z-index:1 }
 .pp-permissions .pp-chip { width:100%; justify-content:space-between }
 .pp-chip button[aria-pressed] { flex:none; color:var(--blue) }
 @media (max-width:600px) {
   .pp-field input { font-size:16px }
-  .pp-chip button { min-height:40px }
   .pp [role=option] { padding:7px 6px; gap:8px }
   .pp-dept { display:none }
-  .pp-stack button { min-height:32px }
 }

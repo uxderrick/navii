@@ -1,24 +1,24 @@
-.norg-page { color:#191a20; --norg-line:#c2cde0; --norg-blue:#185dee }
+.norg-page { color:#191a20; --norg-line:#c2cde0; --norg-blue:var(--np-action) }
 .norg-head,.norg-teams,.norg-actions,.norg-actions > div,.norg-node,.norg-manager { display:flex; gap:12px; align-items:center }
 .norg-head,.norg-actions { justify-content:space-between; flex-wrap:wrap }
-.norg-head strong { font-size:clamp(25px,5cqw,32px); letter-spacing:-.055em }
+.norg-head strong { font-size:20px; letter-spacing:-.025em }
 .norg-head input { width:min(100%,250px); border:0; background:#f4f4f7; height:42px; padding:0 16px; font:inherit; font-size:16px; border-radius:22px }
-.norg-teams button,.norg-map button,.norg-page dialog > button { background:white; border:none; font:inherit; font-weight:540; letter-spacing:inherit; color:inherit; border-radius:9px; min-height:40px; cursor:pointer; padding:0 12px }
+.norg-teams button,.norg-map button,.norg-page dialog > button { background:white; border:none; font:inherit; font-weight:500; letter-spacing:inherit; color:inherit; border-radius:10px; min-height:40px; cursor:pointer; padding:0 12px }
 .norg-teams { margin:20px 0; flex-wrap:wrap; gap:4px }
-.norg-page .norg-teams button { color:#626673; font-size:13px }
+.norg-page .norg-teams button { color:#626673; font-size:15px }
 .norg-page .norg-teams button[aria-pressed=true],.norg-page .norg-teams button:hover { background:#eaf1ff; color:#155ae0 }
-.norg-map { background:#f5f7fb; border:1px solid #e5e9f0; border-radius:18px; overflow:hidden }
+.norg-map { background:#f5f7fb; border:1px solid #e5e9f0; border-radius:16px; overflow:hidden }
 .norg-actions { padding:16px 20px 0; color:#535c70; font-size:13px }
 .norg-actions > div { gap:0; border:1px solid #dae0ea; border-radius:10px; background:white }
-.norg-actions button:first-child,.norg-actions button:last-child { font-size:18px; line-height:1 }
+.norg-actions button:first-child,.norg-actions button:last-child { font-size:15px; line-height:1 }
 .norg-actions button:disabled { opacity:.4; cursor:default }
 .norg-scroll { overflow:auto; max-height:760px; scrollbar-width:thin }
 .norg-tree { padding:24px 20px 48px; min-width:760px; max-width:1130px; margin:auto }
 .norg-results { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; min-height:360px; align-items:start; align-content:start }
 .norg-root { display:grid; justify-items:center; position:relative; padding-bottom:32px }
 .norg-page .norg-node { padding:14px; text-align:left; width:100%; max-width:288px; border:1px solid #dbe1ec; border-radius:14px; box-shadow:0 3px 6px #1b264409; gap:10px }
-.norg-node strong { font-size:15px; font-weight:620 }
-.norg-node small { display:block; margin-top:3px; font-size:13px; font-weight:430; color:#646979 }
+.norg-node strong { font-size:15px; font-weight:500 }
+.norg-node small { display:block; margin-top:3px; font-size:15px; font-weight:400; color:#646979 }
 .norg-page .norg-root .norg-node { background:var(--np-action); color:white; border-color:#1558e7 }
 .norg-root .norg-node small { color:#f1f6ff }
 .norg-node .nv-face { flex:none }
@@ -32,19 +32,22 @@
 .norg-branch:first-child::before { left:50% }
 .norg-branch:last-child::before { right:50% }
 .norg-branch::after { top:0; left:50%; height:32px; border-left-width:1px }
-.norg-page .norg-toggle { min-height:32px; width:32px; margin-top:-5px; padding:0; border-radius:50%; border:1px solid var(--norg-line); color:var(--norg-blue); z-index:1; font-size:18px }
+.norg-page .norg-toggle { min-height:32px; width:32px; margin-top:-5px; padding:0; border-radius:50%; border:1px solid var(--norg-line); color:var(--norg-blue); z-index:1; font-size:15px }
+@media (pointer:coarse) {
+  .norg-page .norg-toggle { width:44px; min-height:44px; margin-top:0 }
+}
 .norg-leaf { position:relative; width:100%; max-width:288px; padding:16px 0 0 26px }
 .norg-leaf::before { left:7px; width:19px; top:0; height:calc(50% + 8px); border-width:0 0 1px 1px; border-bottom-left-radius:10px }
 .norg-leaf:not(:last-child)::after { position:absolute; content:''; left:7px; top:0; height:100%; border-left:1px solid var(--norg-line) }
 .norg-page .norg-leaf .norg-node { padding:10px }
 .norg-page dialog { margin:auto; width:min(360px,93vw); border:none; padding:8px; border-radius:20px; color:inherit }
 .norg-page dialog::backdrop { background:#10173055 }
-.norg-page dialog > button { position:absolute; top:10px; right:10px; font-size:22px }
+.norg-page dialog > button { position:absolute; top:10px; right:10px; font-size:20px }
 .norg-page .ni-card { box-shadow:none; width:100% }
-.norg-manager { justify-content:center; font-size:13px; color:#555c6d; padding-bottom:10px }
+.norg-manager { justify-content:center; font-size:15px; color:#555c6d; padding-bottom:10px }
 .norg-manager button { color:var(--norg-blue)!important; padding:0!important }
 @container(max-width:760px) {
-  .norg-tree { min-width:225px; padding:18px 10px }
+  .norg-tree { min-width:min(225px,100%); padding:18px 10px }
   .norg-actions { padding:12px 10px 0 }
   .norg-actions > div { margin-left:auto }
   .norg-branches,.norg-results { grid-template-columns:1fr; justify-items:center }

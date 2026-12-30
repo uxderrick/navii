@@ -1,15 +1,25 @@
+@import './brand.css';
 html { scrollbar-gutter:stable }
 body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.5 Inter,system-ui,sans-serif }
-#library { box-sizing:border-box; max-width:1192px; margin:36px auto 0; padding:0 var(--gutter); letter-spacing:-.015em }
+#library,.ui-guide { font-size:15px }
+#library { box-sizing:border-box; max-width:1192px; margin:0 auto; padding:24px var(--gutter) 0; letter-spacing:-.015em }
 .search,.control,.heading,.toolbar,.variants,.seg,.file-bar,.heading a { display:flex; align-items:center }
 .heading,.toolbar { justify-content:space-between }
-#library > header h1 { margin:22px 0 0 }
-#library > header h1 svg { display:block; width:174px; height:auto }
-#library .heading h2 { margin:0; font-size:clamp(38px,4vw,54px); line-height:1.1; letter-spacing:-.055em }
-#library > header p,#catalogue > section > p,#catalogue .browse p,#catalogue .install p { margin:8px 0 0; color:var(--muted) }
-#library > header p { font-size:16px }
+#library > header h1,.ui-guide h1 {
+  margin:20px 0 0; font:400 clamp(29px,6.6vw,48px)/1.08 'Changa One',system-ui,sans-serif; letter-spacing:-.035em; word-spacing:.06em
+}
+#library > header h1 span,.ui-guide h1 > span:first-child { color:var(--accent) }
+.ui-guide h1 .agents { gap:.08em; vertical-align:-.04em }
+.ui-guide h1 .agents svg { width:.72em; height:.72em }
+.ui-guide h1 :is(svg,picture) { box-sizing:border-box }
+.ui-guide h1 + p,#library > header p { margin:12px 0 0; color:var(--muted); font-size:clamp(15px,1.45vw,17px); line-height:1.5 }
+#library .heading h2,.ui-fallback :is(h2,h3),.ui-guide h2,.ui-reference h3 {
+  margin:0; font-size:20px; font-weight:500; line-height:1.3; letter-spacing:-.035em
+}
+#library .heading h2 { min-width:0; overflow-wrap:anywhere; text-wrap:balance }
+.ui-guide strong,.component-sheet strong,.code-toolbar button { font-family:inherit; font-weight:500 }
+#catalogue > section > p,#catalogue .browse p,#catalogue .install p { margin:8px 0 0; color:var(--muted) }
 #catalogue { display:grid; grid-template-columns:235px minmax(0,1fr); gap:5%; margin-top:38px; min-height:600px }
-#catalogue .heading h2 { font-size:32px; min-width:0 }
 #catalogue .heading { gap:10px }
 #catalogue .heading a { flex:none; margin-left:auto }
 #catalogue .heading:has(.copy-link) { gap:0; justify-content:flex-start }
@@ -17,10 +27,13 @@ body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.5 Inter,sys
 .copy-link span { position:absolute; clip-path:inset(50%) }
 .copy-link[data-feedback=true] { color:var(--accent-2) }
 .copy-link[data-feedback=true] span { clip-path:none; top:100%; z-index:2; background:var(--ink); color:white; border-radius:8px; padding:5px 9px; font-size:12px }
-#catalogue .browse h3 { margin:25px 14px 7px; font-size:13px; color:var(--muted-2); font-weight:550 }
+#catalogue .browse h3 { margin:25px 14px 7px; font-size:13px; color:var(--muted-2); font-weight:500 }
 #catalogue > aside { min-width:0 }
 #catalogue > aside .browse { overflow:visible }
 #catalogue > aside button { scroll-margin-top:80px }
+@media (pointer:fine) {
+  #catalogue > aside .browse .control { min-height:38px }
+}
 @media(min-width:801px) {
   #catalogue > section { position:sticky; top:84px; align-self:start }
 }
@@ -33,34 +46,39 @@ body:has(.component-sheet[open],#code-reference:modal) { overflow:hidden }
 .component-sheet > div { display:flex; flex-direction:column; height:82dvh; box-sizing:border-box; padding:12px 20px max(12px,env(safe-area-inset-bottom)) }
 .component-sheet header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; font-size:20px; letter-spacing:-.04em }
 .component-sheet header button { min-height:44px; border-radius:50%; background:var(--bg-2) }
-.component-sheet .browse .control { font-size:16px; min-height:48px }
+.component-sheet .browse .control { font-size:15px; min-height:48px }
 .search { flex:none; gap:10px; border:1px solid var(--line-2); border-radius:30px; height:44px; padding:0 16px; color:var(--muted); background:white }
 .search input { min-width:0; flex:1; font:inherit; font-size:14px; border:none; outline:none; color:var(--ink); background:none }
 .search:focus-within,.control:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
-.control { background:none; border:none; cursor:pointer; min-height:36px; color:var(--muted); font:inherit; font-weight:550; font-size:14px; gap:7px; padding:0 13px; border-radius:10px; white-space:nowrap }
+.control { background:none; border:none; cursor:pointer; min-height:36px; color:var(--muted); font:inherit; font-weight:500; font-size:14px; gap:7px; padding:0 13px; border-radius:10px; white-space:nowrap }
 .browse .control svg { flex:none }
-.browse .control { white-space:normal; text-align:left; width:100%; min-height:46px; font-size:15px; gap:12px; color:var(--ink); border-radius:25px; margin-bottom:2px }
-.control:hover { background:var(--bg-2); color:var(--accent) }
-.browse .control[aria-pressed=true] { background:var(--ink); color:white }
-#catalogue a { font-size:14px; font-weight:550; color:var(--accent-2); text-decoration:none }
-#catalogue a:hover { text-decoration:underline }
-#catalogue .heading a { gap:8px; color:var(--ink); padding:8px 14px; border-radius:24px; background:white; border:1px solid var(--line) }
-#catalogue .heading a:hover { background:var(--bg-2); text-decoration:none }
-#catalogue > section { --surface:#eee9ff; --base-height:clamp(230px, min(100dvh - 365px, max(304px, 100dvh - 500px)), 404px) }
-#catalogue section:is([aria-label="User Badge"],[aria-label="Profile Popover"],[aria-label="Reviewer Picker"],[aria-label="Message Composer"],[aria-label="Comment"],[aria-label="Last Seen"],[aria-label="Avatar Group"]) { --surface:#ffefd2 }
-#catalogue section:is([aria-label="Activity Feed"],[aria-label="Avatar Uploader"],[aria-label="Team Card"],[aria-label="Share Dialog"],[aria-label="Role Selector"],[aria-label="Typing Indicator"],[aria-label="People Picker"]) { --surface:#e1f4ff }
-#catalogue section:is([aria-label="Profile Header"],[aria-label="Profile Completion"],[aria-label="Pending Invitations"],[aria-label="Read Receipts"],[aria-label="Permissions"],[aria-label="Live Collaborators"],[aria-label="Assign & Share"]) { --surface:#ffebe3 }
-#catalogue section:is([aria-label="Recipient Picker"],[aria-label="Team Picker"],[aria-label="Member Management"],[aria-label="Timezone Card"],[aria-label="Organisation Chart"],[aria-label="Online Status"],[aria-label="Team Directory"]) { --surface:#d6f5e9 }
-#catalogue section[aria-label="Profile Card"],#catalogue section[aria-label="Reactions"] { --surface:#ffe8d3 }
-#catalogue section[aria-label="Presence Selector"],#catalogue section[aria-label="Comment Thread"] { --surface:#d6f5e9 }
-#catalogue section[aria-label="Account Switcher"],#catalogue section[aria-label="Notifications"] { --surface:#e1f4ff }
-.panel { margin-top:22px; border-radius:22px; background:white }
-.toolbar { padding:12px 16px }
-.seg { background:#efeff1; padding:3px; border-radius:13px; gap:2px }
+.browse .control { white-space:normal; text-align:left; width:100%; min-height:46px; font-size:15px; gap:12px; color:var(--muted); font-weight:400; border-radius:12px; margin-bottom:2px }
+.control:hover { background:var(--bg-2); color:var(--ink) }
+.browse .control[aria-pressed=true] { background:#f0ecff; color:var(--accent-2); font-weight:500 }
+.ui-guide a,#catalogue :is(.heading,.install,.ui-fallback,.example-footer) a,.ui-doclinks a {
+  color:var(--ink); font-weight:500; text-decoration:underline; text-decoration-color:var(--line-2); text-underline-offset:4px
+}
+.ui-guide a:hover,#catalogue :is(.heading,.install,.ui-fallback,.example-footer) a:hover,.ui-doclinks a:hover { text-decoration-color:currentColor }
+#catalogue .heading a { gap:8px; font-size:14px; min-height:44px; padding:0 14px; background:white;
+  border-radius:24px; border:1px solid var(--ui-outline); box-sizing:border-box; text-decoration:none }
+#catalogue .heading a:hover { background:#f5f2fd; color:var(--accent-2) }
+#catalogue > section { --surface:#f5f5f6; --base-height:clamp(230px, min(100dvh - 365px, max(304px, 100dvh - 500px)), 404px) }
+.panel { --panel-radius:24px; margin-top:22px; border-radius:var(--panel-radius); background:white }
+.toolbar { --inset:12px; padding:var(--inset) }
+.seg { border-radius:calc(var(--panel-radius) - var(--inset)) }
+.seg { background:var(--bg-3); padding:2px; gap:2px }
+.seg .control { min-height:32px; font-size:13px; padding:0 10px; gap:5px; border-radius:calc(var(--panel-radius) - var(--inset) - 3px) }
 .seg [aria-selected=true] { background:white; box-shadow:0 1px 4px #171a2314,0 0 0 1px #171a230d; color:var(--ink) }
-.copy-all { justify-content:center; border-radius:24px; color:white; background:var(--ink); min-height:42px; width:164px }
+.copy-all { border-radius:24px; justify-content:center; color:white; background:var(--ink); min-height:42px; width:164px }
 .copy-all:hover { color:white; background:var(--accent) }
 .stage { box-sizing:border-box; height:var(--height); overflow:auto; background:var(--surface); padding:16px }
+#catalogue > section:not(.page-template) .stage {
+  background:var(--surface) radial-gradient(#28213b14 .8px,transparent .9px) center/14px 14px
+}
+.preview-frame { background:white }
+.stage:not(:focus-visible,:has(:focus-visible)) {
+  mask-image:var(--preview-mask,none);
+}
 .stage:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr); place-items:safe center }
 .stage .nv-face,.stage .nv-more { box-shadow:0 0 0 3px white }
 #catalogue section:has(.pp) { --base-height:clamp(260px, calc(100dvh - 365px), 404px) }
@@ -70,7 +88,7 @@ body:has(.component-sheet[open],#code-reference:modal) { overflow:hidden }
 .stage .pp-chosen { max-height:76px; overflow:auto }
 .example-footer { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; padding:8px 16px; border-top:1px solid var(--line) }
 .variants { flex-wrap:wrap; gap:4px }
-.motion-switch { margin-left:auto; min-height:44px; padding:0 2px 0 8px; gap:9px; border-radius:24px; color:var(--ink) }
+.control.motion-switch { margin-left:auto; min-height:44px; padding:0 11px; gap:9px; border-radius:24px; color:var(--ink) }
 .motion-switch span { display:flex; align-items:center; background:#888491; width:36px; height:22px; border-radius:22px }
 .motion-switch span::before { content:''; width:16px; height:16px; margin-left:3px; background:white; border-radius:50%; box-shadow:0 1px 3px #211e2930 }
 .motion-switch[aria-checked=true] span { background:var(--accent) }
@@ -87,8 +105,8 @@ body:has(.component-sheet[open],#code-reference:modal) { overflow:hidden }
 @container (max-width:370px) {
   .example-footer .variants .control { padding:0 6px; font-size:13px }
 }
-.variants .control { border-radius:24px }
-.variants .control[aria-pressed=true] { background:#efe9ff; color:var(--accent-2) }
+.variants .control { border-radius:20px; font-size:13px; padding-inline:9px }
+.variants .control[aria-pressed=true] { background:#f0ecff; color:var(--accent-2) }
 .source { display:flex; flex-direction:column; height:var(--height); border-top:1px solid var(--line); box-sizing:border-box }
 .file-bar { background:var(--bg-2); border-bottom:1px solid var(--line); padding:4px 8px }
 .files { display:flex; flex:1; min-width:0; flex-wrap:wrap; max-height:88px; overflow:auto; scrollbar-width:thin; align-items:center }
@@ -99,19 +117,15 @@ body:has(.component-sheet[open],#code-reference:modal) { overflow:hidden }
 .file-bar .copy-icon { width:88px; border-radius:10px }
 .source pre { flex:1; min-width:0; scrollbar-width:thin }
 @media(max-width:800px) {
-  #library { margin-top:20px }
-  #library > header p { font-size:15px; margin-top:14px }
+  #library,main.ui-guide { padding-top:16px }
   #catalogue { display:block; margin-top:22px; min-height:720px }
   .search input { font-size:16px }
   #catalogue > aside { display:none }
-  .component-sheet .search input { font-size:16px }
-  #catalogue .browse-toggle { display:flex; width:100%; min-height:46px; font-size:15px; padding:0 16px; gap:10px; background:white; border:1px solid var(--line-2); border-radius:24px; color:var(--ink); margin-bottom:22px }
-  .browse-toggle span { margin-left:auto; padding:2px 9px; background:#efe9ff; color:var(--accent-2); font-size:13px; border-radius:20px }
-  #catalogue .heading h2 { font-size:26px }
-  #catalogue > section > p { font-size:14px; min-height:3em }
-  #catalogue .heading a { padding:7px 10px; font-size:13px; gap:6px }
-  .panel { margin-top:16px; border-radius:17px }
-  .toolbar { padding:9px }
+  #catalogue .browse-toggle { display:flex; width:100%; min-height:46px; font-size:15px; padding:0 10px 0 16px; gap:10px; background:white; border:1px solid var(--ui-outline); border-radius:24px; color:var(--ink); margin-bottom:22px }
+  .browse-toggle span { margin-left:auto; line-height:20px; padding:2px 9px; background:var(--bg-3); color:var(--ink); font-size:13px; border-radius:20px }
+  #catalogue > section > p { min-height:3em }
+  #catalogue .heading a { font-size:13px; gap:6px; padding:0 10px }
+  .panel { margin-top:16px }
   .control { font-size:13px; padding:0 9px }
   .stage { padding:12px }
   #catalogue > section { --base-height:clamp(240px,calc(100svh - 560px),310px) }
@@ -124,13 +138,11 @@ body:has(.component-sheet[open],#code-reference:modal) { overflow:hidden }
   .file-bar .copy-icon.failed svg { visibility:hidden }
 }
 @media(max-width:430px) {
-  #catalogue .heading h2 { font-size:clamp(18px,5.5vw,22px) }
-  #catalogue .heading a { flex:none; padding:6px 8px; font-size:12px }
   .variants .control { padding:0 7px }
 }
 .install,.prompt { box-sizing:border-box; height:var(--height); padding:clamp(16px,3vw,34px); overflow:auto; border-top:1px solid var(--line) }
 .install:not([hidden]) { display:grid; align-items:center; grid-template-columns:minmax(0,1fr); background:var(--surface) }
-#catalogue .install h3 { margin:0 0 12px; font-size:20px; color:var(--ink); letter-spacing:-.04em }
+#catalogue .install h3 { margin:0 0 12px; font-size:20px; font-weight:500; color:var(--ink); letter-spacing:-.04em }
 .install code { display:block; padding:16px; border-radius:var(--radius); background:white; font:14px/1.6 ui-monospace,monospace; overflow-wrap:anywhere }
 #catalogue .install p { font-size:14px; margin-top:14px }
 #catalogue .prompt small { display:block; margin-bottom:16px; color:var(--muted); font-size:14px }
@@ -147,12 +159,12 @@ body:has(.component-sheet[open],#code-reference:modal) { overflow:hidden }
 @container (max-width:680px) {
   .seg svg { display:none }
   .seg .control { padding:0 10px; font-size:13px }
-  .toolbar { padding:9px }
+  .toolbar { --inset:9px }
 }
 @container (max-width:500px) {
-  .toolbar { gap:6px; padding:7px }
+  .toolbar { gap:6px; --inset:7px }
   .seg { flex:1; gap:0 }
-  .seg .control { flex:auto; justify-content:center; padding:0 3px; font-size:clamp(12px,3.7cqw,14px) }
+  .seg .control { flex:auto; justify-content:center; padding:0 3px; font-size:clamp(12px,3.7cqw,13px) }
   .copy-all { width:40px; min-height:40px; position:relative; padding:0 }
   .copy-all span { position:absolute; right:0; clip-path:inset(50%) }
   .copy-all[data-feedback=true] span { clip-path:none; top:44px; right:0; z-index:1; background:var(--ink); border-radius:8px; padding:6px 10px }
@@ -160,20 +172,18 @@ body:has(.component-sheet[open],#code-reference:modal) { overflow:hidden }
   .install code { font-size:13px; padding:12px }
 }
 
-.ui-guide { box-sizing:border-box; max-width:1192px; padding:32px var(--gutter) 64px; margin:auto; overflow-wrap:anywhere }
-
-.ui-guide a { color:var(--accent-2); font-weight:550; text-underline-offset:4px }
-.ui-guide h1 { font-size:clamp(36px,6vw,54px); margin:28px 0 0; letter-spacing:-.055em; line-height:1.12 }
-.ui-guide h2,.ui-reference h3 { font-size:23px; margin:36px 0 10px; letter-spacing:-.035em }
+.ui-guide { box-sizing:border-box; max-width:1192px; padding:24px var(--gutter) 64px; margin:auto; letter-spacing:-.015em; overflow-wrap:anywhere }
+.ui-guide p { max-width:78ch }
+.ui-guide h2,.ui-reference h3 { margin:36px 0 10px }
 .ui-guide p,.ui-reference p { color:var(--muted); line-height:1.65 }
-.ui-guide [data-code-block] { margin:20px 0 }
+.ui-guide [data-code-block] { margin:20px 0; border-radius:20px }
 .ui-guide .code-toolbar { padding-left:16px; justify-content:space-between; font-size:14px }
 .ui-guide [data-code-block] pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:14px }
 .ui-reference { font-size:14px; padding:0 4px 28px; overflow-wrap:anywhere }
 .ui-reference dl > div { display:grid; grid-template-columns:minmax(130px, 36%) 1fr; gap:16px; border-top:1px solid var(--line); padding:15px 0 }
 .ui-reference dd { margin:0 }
 .ui-reference span,.ui-reference small { display:block; margin-top:5px; color:var(--muted); font-size:13px }
-.ui-reference code { color:var(--accent-2); font-weight:600 }
+.ui-reference code { color:var(--ink); font-weight:500 }
 
 #catalogue .ui-fallback { grid-column:1/-1; min-width:0 }
 .ui-fallback pre { white-space:pre-wrap; overflow-wrap:anywhere }
@@ -181,43 +191,35 @@ body:has(.component-sheet[open],#code-reference:modal) { overflow:hidden }
   .ui-reference dl > div { grid-template-columns:1fr; gap:6px }
 }
 .source-state { display:grid; place-items:center; height:var(--height) }
-.ui-doclinks { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px }
-.ui-doclinks .ui-action,#catalogue .ui-doclinks .ui-action {
-  display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:0 14px;
-  min-height:42px; border:1px solid var(--line); background:white; border-radius:28px;
-  color:var(--ink); font:550 14px Inter,system-ui,sans-serif; letter-spacing:-.02em; text-decoration:none
+.ui-doclinks { display:flex; flex-wrap:wrap; gap:0 20px; margin-top:16px }
+.ui-doclinks .ui-action {
+  display:inline-flex; align-items:center; gap:7px; min-height:44px;
+  font-size:14px; letter-spacing:-.015em; white-space:nowrap
 }
-.ui-doclinks .ui-action:hover,#catalogue .ui-doclinks .ui-action:hover { background:#eee9ff; color:var(--accent-2); border-color:transparent }
 .ui-doclinks .ui-action:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
-main > nav.ui-doclinks, #library > header .ui-doclinks { margin:0 }
-nav.ui-doclinks a.ui-action { flex:none; min-height:44px; padding:0 14px; font-size:14px }
+nav.ui-doclinks { margin:0 }
+nav.ui-doclinks .ui-action {
+  box-sizing:border-box; padding:0 16px 0 12px; background:white; border:1px solid var(--ui-outline);
+  border-radius:24px; font-size:15px; text-decoration:none
+}
+nav.ui-doclinks .ui-action:hover { color:var(--accent-2); background:#f5f2fd }
 .ui-browse-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:18px }
 .ui-browse-cards a {
-  display:grid; grid-template-columns:1fr auto; align-items:center; gap:6px 12px;
-  background:#eee9ff; border-radius:22px; padding:24px; text-decoration:none; color:var(--ink)
+  display:grid; align-content:start; gap:6px; border:1px solid var(--line);
+  background:white; border-radius:18px; padding:24px; text-decoration:none
 }
-.ui-browse-cards a:last-child { background:#dbf5ef }
-.ui-browse-cards svg { width:24px; height:24px; margin-bottom:10px }
-.ui-browse-cards a::after { content:'→' / ''; grid-area:1 / 2; font-size:23px; align-self:start; line-height:1 }
-.ui-browse-cards strong { font-size:21px; letter-spacing:-.04em }
-.ui-browse-cards span { grid-column:1 / -1; font-size:15px; font-weight:450; color:var(--muted) }
-.ui-browse-cards a:is(:hover,:focus-visible) { outline:2px solid var(--accent); outline-offset:2px }
+.ui-browse-cards svg { width:22px; height:22px; margin-bottom:10px; padding:10px; border-radius:50%; background:#f0ecff; color:var(--accent-2) }
+.ui-browse-cards strong { font-size:20px; letter-spacing:-.035em }
+.ui-browse-cards span { font-size:15px; font-weight:400; color:var(--muted) }
+.ui-browse-cards a:hover { background:var(--bg-2) }
+.ui-browse-cards a:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
 @media(max-width:640px) {
   .ui-browse-cards { grid-template-columns:1fr }
   .ui-browse-cards a { padding:20px }
 }
-@media(max-width:520px) {
-  .ui-doclinks { gap:4px }
-  .ui-doclinks .ui-action,#catalogue .ui-doclinks .ui-action { font-size:clamp(12px,3.4vw,14px); gap:4px; padding:0 8px; flex:auto }
-  .ui-action svg { width:16px }
-}
-@media(max-width:365px) {
-  .ui-doclinks .ui-action { padding:0 4px }
-  .ui-doclinks a:not(:first-child) svg { display:none }
-}
 
-.file-bar .reference-toggle { -webkit-tap-highlight-color:transparent; border:1px solid var(--line); background:white; color:var(--ink); border-radius:24px; padding:0 12px; font-size:13px; min-height:38px }
-.file-bar .reference-toggle:is(:hover,[aria-expanded=true]) { color:var(--accent-2); background:#eee9ff; border-color:transparent }
+.file-bar .reference-toggle { -webkit-tap-highlight-color:transparent; border:1px solid var(--ui-outline); background:white; color:var(--ink); border-radius:24px; padding:0 12px; font-size:13px; min-height:38px }
+.file-bar .reference-toggle:is(:hover,[aria-expanded=true]) { color:var(--ink); background:var(--bg-3); border-color:transparent }
 .code-content { display:flex; flex:1; min-height:0 }
 #code-reference { box-sizing:border-box; color:var(--ink); background:var(--bg); padding:0; border:0; overflow:hidden }
 #code-reference[open] { display:flex; flex-direction:column }
@@ -225,11 +227,11 @@ nav.ui-doclinks a.ui-action { flex:none; min-height:44px; padding:0 14px; font-s
 #code-reference:modal { margin:auto auto 0; width:100%; max-width:560px; max-height:82dvh; border-radius:24px 24px 0 0 }
 #code-reference::backdrop { background:#211e2970 }
 #code-reference header { display:flex; align-items:center; justify-content:space-between; padding:6px 10px 6px 18px; border-bottom:1px solid var(--line) }
-#code-reference h3 { margin:0; font-size:17px; letter-spacing:-.035em }
+#code-reference h3 { margin:0; font-size:20px; font-weight:500; letter-spacing:-.035em }
 #code-reference header button { width:40px; min-height:40px; border-radius:50%; padding:0; justify-content:center }
 #code-reference .reference-body { overflow:auto; overscroll-behavior:contain; padding:0 14px; scrollbar-width:thin }
 #code-reference .ui-reference dl > div { grid-template-columns:minmax(0,1fr); gap:6px }
-#code-reference .ui-reference dt { font-weight:600 }
+#code-reference .ui-reference dt { font-weight:500 }
 #code-reference .ui-reference span { font:12px/1.5 ui-monospace,monospace }
 #code-reference .ui-reference dd { color:var(--muted); line-height:1.5 }
 #code-reference:modal .ui-reference { padding-bottom:max(28px,env(safe-area-inset-bottom)) }
@@ -240,4 +242,8 @@ nav.ui-doclinks a.ui-action { flex:none; min-height:44px; padding:0 14px; font-s
   .file-bar .copy-icon span { position:absolute; clip-path:inset(50%) }
   .file-bar .files { flex-wrap:nowrap }
   .file-bar .files .control { font-size:12px; padding:0 7px }
+}
+
+@media (pointer:coarse) {
+  .seg .control,.variants .control { min-height:44px }
 }

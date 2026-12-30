@@ -23,6 +23,29 @@ afterEach(() => {
 });
 
 describe('api', () => {
+  it('loads the harbour lazily and keeps each responsive image within its transfer budget', async () => {
+    for (const path of ['/', '/ui']) {
+      const html = await (await get(path)).text();
+      const footer = html.match(/<footer[^>]*>([\s\S]*?)<\/footer>/)?.[1] ?? '';
+      expect(footer).toMatch(/<img[^>]+src="\/navii-harbour.webp"[^>]+loading="lazy"/);
+      expect(footer).toContain('srcset="/navii-harbour-mobile.webp"');
+      expect(footer).toContain('srcset="/navii-harbour-tablet.webp"');
+    }
+    for (const [path, limit] of [
+      ['/navii-harbour-mobile.webp', 60000],
+      ['/navii-harbour-tablet.webp', 90000],
+      ['/navii-harbour.webp', 125000],
+    ] as const) {
+      const response = await get(path);
+      expect(response.status).toBe(200);
+      expect(response.headers.get('content-type')).toBe('image/webp');
+      expect(response.headers.get('cache-control')).toContain('max-age=86400');
+      const image = Buffer.from(await response.arrayBuffer());
+      expect(image.toString('ascii', 8, 12)).toBe('WEBP');
+      expect(image.byteLength, path).toBeLessThan(limit);
+    }
+  });
+
   it('keeps release headlines readable and the full Builder link in the article', async () => {
     for (const path of ['/blog', '/blog/v0.31.0']) {
       const html = await (await get(path)).text();
@@ -99,7 +122,7 @@ describe('api', () => {
     expect(html).toContain('id="copy-status" role="status"></span>');
     expect(html).toContain('<path class="link"');
     expect(html).not.toContain('Open Builder');
-    expect(html).toContain('data-builder>Try the Builder →');
+    expect(html).toContain('data-builder>Try the Builder</a>');
     expect(html).not.toContain('logo-motion');
     expect(html).toMatch(/<\/header>\s*<section id="trusted" aria-labelledby="trusted-title">/);
     expect(html).toContain('<h2 id="trusted-title">Built with Navii</h2>');
@@ -143,7 +166,13 @@ describe('api', () => {
     for (const html of [home, await (await get('/docs/overview')).text()]) {
       expect(html).toContain('popovertarget="nav-menu"');
       expect(html).toContain('id="nav-menu" popover');
-      expect(html).toContain('class="nav-builder" href="/builder"');
+      const nav = html.split('<nav class="top"')[1]!.split('</nav>')[0]!;
+      const [desktop, mobile] = nav.split('<div id="nav-menu" popover>');
+      for (const menu of [desktop, mobile]) {
+        expect(menu).not.toContain('href="/builder"');
+        expect(menu).toContain('<a href="/ui">Navii UI</a>');
+      }
+      expect(nav).not.toContain('class="nav-builder"');
     }
   });
 
@@ -151,11 +180,22 @@ describe('api', () => {
     const html = await (await get('/')).text();
     expect(html).not.toContain('Meet the team');
     expect(html.match(/id="usecases"/g)).toHaveLength(1);
-    expect(html).toContain('data-usecase="team" aria-pressed="true"');
+    expect(html).toContain('id="usecases">People Picker</div>');
+    expect(html).toContain('See how Navii fits into the interfaces you build.');
+    expect(html).toContain('Building something bigger?');
+    expect(html).toContain('Explore Navii UI');
+    expect(html.match(/src="\/avatar\/app-/g)).toHaveLength(3);
+    expect(html).toMatch(/<\/aside>\s*<\/section>\s*<hr class="rule" \/>\s*<section class="feature" id="pack-gallery"/);
+    expect(html).toContain('href="/ui"');
+    expect(html).not.toContain('<select id="framework-select"');
+    expect(html).toContain('/playgrounds/inApp.js');
+    expect(html).toContain('/playgrounds/inApp.css');
     expect(html.indexOf('id="preview-wrap"')).toBeLessThan(html.indexOf('class="editor-card"'));
-    expect(examples.map(e => e.label)).toEqual(['Team directory', 'Job board', 'Chat', 'Profile', 'Group']);
+    expect(examples.map(e => e.label)).toEqual(['People Picker', 'Team Directory', 'Reviewer Picker', 'Comment Thread', 'Profile Card', 'Avatar Group']);
     const templates = exampleTemplates('https://api.navii.dev');
-    for (const { id, people } of examples) {
+    for (const { id, people, slug } of examples) {
+      expect(html).toContain('href="/ui/components/' + slug + '"');
+      expect((await get('/ui/components/' + slug)).status).toBe(200);
       expect(html).toContain(`data-pv="${id}"`);
       const { urls, ...formats } = templates[id]!;
       expect(urls).toHaveLength(people.length);
@@ -307,7 +347,7 @@ describe('api', () => {
 
   it('takes Install Navii to Quickstart with a command and guide for every SDK', async () => {
     const home = await (await get('/')).text();
-    expect(home).toContain('href="/docs/quickstart">Install Navii →</a>');
+    expect(home).toContain('href="/docs/quickstart">Install Navii</a>');
     const html = await (await get('/docs/quickstart')).text();
     const sdks = docSlugs().filter(slug => slug.startsWith('sdk-'));
     expect(html.match(/<div data-sdk=/g)).toHaveLength(sdks.length);

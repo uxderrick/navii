@@ -1,6 +1,7 @@
+import { uiLogo } from './uiLogo.js';
 import { siteTheme } from './siteTheme.js';
 
-export function siteNav(docs = false): string {
+export function siteNav(docs = false, { ui = false } = {}): string {
   const explore = `<a href="/packs">Packs</a>
     <a href="/professions">Professions</a>
     <a href="/integrations">Integrations</a>
@@ -15,12 +16,11 @@ export function siteNav(docs = false): string {
     <a href="/blog">Blog</a>
     <a href="https://github.com/uxderrick/navii">GitHub ↗</a>`;
   return `<nav class="top" aria-label="Main">
-    <a class="brand" href="/">
+    ${ui ? `<a class="brand" href="/ui">${uiLogo}</a>` : `<a class="brand" href="/">
       <img src="/favicon.svg" alt="" width="32" height="32" />
       navii
-    </a>
+    </a>`}
     <div class="nav-links">${links(false)}</div>
-    <a class="nav-builder" href="/builder">Builder <span aria-hidden="true">→</span></a>
     <button type="button" class="menu-toggle" popovertarget="nav-menu" aria-label="Menu">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <path d="M3 8h18M3 16h18"/>
@@ -32,7 +32,7 @@ export function siteNav(docs = false): string {
 }
 
 export const siteNavStyles = `
-${siteTheme.replace(':root', 'nav.top')}
+${siteTheme.replaceAll(':root', 'nav.top')}
 nav.top, nav.top * { box-sizing: border-box; }
 nav.top {
   width: 100%; max-width: 1192px; margin: 0 auto;
@@ -46,8 +46,6 @@ nav.top a:hover { color: var(--accent); }
 nav.top .brand { margin-right: auto; gap: 7px; font-size: 23px; font-weight: 750; letter-spacing: -.05em; }
 nav.top .brand img { border-radius: 50%; }
 .nav-links { display: flex; gap: 26px; }
-nav.top .nav-builder { background: var(--ink); color: white; border-radius: 30px; gap: 8px; padding: 0 18px; }
-nav.top .nav-builder:hover { background: var(--accent); color: white; }
 .menu-toggle, #nav-menu, #explore-menu { display: none; }
 nav.top .explore-toggle { anchor-name: --explore; display:inline-flex; align-items:center; gap:5px; background:none; padding:0; border:0; font:550 14px system-ui; cursor:pointer; color:var(--ink) }
 nav.top .explore-toggle:hover { color:var(--accent) }
@@ -72,3 +70,13 @@ nav.top .explore-toggle:hover { color:var(--accent) }
   #nav-menu a { padding: 0 14px; border-radius: 12px; }
   #nav-menu a:hover { background: var(--bg-2); }
 }`;
+
+export const backLinkStyles = `
+a.ui-action {
+  display: inline-flex; align-items: center; gap: 7px; box-sizing: border-box;
+  padding: 0 16px 0 12px; min-height: 44px; border-radius: 24px;
+  border: 1px solid var(--line-2); background: white; color: var(--ink);
+  font-size: 15px; font-weight: 500; text-decoration: none;
+}
+a.ui-action:hover { color: var(--accent-2); background: #f5f2fd; text-decoration: none; }
+a.ui-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }`;

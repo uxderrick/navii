@@ -1785,20 +1785,20 @@ html { scroll-padding-top: 84px; }
   appearance: none;
   width: 100%;
   min-width: 0;
-  height: 72px;
-  padding: 0 42px 0 20px;
-  border: 2px solid var(--ink);
+  height: 46px;
+  padding: 0 42px 0 16px;
+  border: 1px solid var(--line-2);
   border-radius: 48px;
   background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23211e29' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 18px center / 18px;
   color: var(--ink);
-  font: 650 20px system-ui, sans-serif;
+  font: 500 16px system-ui, sans-serif;
   text-overflow: ellipsis;
   cursor: pointer;
 }
 #doc-page:focus-visible, #sdk-picker:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #sdk-picker { margin-bottom: 16px; }
 @media (max-width: 900px) {
-  html { scroll-padding-top: 168px; }
+  html { scroll-padding-top: 142px; }
   #doc-page.ready { display: block; }
   nav.top { flex-wrap: wrap; row-gap: 12px; margin-bottom: 24px; padding-block: 12px; background: var(--bg); }
 
@@ -1813,30 +1813,27 @@ html { scroll-padding-top: 84px; }
   top: 84px;
   max-height: calc(100vh - 108px);
   overflow-y: auto;
-  padding-right: 8px;
-  padding-bottom: 24px;
+  padding: 0 8px 24px 12px;
+  margin-left: -12px;
 }
 .sb-section { margin-bottom: 24px; }
 .sb-section h5 {
   margin: 0 0 8px;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--muted-2);
 }
 .sb-item {
   display: block;
-  padding: 6px 10px;
-  margin-left: -10px;
+  padding: 10px 12px;
+  margin-left: -12px;
   color: var(--muted);
-  border-radius: 6px;
-  font-size: 14px;
-  border-left: 2px solid transparent;
+  border-radius: 12px;
+  font-size: 15px;
   transition: color 0.12s, background 0.12s;
 }
 .sb-item:hover { color: var(--ink); background: var(--bg-2); }
-.sb-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(192, 132, 252, 0.07); }
+.sb-item.active { color: var(--accent-2); background: var(--selected); font-weight: 500; }
 .sb-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* universal focus ring */
@@ -1875,8 +1872,8 @@ a:focus-visible, button:focus-visible {
 .content { max-width: 760px; min-width: 0; overflow-wrap: anywhere; }
 .content .page-head { margin-bottom: 48px; }
 .content .page-head h1 {
-  font-size: clamp(32px, 4vw, 44px);
-  letter-spacing: -0.02em;
+  font-size: var(--page-title);
+  letter-spacing: -.045em;
   line-height: 1.15;
   margin: 0 0 12px;
   font-weight: 600;
@@ -1884,11 +1881,11 @@ a:focus-visible, button:focus-visible {
 .content .page-head .lede { font-size: 17px; color: var(--muted); margin: 0; max-width: 60ch; }
 .content section { margin-bottom: 48px; }
 .content section h2 {
-  font-size: 22px;
-  letter-spacing: -0.01em;
+  font-size: 20px;
+  letter-spacing: -.035em;
   margin: 0 0 14px;
   padding-top: 8px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .content section h2 .count {
   display: inline-block;

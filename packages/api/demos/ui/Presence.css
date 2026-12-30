@@ -1,6 +1,6 @@
-.nv-presence { box-sizing:border-box; width:min(100%,372px); min-width:0; padding:18px; border-radius:22px; background:white; color:#211e29; font:550 14px/1.4 Inter,system-ui,sans-serif; letter-spacing:-.015em; text-align:left; overflow-wrap:anywhere; box-shadow:0 2px 5px #2315480a,0 10px 32px #2315480a }
-.nv-presence[data-compact=true] { max-width:310px; padding:12px; border-radius:16px }
-.nv-presence strong { font-size:16px; letter-spacing:-.035em }
+.nv-presence { box-sizing:border-box; width:min(100%,372px); min-width:0; padding:14px; border-radius:24px; background:white; color:#211e29; font:500 15px/1.4 Inter,system-ui,sans-serif; letter-spacing:-.015em; text-align:left; overflow-wrap:anywhere; box-shadow:0 0 0 1px #211e290a,0 3px 12px #211e2908 }
+.nv-presence[data-compact=true] { max-width:310px; padding:10px; border-radius:20px }
+.nv-presence strong { font-size:20px; font-weight:500; letter-spacing:-.035em }
 .nv-presence ul { list-style:none; margin:10px 0 0; padding:0; max-height:198px; overflow:auto; scrollbar-width:thin }
 .nv-presence li,.nv-presence-row { display:flex; align-items:center; gap:10px; justify-content:space-between }
 .nv-presence li { min-height:66px }
@@ -10,9 +10,9 @@
 .nv-presence-face[data-online]::after { content:""; position:absolute; bottom:0; right:0; border:2px solid white; border-radius:50%; width:10px; height:10px; background:#aba9b2 }
 .nv-presence-face[data-online=true]::after { background:#18a26e }
 .nv-presence-face + span { flex:1; min-width:0 }
-.nv-presence small,.nv-presence time { display:block; color:#656274; font-weight:400; font-size:12px }
+.nv-presence small,.nv-presence time { display:block; color:#656274; font-weight:400; font-size:13px }
 .nv-presence time { text-align:right; max-width:36%; font-variant-numeric:tabular-nums }
-.nv-presence button { flex:none; border:0; padding:0 12px; min-height:42px; border-radius:24px; background:#f5f4f9; color:inherit; font:inherit; font-size:13px; cursor:pointer }
+.nv-presence button { flex:none; border:0; padding:0 12px; min-height:44px; border-radius:24px; background:#f5f5f7; color:inherit; font:inherit; font-size:14px; cursor:pointer }
 .nv-presence button:hover { background:#ebe7f6 }
 .nv-presence button[aria-pressed=true] { background:#efe9ff; color:#5127bf }
 .nv-presence :focus-visible { outline:2px solid #683be1; outline-offset:-2px }
@@ -27,8 +27,14 @@
 }
 .nv-presence-face + span small { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
 .nv-presence { container-type:inline-size }
+@container (max-width:315px) {
+  .nv-presence li:has(time) { display:grid; grid-template-columns:auto minmax(0,1fr); gap:2px 8px; padding:6px 0; box-sizing:border-box }
+  .nv-presence li:has(time) .nv-presence-face { grid-row:span 2 }
+  .nv-presence time { text-align:left; max-width:none }
+  .nv-presence ul:has(time) { max-height:216px }
+}
 @container (max-width:275px) {
-  .nv-presence li { gap:6px; font-size:13px }
-  .nv-presence li button { padding:0 8px; font-size:12px }
-  .nv-presence-face + span small { white-space:normal; font-size:11px }
+  .nv-presence li { gap:6px; font-size:14px }
+  .nv-presence button { padding:0 8px; font-size:13px }
+  .nv-presence-face + span small { font-size:12px }
 }

@@ -1,3 +1,4 @@
+import { agentStack, crew } from './uiIdentity.js';
 import { browseCards, uiNav } from './uiNav.js';
 import { copyButton } from './codeBlock.js';
 import { site } from './registry.js';
@@ -9,7 +10,7 @@ function block(label:string, text:string) {
 }
 
 function setup() {
-  return `<h1>Getting started</h1>
+  return `<h1>Getting <span>started</span> ${crew}</h1>
   <p>Bring a working people picker into a React app. You own the source and can edit it alongside your components.</p>
   <h2>1. Check your project</h2>
   <p>Use React with TypeScript, Tailwind CSS and <a href="https://ui.shadcn.com/docs/installation">shadcn</a>. If your project has no components.json, run the setup once.</p>
@@ -30,12 +31,12 @@ export default function App() {
   ${browseCards()}
   <h2>License and feedback</h2>
   <p>Keep the copyright and permission notice with copies of the <a href="https://github.com/uxderrick/navii/blob/main/LICENSE">MIT-licensed code</a>. Check each linked Figma kit for its own usage terms.</p>
-  <p><a href="https://github.com/uxderrick/navii/issues/new">Report an issue ↗</a> with the example link, browser and steps to reproduce.</p>
+  <p><a href="https://github.com/uxderrick/navii/issues/new">Report an issue</a> with the example link, browser and steps to reproduce.</p>
   <h2>Changelog</h2><p><strong>v1.0 preview</strong> · 40 components, 20 page templates, responsive previews, shadcn installs and <a href="/ui/agents">agent tools</a>.</p>`;
 }
 
 function agents() {
-  return `<h1>For agents</h1>
+  return `<h1>For <span>agents</span> ${agentStack}</h1>
   <p>Use all 40 components and 20 page templates with a coding agent that can read links. Paste this prompt into your chat, then describe what you want to build.</p>
   ${block('Full library prompt', libraryPrompt)}
   <h2>Install the skill</h2>

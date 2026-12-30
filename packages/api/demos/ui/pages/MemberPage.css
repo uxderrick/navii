@@ -1,31 +1,34 @@
-.nmem-page { color:#191a22; --nmem-border:#e6e7eb }
-.nmem-cover { width:100%; height:clamp(125px,18cqw,185px); border-radius:18px; display:block }
+.nmem-page { color:#191a22; --nmem-border:var(--np-line) }
+.nmem-cover { width:100%; height:clamp(125px,18cqw,185px); border-radius:16px; display:block }
 .nmem-page .nu-header { position:relative; width:100%; display:flex; align-items:end; background:transparent; box-shadow:none; margin-top:-38px; padding:0 24px 22px; gap:22px; border-radius:0; border-bottom:1px solid var(--nmem-border) }
 .nmem-page .nu-header .nv-face { width:118px!important; box-shadow:0 0 0 5px white }
 .nmem-page .nu-summary { flex:1; margin:0; gap:12px }
-.nmem-page .nu-summary strong { font-size:clamp(24px,3.3cqw,32px); letter-spacing:-.045em }
+.nmem-page .nu-summary strong { font-weight:500; font-size:20px; letter-spacing:-.025em }
 .nmem-page .nu-summary small { font-size:15px }
-.nmem-page .nu-summary button { border-radius:10px; background:#165ff0 }
+.nmem-page .nu-summary button { border-radius:10px; background:var(--np-action) }
 .nmem-page .nu-summary button[aria-pressed=true] { background:#e9f0ff; color:#124fb9 }
 .nmem-grid { display:grid; grid-template-columns:minmax(270px,31%) minmax(0,1fr); gap:clamp(24px,6cqw,80px); padding:28px 22px }
-.nmem-about > strong { display:block; font-size:18px; letter-spacing:-.03em; margin:0 0 12px }
-.nmem-about p { color:#545867; font-weight:420; line-height:1.6; margin-bottom:19px }
+.nmem-about > strong { display:block; font-size:15px; letter-spacing:-.03em; margin:0 0 12px }
+.nmem-about p { color:#545867; font-weight:400; line-height:1.6; margin-bottom:19px }
 .nmem-about > div,.nmem-about button:not(.nu-badge),.nmem-tabs,.nmem-project > strong,.nmem-project > div:not(.nv-group) { display:flex; align-items:center; gap:9px }
 .nmem-about > div { margin:12px 0 }
 .nmem-about i { width:9px; height:9px; background:#079666; border-radius:50%; margin-inline:3px }
 .nmem-about button:not(.nu-badge),.nmem-tabs button { color:inherit; font:inherit; cursor:pointer; background:none; padding:0; min-height:40px; border:0; letter-spacing:inherit }
 .nmem-about button:not(.nu-badge) { margin-bottom:24px; flex-wrap:wrap; color:#2458bc }
 .nmem-about button span[aria-live] { font-size:12px; padding:4px 8px; border-radius:7px; background:#ecf2ff }
-.nmem-page .nu-badge { width:100%; box-shadow:none; padding:7px 0; font-weight:520; border-radius:9px }
+.nmem-page .nu-badge { width:100%; box-shadow:none; padding:7px 0; font-weight:500; border-radius:10px }
 .nmem-page .nu-team { margin-left:auto; border-radius:6px; background:#f4f4f8; color:#535668 }
-.nmem-tabs { gap:24px; border-bottom:1px solid var(--nmem-border); margin-bottom:18px; color:#686b78 }
-.nmem-tabs button { font-weight:560; padding-bottom:8px }
-.nmem-tabs button[aria-pressed=true] { color:#165ff0; box-shadow:0 2px #165ff0 }
-.nmem-project { display:grid; grid-template-columns:1fr auto; align-items:center; gap:5px 16px; border:1px solid var(--nmem-border); padding:18px; border-radius:14px; margin-bottom:13px; color:#565c6a; font-size:13px }
-.nmem-project strong { color:#171921; font-size:17px; letter-spacing:-.035em; font-weight:620 }
+.nmem-tabs { flex-wrap:wrap; gap:clamp(10px,4cqw,24px); border-bottom:1px solid var(--nmem-border); margin-bottom:18px; color:var(--np-muted) }
+.nmem-tabs button { font-weight:500; font-size:13px; min-height:var(--np-control); padding-bottom:4px }
+.nmem-tabs button[aria-pressed=true] { color:var(--np-action); box-shadow:0 2px var(--np-action) }
+.nmem-project { display:grid; grid-template-columns:1fr auto; align-items:center; gap:5px 16px; border:1px solid var(--nmem-border); padding:18px; border-radius:14px; margin-bottom:13px; color:var(--np-muted); font-size:15px }
+.nmem-project strong { color:#171921; font-size:15px; letter-spacing:-.025em; font-weight:500 }
 .nmem-project i { width:14px; height:14px; border-radius:5px }
-.nmem-project .nv-group { justify-self:end }
-.nmem-project .nv-group > :is(.nv-face,.nv-more) { max-width:33px; min-width:33px; min-height:33px; font-size:12px }
+.nmem-project .nv-group { justify-self:end; --member-size:33px }
+@media (pointer:coarse) {
+  .nmem-project .nv-group { --member-size:44px }
+}
+.nmem-project .nv-group > :is(.nv-face,.nv-more) { max-width:var(--member-size); min-width:var(--member-size); min-height:var(--member-size); font-size:12px }
 .nmem-project div:last-child { grid-column:1/-1; margin-top:10px }
 .nmem-project progress { height:12px; width:0; flex:1 }
 .nmem-page .nv-social { width:100%; box-shadow:none }

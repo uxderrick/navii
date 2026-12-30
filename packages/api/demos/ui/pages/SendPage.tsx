@@ -32,8 +32,10 @@ export function SendPage({ users }: { users: Person[] }) {
           disabled={!editing} onChange={e => setQuery(e.target.value)}/>
         <div>{matches.map(({user,i}) => <button key={user.id} type="button" disabled={!editing} aria-pressed={selected === i}
           onClick={() => setSelected(i)}>
-          <Avatar user={user} size={40}/><span>{user.name}<small>{user.email}</small></span>
-          <i aria-hidden="true">{selected === i ? '✓' : ''}</i>
+          <Avatar user={user} size={40}/><span>
+            {selected === i && <i aria-hidden="true">✓</i>}{user.name}
+            <small>{user.email}</small>
+          </span>
         </button>)}
         {!matches.length && <span role="status">No matching recipients</span>}</div>
       </div>

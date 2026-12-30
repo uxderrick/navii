@@ -5,7 +5,8 @@ import { createAvatar, type AvatarOptions } from '@usenavii/core';
 import { codeStyles, copyScript } from './codeBlock.js';
 import { codeBlock } from './docs.js';
 import { components, site } from './registry.js';
-import { siteNav, siteNavStyles } from './siteNav.js';
+import { navAction } from './uiNav.js';
+import { backLinkStyles, siteNav, siteNavStyles } from './siteNav.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
 import { siteTheme } from './siteTheme.js';
 
@@ -28,7 +29,7 @@ export function partnersHtml() {
       <div><h1>Partner with<br><em>Navii.</em></h1>
         <p>${description}</p>
         <div class="actions"><a class="pill" href="${contact}">Get in touch ↗</a>
-        <a class="pill outline" href="/integrations">Integrations →</a></div>
+        <a class="pill outline" href="/integrations">Integrations</a></div>
       </div>
       <div class="art" aria-hidden="true">
         ${['pilot','developer','teacher'].map(job => `<div>${face(job, { job })}</div>`).join('')}
@@ -222,7 +223,7 @@ export function framerHtml() {
   const description = 'Edit a team section and copy it into Framer.';
   return page('Framer', description, `
     ${playground('framer', 'Navii for <em>Framer</em>', description, false)}
-    <p class="center"><a href="/integrations#framer">← All integrations</a></p>
+    <p class="center">${navAction('back','/integrations#framer','All integrations')}</p>
   `, 'framer');
 }
 
@@ -230,7 +231,7 @@ export function filamentHtml() {
   const description = 'Keep saved photos and give everyone else a mascot in Filament 5.';
   return page('Filament', description, `
     ${playground('filament', 'Navii for <em>Filament</em>', description, false)}
-    <p class="center"><a href="/integrations#filament">← All integrations</a></p>
+    <p class="center">${navAction('back','/integrations#filament','All integrations')}</p>
   `, 'filament');
 }
 
@@ -238,7 +239,7 @@ export function reviewerPickerHtml() {
   const description = 'Choose reviewers and use your selection to start an app.';
   return page('Lovable and v0', description, `
     ${playground('lovable-v0', 'Navii for <em>Lovable and v0</em>', description, false)}
-    <p class="center"><a href="/integrations#lovable-v0">← All integrations</a></p>
+    <p class="center">${navAction('back','/integrations#lovable-v0','All integrations')}</p>
   `, 'lovable-v0');
 }
 
@@ -329,6 +330,7 @@ ${pageMeta('/' + (demo ?? title.toLowerCase()), demo ? 'Avatar integration for '
 <style>
 ${siteTheme}
 ${siteNavStyles}
+${backLinkStyles}
 ${siteFooterStyles}
 ${codeStyles}
 * { box-sizing:border-box }
@@ -339,21 +341,21 @@ a:hover { color:var(--accent-2) }
 .skip:not(:focus) { position:absolute; clip-path:inset(50%) }
 h1,h2,h3,p { margin:0 }
 h1,h2,h3 { line-height:1.06; letter-spacing:-.035em; text-wrap:balance }
-h1 { font-size:clamp(42px,7.5vw,94px) }
-h2 { font-size:clamp(32px,4vw,52px) }
-h3 { font-size:clamp(24px,2.6vw,32px); letter-spacing:-.028em }
+h1 { font-size:clamp(36px,6vw,68px); font-weight:600 }
+h2 { font-size:clamp(26px,3vw,36px); font-weight:600 }
+h3 { font-size:20px; font-weight:500; letter-spacing:-.028em }
 em { color:var(--accent); font-style:normal }
 p { margin-top:14px; color:var(--muted); text-wrap:pretty }
-header p,.invite p,.figma p { font-size:clamp(17px,1.8vw,21px) }
+header p,.invite p,.figma p { font-size:var(--page-intro) }
 main > section { margin-top:clamp(52px,7vw,92px); scroll-margin-top:94px }
 .split { display:grid; grid-template-columns:1fr 1fr; gap:5%; align-items:center }
 .split > * { min-width:0 }
-.pitch { padding-top:clamp(42px,6vw,88px) }
+.pitch { padding-top:var(--page-space) }
 .pitch p { max-width:480px; margin-top:24px }
 .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:30px }
-.pill,.choices button { display:inline-flex; align-items:center; justify-content:center; background:var(--accent); color:white; border:1px solid transparent; border-radius:99px; padding:0 22px; min-height:52px; font:600 16px/1.3 Inter,system-ui,sans-serif; text-decoration:none; cursor:pointer }
+.pill,.choices button { display:inline-flex; align-items:center; justify-content:center; background:var(--ink); color:white; border:1px solid transparent; border-radius:99px; padding:0 20px; min-height:44px; font:500 15px/1.3 Inter,system-ui,sans-serif; text-decoration:none; cursor:pointer }
 .pill:hover { color:white; background:var(--accent-2) }
-.outline,.choices button { background:transparent; border-color:var(--line-2); color:var(--ink) }
+.outline,.choices button { background:white; border-color:var(--line-2); color:var(--ink) }
 .outline:hover,.choices button:hover { background:var(--bg-2); color:var(--ink) }
 .art { position:relative; container-type:inline-size; aspect-ratio:1.42 }
 .art div { position:absolute; width:38%; aspect-ratio:.87; display:grid; place-items:center; border-radius:23%; border:1.5cqw solid var(--bg); top:25%; background:#dceeff; transform:rotate(-16deg); left:1% }
@@ -377,12 +379,12 @@ article:nth-child(3) .scene { background:#ddf5ff }
 .invite,.center { text-align:center }
 .invite,.figma { padding:clamp(26px,5vw,62px) }
 .invite .pill,.figma .pill { margin-top:24px }
-header.center { padding-top:clamp(36px,5vw,68px) }
-header.center:has(+ .catalog) h1 { font-size:clamp(43px,6vw,64px); letter-spacing:-.062em }
+header.center { padding-top:var(--page-space) }
+header.center:has(+ .catalog) h1 { font-size:var(--page-title); letter-spacing:-.045em }
 main > .catalog { margin-top:34px; align-items:start; gap:34px 24px }
 .catalog a { color:var(--ink); text-decoration:none; scroll-margin-top:90px }
 .catalog a:is(:hover,:focus-visible) h2 { color:var(--accent) }
-.catalog h2 { margin-top:17px; font-size:clamp(24px,2.5vw,29px); line-height:1.2; letter-spacing:-.05em }
+.catalog h2 { margin-top:17px; font-size:20px; font-weight:500; line-height:1.3; letter-spacing:-.035em }
 .catalog p { margin-top:6px; font-size:16px }
 .catalog .cover { container-type:inline-size; aspect-ratio:2.12; position:relative; border-radius:clamp(21px,3vw,28px); background:#eee8ff }
 #makerkit .cover { background:#fff0cf }
@@ -418,7 +420,7 @@ main > .catalog { margin-top:34px; align-items:start; gap:34px 24px }
   .catalog a:hover :is(.pos-2,.pos-3) { transform:translate(calc(-50% - 1.2cqw),-54%) rotate(4deg) }
 }
 .demo-hero { position:relative; text-align:center; padding:clamp(30px,5vw,64px) 0 40px }
-.demo-hero h1 { font-size:clamp(28px,5.5vw,78px); letter-spacing:-.06em }
+.demo-hero h1 { font-size:var(--page-title); letter-spacing:-.045em }
 .demo-hero em { white-space:nowrap; position:relative }
 .demo-hero em::after { content:""; position:absolute; left:2%; top:98%; width:96%; height:.12em; border-top:.06em solid #ffc944; border-radius:50%; transform:rotate(-1deg) }
 .demo-hero p { max-width:58%; margin:24px auto 0; text-wrap:balance }
@@ -442,14 +444,14 @@ main > section + p.center { margin-top:48px }
 @media(max-width:760px) {
   .cast { position:static; justify-content:center; margin-bottom:20px }
   .cast img:nth-child(n) { width:min(19vw,82px); margin:0 -3px }
-  .demo-hero h1 { font-size:clamp(28px,8.6vw,58px) }
+  .demo-hero h1 { font-size:clamp(28px,8.6vw,42px) }
   .demo-hero p { max-width:96%; font-size:16px }
 }
 @media(prefers-reduced-motion:reduce) {
   #playground * { animation:none !important; transition:none !important }
 }
 .choices { display:flex; gap:6px; margin:24px 0 18px }
-.choices button,.choices a.pill { font-size:14px; min-height:44px; padding:6px 16px }
+.choices button,.choices a.pill { font-size:13px; min-height:var(--group-height); padding:4px 11px }
 .choices [aria-pressed=true],.choices a[aria-current=page] { color:white; background:var(--ink); border-color:var(--ink) }
 small { color:var(--muted); display:block }
 main > .namespace { margin-top:48px; border-top:1px solid var(--line); padding-top:40px }
@@ -467,7 +469,7 @@ main > .namespace { margin-top:48px; border-top:1px solid var(--line); padding-t
   .art { width:min(92%,450px) }
   .scene { margin-bottom:18px }
   .scene img,.scene b { max-width:104px }
-  .choices button,.choices a.pill { font-size:clamp(12px,3.4vw,14px); padding:6px 4px; flex:auto }
+  .choices button,.choices a.pill { font-size:clamp(12px,3.4vw,13px); padding:4px; flex:auto }
   .pill { font-size:14px; padding:0 15px; min-height:48px }
   .links { grid-template-columns:1fr 1fr }
   .links a { padding:14px 10px; font-size:14px }
