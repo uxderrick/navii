@@ -253,10 +253,10 @@ importers:
     dependencies:
       '@hono/node-server':
         specifier: ^2.1.11
-        version: 2.1.11(hono@4.13.21)
+        version: 2.1.11(hono@4.13.26)
       '@polar-sh/hono':
         specifier: ^0.5.6
-        version: 0.5.6(hono@4.13.21)
+        version: 0.5.6(hono@4.13.26)
       '@resvg/resvg-js':
         specifier: ^2.6.2
         version: 2.6.2
@@ -264,8 +264,8 @@ importers:
         specifier: workspace:*
         version: link:../core
       hono:
-        specifier: ^4.13.21
-        version: 4.13.21
+        specifier: ^4.13.26
+        version: 4.13.26
       shiki:
         specifier: ^4.6.0
         version: 4.6.0
@@ -3417,8 +3417,8 @@ packages:
   hermes-compiler@260318099.0.5:
     resolution: {integrity: sha512-4Gze+pGTGTUBRmnv6LtdOMo6ZzMMh3hEkvDiWzvuNL5LM0EO5YGhr8xh3fRjFaEqReUwEGjJGcGgEPFe9+E6Gw==}
 
-  hono@4.13.21:
-    resolution: {integrity: sha512-h9UsguqfVk4kjUwLvQpHOmOaJpW10jz9lp8bvKUUa04wJG/fabKFBqXZ06D6LFaeKQZtUZRVeg0gfkTTEsX7Mw==}
+  hono@4.13.26:
+    resolution: {integrity: sha512-VHFrQfA69ha3J0bpxZ0P0GgoKVv6vMH6kmhYC5jmWfRrDt3z5GspR7UrCSyDAc63reI9VvsfdWvPUXjzNU3xYQ==}
     engines: {node: '>=16.9.0'}
 
   html-encoding-sniffer@7.0.0:
@@ -6078,9 +6078,9 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
-  '@hono/node-server@2.1.11(hono@4.13.21)':
+  '@hono/node-server@2.1.11(hono@4.13.26)':
     dependencies:
-      hono: 4.13.21
+      hono: 4.13.26
 
   '@iconify/types@2.0.0': {}
 
@@ -6342,11 +6342,11 @@ snapshots:
     dependencies:
       '@polar-sh/sdk': 0.47.1
 
-  '@polar-sh/hono@0.5.6(hono@4.13.21)':
+  '@polar-sh/hono@0.5.6(hono@4.13.26)':
     dependencies:
       '@polar-sh/adapter-utils': 0.4.6
       '@polar-sh/sdk': 0.47.1
-      hono: 4.13.21
+      hono: 4.13.26
 
   '@polar-sh/sdk@0.47.1':
     dependencies:
@@ -7991,7 +7991,7 @@ snapshots:
 
   hermes-compiler@260318099.0.5: {}
 
-  hono@4.13.21: {}
+  hono@4.13.26: {}
 
   html-encoding-sniffer@7.0.0:
     dependencies:
