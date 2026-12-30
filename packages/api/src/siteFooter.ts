@@ -38,7 +38,8 @@ export const siteFooter = `<footer class="bottom" id="footer">
       <div>
         <strong>Create</strong>
         <a href="/builder">Builder</a>
-        <a href="/builder#professions">Professions</a>
+        <a href="/packs">Packs</a>
+        <a href="/professions">Professions</a>
         <a href="/resources">Resources</a>
         <a href="/figma">Figma plugin</a>
       </div>

@@ -13,6 +13,7 @@ import { rateLimit, type RateLimitOptions } from './middleware/rateLimit.js';
 import { LruCache } from './middleware/lruCache.js';
 import { log } from './log.js';
 import { framerHtml, filamentHtml, reviewerPickerHtml, partnersHtml, integrationsHtml, makerkitHtml, starterHtml, shadcnHtml } from './ecosystem.js';
+import { galleryHtml } from './galleries.js';
 import { registry, registryFiles } from './registry.js';
 import { publicNumbers } from './numbers.js';
 import { peoplePickerHtml } from './peoplePicker.js';
@@ -222,6 +223,9 @@ export function createApp(options: AppOptions = {}) {
   app.get('/partners', c => c.html(partnersHtml()));
   app.get('/components/people-picker', c => c.html(peoplePickerHtml()));
   app.get('/tools/mock-users', c => c.html(mockUsersHtml()));
+  for (const path of ['packs', 'professions'] as const) {
+    app.get('/' + path, c => c.html(galleryHtml(path)));
+  }
   app.get('/resources', c => c.html(resourcesHtml()));
   app.get('/resources/figma/:slug', c => {
     const html = figmaPage(c.req.path);
@@ -251,7 +255,7 @@ export function createApp(options: AppOptions = {}) {
   app.get('/supabase', async c => c.html(await starterHtml('supabase')));
   app.get('/playgrounds/:file', async c => {
     const file = c.req.param('file');
-    if (file !== 'mockUsers.js' && !/^(studio|peoplePicker|shadcn|framer|makerkit|nextjs|supabase|better-auth|nuxt-ui|laravel|clerk|appwrite|filament|lovable-v0|million)\.(js|css)$/.test(file)) return c.text('not found', 404);
+    if (file !== 'mockUsers.js' && !/^(galleries|studio|peoplePicker|shadcn|framer|makerkit|nextjs|supabase|better-auth|nuxt-ui|laravel|clerk|appwrite|filament|lovable-v0|million)\.(js|css)$/.test(file)) return c.text('not found', 404);
     const asset = new URL('../dist/playgrounds/' + file, import.meta.url);
     const type = file.endsWith('.css') ? 'text/css' : 'text/javascript';
     return c.body(await readFile(asset), 200, { 'content-type': type + '; charset=utf-8' });
@@ -549,6 +553,7 @@ export function createApp(options: AppOptions = {}) {
   const listedPages = [
     '/',
     '/builder',
+    '/packs', '/professions',
     '/partners',
     '/integrations',
     '/resources',

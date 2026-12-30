@@ -4,7 +4,7 @@ import { codeStyles, copyButton, copyScript, highlightScript } from './codeBlock
 import { siteTheme } from './siteTheme.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
 import { siteNav, siteNavStyles } from './siteNav.js';
-import { renderAvatarInner, selectAvatar, PROFESSION_GROUPS, PROFESSION_IDS, type Profession } from '@usenavii/core';
+import { BUILT_IN_PACKS, renderAvatarInner, selectAvatar, PROFESSION_GROUPS, PROFESSION_IDS, type Profession } from '@usenavii/core';
 import { examples, exampleTemplates } from './landingTemplates.js';
 
 // Back row first. Positions are percentages of the whole illustration.
@@ -221,6 +221,9 @@ ${siteFooterStyles}
   #avatar-name { background: transparent; flex: 1; min-width: 0; padding: 0 18px; border: none; color: inherit; }
   .generator button { font: inherit; font-weight: 600; cursor: pointer; }
   #shuffle { padding: 0 30px; border-radius: 32px; font-size: 18px; }
+  .browse-links { display:flex; justify-content:center; gap:24px; margin-top:16px; font-size:14px; font-weight:600 }
+  .browse-links a { color:var(--accent); padding:10px 0; text-decoration:none }
+  .browse-links a:hover { text-decoration:underline }
   .controls { display: flex; gap: 10px; justify-content: center; align-items: center; margin-top: 24px; }
   .controls > * { height: var(--control-height); border-radius: 48px; display: inline-flex; align-items: center; justify-content: center; }
   #copy-avatar { background: var(--bg-3); color: var(--ink); border: none; padding: 0; flex: 0 0 var(--control-height); }
@@ -647,7 +650,7 @@ ${siteNav()}
             <option value="">Classic</option>
             ${Object.entries(PROFESSION_GROUPS).map(([name, jobs]) =>
               `<optgroup label="${name}">${jobs.map(styleOption).join('')}</optgroup>`).join('')}
-            <optgroup label="Packs">${Object.values(featuredPacks).map(([id]) => styleOption(id)).join('')}</optgroup>
+            <optgroup label="Packs">${BUILT_IN_PACKS.map(({id}) => styleOption(id)).join('')}</optgroup>
           </select>
           <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
         </div>
@@ -659,6 +662,7 @@ ${siteNav()}
           </svg>
         </button>
       </div>
+      <div class="browse-links"><a href="/packs">Browse packs →</a><a href="/professions">Professions →</a></div>
     </div>
   </header>
   <section id="trusted" aria-labelledby="trusted-title">
@@ -865,8 +869,9 @@ ${copyScript}
     mascot.alt = (style.value || 'Classic').replaceAll('-', ' ') + ' avatar for ' + seed;
     const settings = new URLSearchParams({ seed, identity: 'classic' });
     if (!motion.matches) settings.set('animated', '1');
+    document.querySelectorAll('.browse-links a').forEach(a => a.hash = new URLSearchParams({seed}));
     document.querySelectorAll('[data-builder]').forEach(link => {
-      link.href = isJob ? '/builder#professions/' + style.value + '?' + settings : '/builder';
+      link.href = isJob ? '/builder#professions/' + style.value + '?' + settings : style.value ? '/builder#packs/' + style.value + '?' + settings : '/builder';
     });
   }
   avatarName.addEventListener('input', () => {
