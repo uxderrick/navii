@@ -86,10 +86,6 @@ function Demo() {
   const [code, setCode] = useState(false);
   const [reset, setReset] = useState(0);
   return <>
-    <header><div><h1>People Picker</h1><p>Search by name, email or team. Try “Alex Kim” to see two matches.</p></div>
-      <div className="mascots" aria-hidden="true">{['designer','developer','artist'].map(job =>
-        <img key={job} alt="" src={'/avatar/picker-'+job+'?job='+job+'&size=160&fit=mascot'}/>)}</div>
-    </header>
     <div className="toolbar">
       <div className="seg"><button aria-pressed={!code} onClick={() => setCode(false)}>
         <Icon path="M2 12q10-16 20 0-10 16-20 0M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/>Preview</button>
@@ -111,4 +107,4 @@ function Demo() {
   </>;
 }
 
-createRoot(document.getElementById('picker')!).render(<Demo/>);
+createRoot(document.getElementById('picker-demo')!).render(<Demo/>);

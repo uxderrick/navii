@@ -1,3 +1,4 @@
+import { pageMeta } from './pageMeta.js';
 import { resourceAnalytics } from './resourceAnalytics.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
 import { siteNav, siteNavStyles } from './siteNav.js';
@@ -7,8 +8,9 @@ export function mockUsersHtml() {
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mock User Generator — Navii</title>
-<meta name="description" content="Generate fictional users with matching Navii avatars. Export JSON, CSV or React.">
+${pageMeta('/tools/mock-users', 'Free Mock User Generator with Avatars',
+  'Generate 5 to 100 fictional users with names, emails, professions and matching avatars. Copy or download JSON, CSV or React examples for your prototype.',
+  'mock-users.png', 'Mock User Generator with sample user names, professions and avatars')}
 <link rel="icon" href="/favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
 <style>
@@ -160,6 +162,8 @@ ${['Gallery','Table','JSON','CSV','React'].map(name => `<button data-format="${n
 <tbody id="people"></tbody></table>
 <pre hidden id="code" tabindex="0"></pre>
 </div>
+<p>Use the sample profiles to <a href="/components/people-picker">test a React people picker</a> or
+<a href="/docs/professions">match avatars to job titles</a>.</p>
 </main>${siteFooter}
 ${resourceAnalytics}
 <script src="/playgrounds/mockUsers.js"></script>

@@ -1,3 +1,4 @@
+import { pageMeta } from './pageMeta.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
 import { siteNav, siteNavStyles } from './siteNav.js';
 import { siteTheme } from './siteTheme.js';
@@ -9,7 +10,6 @@ import { siteTheme } from './siteTheme.js';
  * links to. Theme tokens mirror docs.ts intentionally.
  */
 
-const SITE_BASE = process.env['NAVII_SITE_BASE'] ?? 'https://navii.dev';
 const SUPPORT_EMAIL = process.env['NAVII_SUPPORT_EMAIL'] ?? 'support@navii.dev';
 const GITHUB_URL = 'https://github.com/uxderrick/navii';
 const GITHUB_ISSUES_URL = 'https://github.com/uxderrick/navii/issues';
@@ -166,19 +166,15 @@ function supportBody(): string {
 }
 
 function shell(meta: PageMeta, content: string): string {
-  const url = `${SITE_BASE}${meta.path}`;
-  const pageTitle = `${escapeHtml(meta.title)} — Navii`;
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>${pageTitle}</title>
-<meta name="description" content="${escapeHtml(meta.description)}" />
+${pageMeta(meta.path, meta.title, meta.description)}
 <meta name="theme-color" content="#fffefb" />
 <meta name="color-scheme" content="light" />
 <meta name="robots" content="index, follow" />
-<link rel="canonical" href="${url}" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -243,13 +239,4 @@ ${siteFooterStyles}
 .content section li::marker { color: var(--muted); }
 
 </style>`;
-}
-
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
 }

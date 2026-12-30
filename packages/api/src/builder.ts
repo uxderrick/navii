@@ -1,3 +1,4 @@
+import { pageMeta } from './pageMeta.js';
 import { resourceAnalytics } from './resourceAnalytics.js';
 import { codeStyles, copyButton, copyScript, highlightScript } from './codeBlock.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
@@ -119,8 +120,7 @@ export function builderHtml(): string {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Navii Builder — design any mascot</title>
-<meta name="description" content="Interactive Navii avatar builder. Mix bodies, eyes, mouths, antennae, palettes, and continuous tweaks — copy the URL or code snippet." />
+${pageMeta('/builder', 'Free Mascot Avatar Builder', 'Design a custom avatar with different shapes, colors, expressions and professions. Copy the avatar URL or use the HTML, React or TypeScript example.')}
 <meta name="theme-color" content="#fffefb" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="preconnect" href="${API_BASE}" crossorigin />

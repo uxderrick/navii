@@ -161,7 +161,7 @@ Changing a tab or avatar setting sends none. Event data uses the field `item`.
 
 | Page | Event | Item |
 | --- | --- | --- |
-| /resources | resource_click | Card slug, directory-demo or directory-source |
+| /resources and /resources/figma/* | resource_click | Card slug, directory-demo or directory-source |
 | /components/people-picker | picker_copy | Copied example, component or CSS filename |
 | /tools/mock-users | mock_copy | json, csv or react |
 | /tools/mock-users | mock_download | json, csv or react |

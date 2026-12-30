@@ -1,5 +1,6 @@
+import { pageMeta } from './pageMeta.js';
 import { resourceAnalytics } from './resourceAnalytics.js';
-import { site } from './registry.js';
+import { kitPath, figmaResource } from './figmaResource.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
 import { siteNav, siteNavStyles } from './siteNav.js';
 import { siteTheme } from './siteTheme.js';
@@ -9,6 +10,11 @@ const kits = [
     title: 'Avatar Components',
     category: 'components',
     cover: 'avatar-components.png',
+    guide: [
+      'Design an avatar stack',
+      'Place three instances side by side and overlap their edges. Give each avatar a stroke that matches the surface behind it.',
+      'Switch the frame to dark mode and check the stroke, the presence dot and the initials at the smallest size.',
+    ],
     url: 'https://www.figma.com/community/file/1719911706263707620/navii-avatar-components',
     example: 'Swap mascots, photos and initials in six sizes. Add status badges and avatar stacks.',
     keywords: 'component library auto layout presence indicators profiles groups light dark ui',
@@ -17,6 +23,11 @@ const kits = [
     title: 'People Components',
     category: 'components',
     cover: 'people-components.png',
+    guide: [
+      'Design an invite field',
+      'Use the people picker inside an invite dialog. Swap the selected person for a compact chip and keep the search field available for another name.',
+      'Give two people the same name but different emails. Check that the chosen account is still clear after the menu closes.',
+    ],
     url: 'https://www.figma.com/community/file/1720019647368250510/navii-people-components',
     example: 'Build a people picker, assign tasks and invite teammates with 18 light and dark variants.',
     keywords: 'component library auto layout profile cards account menu member rows assignee invitation field team settings',
@@ -25,6 +36,11 @@ const kits = [
     title: 'Collaboration Components',
     category: 'components',
     cover: 'collaboration-components.png',
+    guide: [
+      'Follow a comment through the inbox',
+      'Start with a comment on a task. Add a reply that mentions a teammate, then use that reply to create an unread notification.',
+      'Keep the author, avatar and task title consistent in the thread and inbox. Compare the unread and read states in both themes.',
+    ],
     url: 'https://www.figma.com/community/file/1720032207991892140/navii-collaboration-components',
     example: 'Design comment threads, mentions and notifications with 18 editable variants.',
     keywords: 'boardui component library reactions replies activity feed inbox auto layout',
@@ -33,6 +49,11 @@ const kits = [
     title: 'Team & User Management',
     category: 'templates',
     cover: 'team-user-management.png',
+    guide: [
+      'Test a change of access',
+      'Invite a teammate with limited access. Show their pending invitation in the members list, then replace it with an active account.',
+      'Change their role and check that the new permission appears in both the list and the member details. Keep a deactivated account for comparison.',
+    ],
     url: 'https://www.figma.com/community/file/1720032523506036911/navii-team-user-management',
     example: 'Invite teammates, manage roles and review permissions across six screens.',
     keywords: 'boardui dashboard template members access invitations settings deactivated',
@@ -41,6 +62,11 @@ const kits = [
     title: 'Project Management',
     category: 'templates',
     cover: 'project-management.png',
+    guide: [
+      'Trace a task from board to detail',
+      'Pick one launch task. Carry its title, assignee and due date from the Kanban card into the detail view.',
+      'Complete a checklist item and add a comment. Update the counts on the original card so the two views tell the same story.',
+    ],
     url: 'https://www.figma.com/community/file/1720032686426302640/navii-project-management',
     example: 'Track a launch from Kanban board to task details and comments in five screens.',
     keywords: 'boardui dashboard template project management checklist assignees activity timeline list',
@@ -48,6 +74,11 @@ const kits = [
   {
     title: 'People Kit',
     cover: 'people.png',
+    guide: [
+      'Build a searchable directory',
+      'Choose avatars for three departments and pair each with an editable name and job title. Turn the first directory row into a reusable component.',
+      'Swap the avatar instance in each copy. Try a long job title and check that Auto Layout keeps the names aligned.',
+    ],
     url: 'https://www.figma.com/community/file/1719825594195339087/navii-people-kit-50-profession-avatars',
     example: 'Build a team directory with 50 profession avatars, from developers to chefs.',
     keywords: 'work colleagues staff employees jobs teams workplace professions',
@@ -55,6 +86,11 @@ const kits = [
   {
     title: 'Healthcare Avatar Kit',
     cover: 'healthcare.png',
+    guide: [
+      'Prototype a clinic handoff',
+      'Choose different avatars for a patient, a clinician and a pharmacist. Reuse the clinician in the appointment card and the consultation thread.',
+      'Keep the role visible next to the name. Test the layout with fictional patients and a long clinic name.',
+    ],
     url: 'https://www.figma.com/community/file/1719832059313671009/navii-healthcare-avatar-kit',
     example: 'Use 24 staff and patient avatars in a clinic directory, appointment card or chat.',
     keywords: 'health care medical hospital doctors nurses dentists pharmacy pharmacists patients appointments surgeons scientists veterinarians',
@@ -62,6 +98,11 @@ const kits = [
   {
     title: 'Education Avatar Kit',
     cover: 'education.png',
+    guide: [
+      'Lay out a class roster',
+      'Put a teacher in the class header and students in repeatable rows. Use the same student avatar on the attendance list and profile.',
+      'Try two students with the same first name. Keep a surname or class identifier visible in the compact row.',
+    ],
     url: 'https://www.figma.com/community/file/1719841311796624254/navii-education-avatar-kit',
     example: 'Add 24 school avatars to a class roster, student profile or learning dashboard.',
     keywords: 'classroom teachers students staff lessons attendance assignments feedback sports music art science',
@@ -69,6 +110,11 @@ const kits = [
   {
     title: 'Fintech Avatar Kit',
     cover: 'fintech.png',
+    guide: [
+      'Check a transfer receipt',
+      'Create a saved recipient, then carry their avatar into the payment review and receipt. Keep the recipient name and a masked account reference together.',
+      'Swap in a second recipient with a similar name and check the confirmation screen before marking the transfer complete.',
+    ],
     url: 'https://www.figma.com/community/file/1719852883953439643/navii-fintech-avatar-kit',
     example: 'Use 24 editable avatars in a payments dashboard, transfer review or receipt.',
     keywords: 'finance banking bankers accountants data security analysts customer support cashiers photographers chefs money transfers receipts transactions',
@@ -76,6 +122,11 @@ const kits = [
   {
     title: 'E-commerce Avatar Kit',
     cover: 'ecommerce.png',
+    guide: [
+      'Map an order handoff',
+      'Pair a seller with the order summary, a rider with the delivery update and a support agent with the help thread.',
+      'Move the order from packed to out for delivery. Make the current contact clear even when the avatar is hidden.',
+    ],
     url: 'https://www.figma.com/community/file/1719871824688598968/navii-e-commerce-avatar-kit',
     example: 'Track orders and deliveries with 24 avatars for sellers, riders and support staff.',
     keywords: 'ecommerce shopping marketplace retail shop courier customers merchants shipping delivery rider cashier tailor photographer customer support chef farmer accountant',
@@ -83,6 +134,11 @@ const kits = [
   {
     title: 'Tech & Startups Avatar Kit',
     cover: 'tech.png',
+    guide: [
+      'Show a sprint handoff',
+      'Use the same developer avatar on a sprint card and a pull request. Add a reviewer beside the author, with a separate role label.',
+      'Test the compact view with several reviewers. Show an overflow count and keep the full team list available.',
+    ],
     url: 'https://www.figma.com/community/file/1719872242799717305/navii-tech-startups-avatar-kit',
     example: 'Use 24 team avatars on a sprint board, task page or code review.',
     keywords: 'technology software engineering startup product management development project tasks developer designer it technician data analyst product manager cybersecurity analyst customer support content creator',
@@ -90,6 +146,11 @@ const kits = [
   {
     title: 'Creatives & Freelancers Avatar Kit',
     cover: 'creatives.png',
+    guide: [
+      'Build a client review',
+      'Give each project a creator and a client contact. Carry their avatars from the project brief into the feedback thread.',
+      'Try a long studio name alongside a short personal name. Check that the booking action stays aligned on both profile cards.',
+    ],
     url: 'https://www.figma.com/community/file/1719872378511172538/navii-creatives-freelancers-avatar-kit',
     example: 'Showcase 24 creative avatars in a portfolio, project brief or booking.',
     keywords: 'freelance creatives photography music illustration creators design projects bookings photographer designer artist filmmaker musician dj writer content creator',
@@ -97,6 +158,11 @@ const kits = [
   {
     title: 'Home Services Avatar Kit',
     cover: 'home-services.png',
+    guide: [
+      'Design a booking card',
+      'Pair a service provider with a trade, an arrival window and a booking status. Reuse the avatar in the appointment reminder.',
+      'Create a rescheduled version with a replacement provider. Update the name and avatar together so the customer knows who to expect.',
+    ],
     url: 'https://www.figma.com/community/file/1719872525856896955/navii-home-services-avatar-kit',
     example: 'Find a local professional and book a visit with 24 home service avatars.',
     keywords: 'repairs trades contractors maintenance appointments handyman installation plumber electrician carpenter mechanic construction worker architect civil engineer customer support',
@@ -104,6 +170,11 @@ const kits = [
   {
     title: 'Real Estate Avatar Kit',
     cover: 'real-estate.png',
+    guide: [
+      'Connect a listing to a viewing',
+      'Add an agent to a property card. Carry their avatar and name into the viewing request and the confirmation screen.',
+      'Compare two properties from the same agency. Make the individual contact clear when the agency logo is identical.',
+    ],
     url: 'https://www.figma.com/community/file/1719872663300172732/navii-real-estate-avatar-kit',
     example: 'Use 24 avatars in property listings, agent profiles and viewing requests.',
     keywords: 'realty housing rentals apartments homes rent mortgage property agents real estate agent architect civil engineer photographer lawyer banker construction worker accountant',
@@ -111,15 +182,26 @@ const kits = [
   {
     title: 'Travel & Transport Avatar Kit',
     cover: 'travel.png',
+    guide: [
+      'Map a trip with a connection',
+      'Use a driver avatar for pickup and a separate contact for the next leg. Put the route and departure time beside each contact.',
+      'Duplicate the itinerary with a delayed pickup. Check that the new time stands out and each avatar still belongs to the right leg.',
+    ],
     url: 'https://www.figma.com/community/file/1719872925104249790/navii-travel-transport-avatar-kit',
     example: 'Add 24 avatars to flight schedules, trip details and boarding passes.',
     keywords: 'transportation aviation airline airport crew pilots passengers trips tourism pilot flight attendant mechanic delivery rider customer support photographer journalist writer',
   },
 ] as const;
 
+export const figmaPaths = kits.map(kitPath);
+export function figmaPage(path: string) {
+  const kit = kits.find(item => kitPath(item) === path);
+  return kit ? figmaResource(kit) : undefined;
+}
+
 const filters = ['All', 'Tools', 'Components', 'Figma', 'Templates'];
 const directoryCover = 'team-directory.png';
-export const resourceCovers = new Set([...kits.map(kit => kit.cover), directoryCover]);
+export const resourceCovers = new Set([...kits.map(kit => kit.cover), directoryCover, 'mock-users.png', 'people-picker.jpg']);
 
 const description = 'Free tools, components, Figma kits and templates for Navii avatars.';
 
@@ -129,12 +211,9 @@ export function resourcesHtml() {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Resources — Navii</title>
-<meta name="description" content="${description}">
-<link rel="canonical" href="${site}/resources">
-<meta property="og:title" content="Navii Resources">
-<meta property="og:description" content="${description}">
-<meta property="og:image" content="${site}/resources/people.png">
+${pageMeta('/resources', 'Free Figma Avatar Kits, React Components & Tools',
+  'Browse free editable Figma avatars, UI templates and React examples. Generate mock users or try a searchable people picker with Navii avatars.',
+  'people.png', 'Navii People Kit with 50 profession avatars')}
 <link rel="icon" href="/favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
 <style>
@@ -164,7 +243,12 @@ main :focus-visible { outline:3px solid var(--accent); outline-offset:4px }
 .filters a[aria-current] span { color:white; background:#ffffff30 }
 .kits { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:36px 24px; margin-top:26px }
 .kit { display:flex; flex-direction:column; border-radius:18px; text-decoration:none; color:inherit }
-.kit[hidden] { display:none }
+.kit[hidden],.kit-pair:has(.kit[hidden]) { display:none }
+.kit-pair { position:relative; display:flex; flex-direction:column }
+.kit-pair .kit { flex:1 }
+.kit-pair .kit span { align-self:flex-start }
+.details { position:absolute; right:0; bottom:0; padding:10px 0 9px 12px; font-weight:550; color:var(--muted); text-decoration:none }
+.details:hover { text-decoration:underline }
 .kit img { width:100%; height:auto; border-radius:18px }
 .sample { container-type:inline-size; display:grid; grid-template-columns:repeat(4,1fr); align-content:center; gap:3%; padding:0 5%; aspect-ratio:16/9; background:#d6f5e9; border-radius:18px }
 .picker-cover { container-type:inline-size; aspect-ratio:16/9; display:grid; place-items:center; background:#e8e2ff; border-radius:18px }
@@ -227,12 +311,13 @@ ${siteNav()}
       <p>Search and select teammates in five examples, then copy the React component.</p>
       <span>Try picker <b aria-hidden="true">→</b></span>
     </a>
-    ${kits.map(kit => `<a class="kit" href="${kit.url}" data-resource="${kit.cover.slice(0, -4)}" data-types="figma${'category' in kit ? ' ' + kit.category : ''}" data-keywords="${kit.keywords} svg editable kits">
+    ${kits.map(kit => `<div class="kit-pair"><a class="kit" href="${kit.url}" data-resource="${kit.cover.slice(0, -4)}" data-types="figma${'category' in kit ? ' ' + kit.category : ''}" data-keywords="${kit.keywords} svg editable kits">
       <img src="/resources/${kit.cover}" alt="" width="1920" height="1080">
       <h2>${kit.title}</h2>
       <p>${kit.example}</p>
       <span>Open in Figma <b aria-hidden="true">↗</b></span>
-    </a>`).join('')}
+    </a>
+    <a class="details" href="${kitPath(kit)}" aria-label="Details for ${kit.title}">Details</a></div>`).join('')}
     <article class="kit template" data-types="templates" data-keywords="nextjs starter vercel supabase react source code fern studio profiles employees staff">
       <img src="/resources/${directoryCover}" alt="" width="1440" height="920">
       <h2>Team Directory Template</h2>

@@ -1,4 +1,5 @@
 import { laravelTeamsHtml } from './laravelTeams.js';
+import { pageMeta } from './pageMeta.js';
 import { starters } from './starterGuides.js';
 import { createAvatar, type AvatarOptions } from '@usenavii/core';
 import { codeStyles, copyScript } from './codeBlock.js';
@@ -322,9 +323,7 @@ function page(title: string, description: string, body: string, demo?: Demo) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title} — Navii</title>
-<meta name="description" content="${description}">
-<link rel="canonical" href="${site}/${demo ?? title.toLowerCase()}">
+${pageMeta('/' + (demo ?? title.toLowerCase()), demo ? 'Avatar integration for ' + title : 'Avatar API ' + title, description)}
 <link rel="icon" href="/favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
 <style>

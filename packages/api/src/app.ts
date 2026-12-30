@@ -17,7 +17,7 @@ import { registry, registryFiles } from './registry.js';
 import { publicNumbers } from './numbers.js';
 import { peoplePickerHtml } from './peoplePicker.js';
 import { mockUsersHtml } from './mockUsers.js';
-import { resourcesHtml, resourceCovers } from './resources.js';
+import { resourcesHtml, resourceCovers, figmaPaths, figmaPage } from './resources.js';
 import { landingHtml } from './landing.js';
 import { builderHtml, parseBuildQuery, parseProfessionParts, parseMood, buildSpecToSvg } from './builder.js';
 import { renderCast, DEFAULT_CAST_SEEDS } from './cast.js';
@@ -223,12 +223,16 @@ export function createApp(options: AppOptions = {}) {
   app.get('/components/people-picker', c => c.html(peoplePickerHtml()));
   app.get('/tools/mock-users', c => c.html(mockUsersHtml()));
   app.get('/resources', c => c.html(resourcesHtml()));
+  app.get('/resources/figma/:slug', c => {
+    const html = figmaPage(c.req.path);
+    return html ? c.html(html) : c.text('Not found', 404);
+  });
   app.get('/resources/:cover', async c => {
     const cover = c.req.param('cover');
     if (!resourceCovers.has(cover)) return c.text('Not found', 404);
     const image = await readFile(new URL(`../public/resources/${cover}`, import.meta.url));
     return new Response(new Uint8Array(image), {
-      headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' },
+      headers: { 'Content-Type': cover.endsWith('.jpg') ? 'image/jpeg' : 'image/png', 'Cache-Control': 'public, max-age=86400' },
     });
   });
 
@@ -548,6 +552,7 @@ export function createApp(options: AppOptions = {}) {
     '/partners',
     '/integrations',
     '/resources',
+    ...figmaPaths,
     '/tools/mock-users',
     '/components/people-picker',
     '/lovable-v0',
