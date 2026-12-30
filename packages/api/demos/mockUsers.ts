@@ -19,6 +19,10 @@ let format = 'gallery';
 let rows = users(seed, Number(count.value));
 professionPicker(jobs => { roles = jobs; refresh(); });
 
+function exportFormat() {
+  return format === 'gallery' || format === 'table' ? 'json' : format;
+}
+
 function portraits() {
   gallery.replaceChildren();
   for (const person of rows) {
@@ -47,7 +51,7 @@ function render() {
   table.hidden = !showTable;
   code.hidden = showTable || showGallery;
   status.textContent = '';
-  const output = showTable || showGallery ? 'json' : format;
+  const output = exportFormat();
   byId('copy').textContent = 'Copy ' + (output === 'react' ? 'React' : output.toUpperCase());
   byId('download').textContent = 'Download ' + (output === 'react' ? 'JSX' : output.toUpperCase());
   for (const button of selectors) button.setAttribute('aria-pressed', String(button.dataset.format === format));
@@ -102,21 +106,25 @@ byId('plus').onclick = () => { count.stepUp(); refresh(); };
 byId('shuffle').onclick = () => { seed = shuffleSeed(seed, draw); refresh(); status.textContent = 'Generated ' + rows.length + ' new users'; };
 byId('copy').onclick = async () => {
   const data = serialize(rows, format);
+  const output = exportFormat();
   try {
     await navigator.clipboard.writeText(data);
+    document.dispatchEvent(new CustomEvent('navii:mock_copy', { detail: output }));
     if (data === serialize(rows, format)) status.textContent = 'Copied ' + rows.length + ' users';
   } catch {
     status.textContent = 'Clipboard unavailable. Use Download.';
   }
 };
 byId('download').onclick = () => {
-  const ext = format === 'react' ? 'jsx' : format === 'csv' ? 'csv' : 'json';
+  const output = exportFormat();
+  const ext = output === 'react' ? 'jsx' : output;
   const type = ext === 'jsx' ? 'text/plain' : ext === 'json' ? 'application/json' : 'text/csv';
   const url = URL.createObjectURL(new Blob([serialize(rows, format)], { type }));
   const link = document.createElement('a');
   link.download = 'users.' + ext;
   link.href = url;
   link.click();
+  document.dispatchEvent(new CustomEvent('navii:mock_download', { detail: output }));
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 };
 refresh();

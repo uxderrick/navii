@@ -13,7 +13,7 @@ const SITE_BASE = process.env['NAVII_SITE_BASE'] ?? 'https://navii.dev';
 const SUPPORT_EMAIL = process.env['NAVII_SUPPORT_EMAIL'] ?? 'support@navii.dev';
 const GITHUB_URL = 'https://github.com/uxderrick/navii';
 const GITHUB_ISSUES_URL = 'https://github.com/uxderrick/navii/issues';
-const LAST_UPDATED = '2026-05-25';
+const LAST_UPDATED = '2026-12-30';
 
 interface PageMeta {
   title: string;
@@ -78,7 +78,7 @@ function privacyBody(): string {
   <p>These are sent to <code>POST /license/verify</code>, forwarded to Polar's license-key validation API, and the result is cached for 24 hours in your local Figma <code>clientStorage</code>. We do not maintain a separate user database. Older versions with a Pro modal let you remove the cached license with <em>Sign out</em>.</p>
 
   <h3>Website analytics</h3>
-  <p>The public marketing site at <code>navii.dev</code> uses self-hosted Umami for aggregate page-view counts. No cross-site tracking, no fingerprinting, no third-party ad networks. The Figma plugin itself does not load any analytics.</p>
+  <p>The public marketing site at <code>navii.dev</code> uses self-hosted Umami to count page views. On Resources, the People Picker, the Mock User Generator and the Avatar Builder, we also measure campaign referrals, resource clicks, successful copies and download requests in aggregate. We record which resource or format you chose, without sending search terms, avatar settings, generated profiles or clipboard contents to Umami. No cross-site tracking, no fingerprinting, no third-party ad networks. The Figma plugin itself does not load any analytics.</p>
 </section>
 
 <section>

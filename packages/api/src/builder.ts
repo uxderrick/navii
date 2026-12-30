@@ -1,3 +1,4 @@
+import { resourceAnalytics } from './resourceAnalytics.js';
 import { codeStyles, copyButton, copyScript, highlightScript } from './codeBlock.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
 import { siteNav, siteNavStyles } from './siteNav.js';
@@ -320,8 +321,6 @@ ${siteFooterStyles}
   }
 </style>
 
-<!-- analytics (umami, self-hosted) -->
-<script defer src="https://analytics.uxderrick.com/script.js" data-website-id="9adc73e7-ce4c-454c-bd2c-663eca5c9abe"></script>
 </head>
 <body id="top">
 ${siteNav()}
@@ -451,6 +450,7 @@ ${siteNav()}
 </div>
 ${siteFooter}
 
+${resourceAnalytics}
 <script>
 ${copyScript}
 (function () {
