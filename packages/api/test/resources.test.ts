@@ -15,6 +15,9 @@ it('links the published kits to Community, with search and reuse terms', async (
   expect(html.match(/class="kit" href="https:\/\/www\.figma\.com\/community\/file\/[^"]+"/g)).toEqual([
     'class="kit" href="https://www.figma.com/community/file/1719911706263707620/navii-avatar-components"',
     'class="kit" href="https://www.figma.com/community/file/1720019647368250510/navii-people-components"',
+    'class="kit" href="https://www.figma.com/community/file/1720032207991892140/navii-collaboration-components"',
+    'class="kit" href="https://www.figma.com/community/file/1720032523506036911/navii-team-user-management"',
+    'class="kit" href="https://www.figma.com/community/file/1720032686426302640/navii-project-management"',
     'class="kit" href="https://www.figma.com/community/file/1719825594195339087/navii-people-kit-50-profession-avatars"',
     'class="kit" href="https://www.figma.com/community/file/1719832059313671009/navii-healthcare-avatar-kit"',
     'class="kit" href="https://www.figma.com/community/file/1719841311796624254/navii-education-avatar-kit"',
@@ -34,7 +37,8 @@ it('links the published kits to Community, with search and reuse terms', async (
 it('serves the full-size PNG previews and rejects unknown files', async () => {
   const html = await (await app.request('/resources')).text();
   const covers = [
-    'avatar-components', 'people-components', 'people', 'healthcare', 'education', 'fintech', 'ecommerce', 'tech',
+    'avatar-components', 'people-components', 'collaboration-components', 'team-user-management',
+    'project-management', 'people', 'healthcare', 'education', 'fintech', 'ecommerce', 'tech',
     'creatives', 'home-services', 'real-estate', 'travel',
   ];
   for (const file of covers) {
@@ -64,7 +68,7 @@ it('offers the Team Directory template with its demo, source and real preview', 
   expect([bytes.getUint32(16), bytes.getUint32(20)]).toEqual([1440, 920]);
 });
 
-it('links each category and indexes shared components once in the full catalog', async () => {
+it('links each category and indexes shared libraries and templates once in the full catalog', async () => {
   const response = await app.request('/resources?type=components');
   expect(response.status).toBe(200);
   const html = await response.text();
@@ -75,10 +79,13 @@ it('links each category and indexes shared components once in the full catalog',
   }
   const cards = [...html.matchAll(/data-types="([^"]+)"[^>]*>[\s\S]*?<h2>([^<]+)<\/h2>/g)];
   const titles = (type: string) => cards.filter(([, types]) => types?.split(' ').includes(type)).map(m => m[2]);
-  expect(cards).toHaveLength(15);
-  expect(titles('components')).toEqual(['People Picker', 'Avatar Components', 'People Components']);
+  expect(cards).toHaveLength(18);
+  expect(new Set(cards.map(card => card[2])).size).toBe(18);
+  expect(titles('components')).toEqual(['People Picker', 'Avatar Components', 'People Components', 'Collaboration Components']);
   expect(titles('tools')).toEqual(['Mock User Generator']);
-  expect(titles('templates')).toEqual(['Team Directory Template']);
-  expect(titles('figma')).toHaveLength(12);
-  expect(titles('figma')).toEqual(expect.arrayContaining(['Avatar Components', 'People Components']));
+  expect(titles('templates')).toEqual(['Team & User Management', 'Project Management', 'Team Directory Template']);
+  expect(titles('figma')).toHaveLength(15);
+  expect(titles('figma')).toEqual(expect.arrayContaining([
+    'Avatar Components', 'People Components', 'Collaboration Components', 'Team & User Management', 'Project Management',
+  ]));
 });
