@@ -26,7 +26,7 @@ const cast = [
 
 const API_BASE = process.env['NAVII_API_BASE'] ?? 'https://api.navii.dev';
 const SITE_BASE = process.env['NAVII_SITE_BASE'] ?? 'https://navii.dev';
-const OG_IMAGE = `${API_BASE}/og.png`;
+const OG_IMAGE = `${SITE_BASE}/og/home.png`;
 
 const sponsors = [
   { name: 'Sentry', href: 'https://sentry.io/', logo: '/logos/sentry.svg' },
@@ -111,7 +111,7 @@ export function landingHtml(numbers?: unknown): string {
 <meta property="og:image" content="${OG_IMAGE}" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Five Navii mascot avatars over the line 'A face for every user.'" />
+<meta property="og:image:alt" content="Five Navii mascots below the line 'A face for every user.'" />
 <meta property="og:locale" content="en_US" />
 
 <!-- Twitter -->
@@ -119,7 +119,7 @@ export function landingHtml(numbers?: unknown): string {
 <meta name="twitter:title" content="Navii | Avatar Generator and SVG Avatar API for Apps" />
 <meta name="twitter:description" content="Drop-in deterministic mascot avatars. Same seed in, same face out, every time." />
 <meta name="twitter:image" content="${OG_IMAGE}" />
-<meta name="twitter:image:alt" content="Five Navii mascot avatars over the line 'A face for every user.'" />
+<meta name="twitter:image:alt" content="Five Navii mascots below the line 'A face for every user.'" />
 
 <!-- Structured data: software application -->
 <script type="application/ld+json">${JSON.stringify({

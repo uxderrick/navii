@@ -1,3 +1,4 @@
+import { galleryCards, pageMeta } from './pageMeta.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
 import { siteTheme } from './siteTheme.js';
 import { siteNav, siteNavStyles } from './siteNav.js';
@@ -24,7 +25,7 @@ import { builderHtml, parseBuildQuery, parseProfessionParts, parseMood, buildSpe
 import { renderCast, DEFAULT_CAST_SEEDS } from './cast.js';
 import { assistantIndex, guides, guideMarkdown } from './avatarGuides.js';
 import { ogPng, ogSvg } from './og.js';
-import { docSlugs, docsHtml, isDocSlug, defaultDocSlug } from './docs.js';
+import { docCard, docSlugs, docsHtml, isDocSlug, defaultDocSlug } from './docs.js';
 import { blogIndexHtml, blogReleaseHtml, blogReleaseVersions, blogReleaseOgPng } from './blog.js';
 import { privacyHtml, supportHtml } from './legal.js';
 import { createLicenseRoutes, createLicenseValidator, type LicenseValidator } from './license.js';
@@ -218,7 +219,7 @@ export function createApp(options: AppOptions = {}) {
 
   app.get('/million', async c => {
     const html = await readFile(new URL('../public/million.html', import.meta.url), 'utf8');
-    return c.html(html);
+    return c.html(html.replace('<!-- social -->', pageMeta('/million', 'Road to a million', 'Play the Navii mascot piano and follow the avatar request count.')));
   });
   app.get('/partners', c => c.html(partnersHtml()));
   app.get('/components/people-picker', c => c.html(peoplePickerHtml()));
@@ -495,6 +496,20 @@ export function createApp(options: AppOptions = {}) {
       },
     }),
   );
+
+  app.get('/og/:filename', async c => {
+    const file = c.req.param('filename');
+    if (!file.endsWith('.png')) return c.text('Not found', 404);
+    const card = [...galleryCards.values()].find(item => item.file === file);
+    const key = file.slice(0, -4);
+    const image = card
+      ? await readFile(new URL(`../public/og/${card.file}`, import.meta.url))
+      : await ogPng(key, key.startsWith('docs-') ? docCard(key.slice(5)) : undefined);
+    if (!image) return c.text('Not found', 404);
+    return new Response(new Uint8Array(image), {
+      headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' },
+    });
+  });
 
   app.get('/og.png', async (c) => {
     try {
@@ -1051,7 +1066,7 @@ function renderGallery(seeds: string[], size: number, animated: boolean, prefix:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Navii gallery</title>
+  ${pageMeta('/gallery', 'Navii gallery', 'Explore generated mascot avatars in this Navii gallery.')}
   <style>
     ${galleryStyles(size)}
   </style>
@@ -1118,7 +1133,7 @@ function renderAccraPacksDemo(count: number, size: number, animated: boolean): s
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Accra Gallery demo</title>
+  ${pageMeta('/accra-packs', 'Accra Gallery demo', 'Explore generated mascot avatars in this Navii gallery.')}
   <style>
     ${galleryStyles(size)}
   </style>
@@ -1191,7 +1206,7 @@ function renderLagosPacksDemo(count: number, size: number, animated: boolean): s
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Lagos Danfo demo</title>
+  ${pageMeta('/lagos-packs', 'Lagos Danfo demo', 'Explore generated mascot avatars in this Navii gallery.')}
   <style>
     ${galleryStyles(size)}
   </style>
@@ -1264,7 +1279,7 @@ function renderNairobiPacksDemo(count: number, size: number, animated: boolean):
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Nairobi Matatu demo</title>
+  ${pageMeta('/nairobi-packs', 'Nairobi Matatu demo', 'Explore generated mascot avatars in this Navii gallery.')}
   <style>
     ${galleryStyles(size)}
   </style>
@@ -1344,7 +1359,7 @@ function renderCommandCenterPacksDemo(count: number, size: number, animated: boo
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Command Center demo</title>
+  ${pageMeta('/command-center-packs', 'Command Center demo', 'Explore generated mascot avatars in this Navii gallery.')}
   <style>
     ${galleryStyles(size)}
     .tabs {

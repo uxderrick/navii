@@ -1,76 +1,104 @@
-/**
- * Open Graph image composer.
- *
- * Builds a 1200×630 SVG: a 5-row × 11-column grid of seeded mascot avatars
- * with the middle row reserved for the headline. Rasterized to PNG and
- * cached in-process since the output never changes.
- */
-
-import { selectAvatar, renderAvatarInner } from '@usenavii/core';
+import { readFile } from 'node:fs/promises';
+import { createAvatar, type AvatarOptions } from '@usenavii/core';
 import { svgToPng } from './raster.js';
+import { LruCache } from './middleware/lruCache.js';
 
-const OG_WIDTH = 1200;
-const OG_HEIGHT = 630;
+type Card = { title: string; logo?: string; pack?: string; job?: string };
+export const siteCards = new Map<string, Card>([
+  ['builder', { title: 'Avatar Builder' }],
+  ['integrations', { title: 'Integrations' }],
+  ['partners', { title: 'Partners' }],
+  ['resources', { title: 'Free resources' }],
+  ['blog', { title: 'Release notes' }],
+  ['privacy', { title: 'Privacy policy', job: 'lawyer' }],
+  ['support', { title: 'Support', job: 'customer-support' }],
+  ['million', { title: 'Road to a million' }],
+  ['gallery', { title: 'Avatar gallery' }],
+  ['accra-packs', { title: 'Accra Gallery', pack: 'accra-gallery' }],
+  ['lagos-packs', { title: 'Lagos Danfo', pack: 'lagos-danfo' }],
+  ['nairobi-packs', { title: 'Nairobi Matatu', pack: 'nairobi-matatu' }],
+  ['command-center-packs', { title: 'Command Center', pack: 'command-center' }],
+  ['shadcn', { title: 'shadcn/ui', logo: 'shadcn.png' }],
+  ['lovable-v0', { title: 'Lovable and v0', logo: 'lovable-v0.svg' }],
+  ['makerkit', { title: 'MakerKit', logo: 'makerkit.png' }],
+  ['framer', { title: 'Framer', logo: 'framer.svg' }],
+  ['nextjs', { title: 'Next.js SaaS Starter', logo: 'nextjs.svg' }],
+  ['supabase', { title: 'Supabase', logo: 'supabase.svg' }],
+  ['better-auth', { title: 'Better Auth UI', logo: 'better-auth.svg' }],
+  ['nuxt-ui', { title: 'Nuxt UI', logo: 'nuxt-ui.svg' }],
+  ['filament', { title: 'Filament', logo: 'filament.svg' }],
+  ['laravel', { title: 'Laravel', logo: 'laravel.svg' }],
+  ['clerk', { title: 'Clerk', logo: 'clerk.svg' }],
+  ['appwrite', { title: 'Appwrite', logo: 'appwrite.svg' }],
+]);
 
-let cachedPng: Uint8Array | null = null;
+const cache = new LruCache<string, Uint8Array>(48);
+const washes = ['#ffe7b9', '#ccf6ec', '#e5dcff', '#ffdeea', '#dcecff'];
 
-export function ogSvg(): string {
-  const cols = 11;
-  const rows = 5;
-  const size = 100;
-  const gap = 12;
-  const totalW = cols * size + (cols - 1) * gap; // 11×100 + 10×12 = 1220
-  const totalH = rows * size + (rows - 1) * gap; // 5×100  + 4×12  = 548
-  const startX = (OG_WIDTH - totalW) / 2;        // -10 (slight bleed each side)
-  const startY = (OG_HEIGHT - totalH) / 2;       // 41
-
-  const textRow = 2; // middle row reserved for the headline (no avatars)
-
-  // Use generic `sans-serif` so resvg falls back to whatever font is
-  // available — DejaVu on the Linux runtime, Helvetica on macOS. Naming a
-  // specific family that resvg can't resolve causes text to disappear
-  // silently in the PNG raster.
-  const sans = `sans-serif`;
-
-  const tiles: string[] = [];
-  let n = 0;
-  for (let r = 0; r < rows; r++) {
-    if (r === textRow) continue;
-    for (let c = 0; c < cols; c++) {
-      const seed = `og-grid-${n++}`;
-      const spec = selectAvatar(seed);
-      const inner = renderAvatarInner(spec, { size });
-      const x = startX + c * (size + gap);
-      const y = startY + r * (size + gap);
-      tiles.push(
-        `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 100 100">${inner}</svg>`,
-      );
-    }
-  }
-
-  const textRowY = startY + textRow * (size + gap);
-  // Baseline-positioned y: offset from row center by ~0.35 × font-size so the
-  // visual cap-height centers on the row. resvg does not honor
-  // `dominant-baseline="middle"` reliably, so we tune y manually.
-  const headlineFontSize = 76;
-  const headlineY = textRowY + size / 2 + headlineFontSize * 0.34;
-
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="${OG_WIDTH}" height="${OG_HEIGHT}" viewBox="0 0 ${OG_WIDTH} ${OG_HEIGHT}">
-  <defs>
-    <radialGradient id="ogBg" cx="50%" cy="50%" r="70%">
-      <stop offset="0%" stop-color="#1c1c22" />
-      <stop offset="100%" stop-color="#0a0a0b" />
-    </radialGradient>
-  </defs>
-  <rect width="${OG_WIDTH}" height="${OG_HEIGHT}" fill="url(#ogBg)" />
-  ${tiles.join('\n  ')}
-  <text x="${OG_WIDTH / 2}" y="${headlineY}" font-family="${sans}" font-size="${headlineFontSize}" font-weight="700" fill="#f5f5f5" text-anchor="middle" letter-spacing="-2.5">A face for <tspan fill="#c084fc">every user.</tspan></text>
-</svg>`;
+function frame(content: string, color = '#fffefa') {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+    <rect width="1200" height="630" fill="${color}"/>${content}</svg>`;
 }
 
-export async function ogPng(): Promise<Uint8Array> {
-  if (cachedPng) return cachedPng;
-  cachedPng = await svgToPng(ogSvg(), OG_WIDTH);
-  return cachedPng;
+function text(value: string, x: number, y: number, size: number, color = '#211e29', align = 'start') {
+  const safe = value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  return `<text x="${x}" y="${y}" text-anchor="${align}" font-family="Arial, DejaVu Sans, sans-serif" font-size="${size}" font-weight="700" letter-spacing="${-size * .055}" fill="${color}">${safe}</text>`;
+}
+
+function mascot(seed: string, options: AvatarOptions = {}) {
+  return createAvatar(seed, { size: 400, background: 'none', ...options });
+}
+
+// Isolate each avatar's SVG gradients and masks from the rest of the card.
+function image(data: string | Buffer, x: number, y: number, size: number, type = 'svg+xml') {
+  return `<image x="${x}" y="${y}" width="${size}" height="${size}" href="data:image/${type};base64,${Buffer.from(data).toString('base64')}"/>`;
+}
+
+function brand(x: number) {
+  return `<clipPath id="brand"><circle cx="${x + 34}" cy="76" r="34"/></clipPath><g clip-path="url(#brand)">` +
+    image(createAvatar('navii', { size: 400 }), x, 42, 68) + '</g>' + text('navii', x + 79, 93, 48);
+}
+
+export function ogSvg(card: Card = { title: 'A face for every user.' }, logo?: Buffer) {
+  const cast = ['artist', 'chef', 'developer', 'pilot', 'doctor', 'musician', 'teacher', 'astronaut', 'designer', 'photographer', 'nurse'];
+  const start = [...card.title].reduce((n, c) => n + c.charCodeAt(0), 0);
+  const row = washes.map((wash, i) => {
+    const offset = i - 2;
+    const job = cast[(start + i * 3) % cast.length]!;
+    const options = card.pack ? { packs: [card.pack] } :
+      i === 2 && card.job ? { job: card.job } :
+      i === 1 || i === 4 ? {} : { job };
+    const art = i === 2 && logo
+      ? image(logo, -79, -79, 158, card.logo?.endsWith('.png') ? 'png' : 'svg+xml')
+      : image(mascot(card.title + i, options), -108, -108, 216);
+    return `<g transform="translate(${600 + offset * 218} ${402 + offset ** 2 * 13}) rotate(${offset * 7})">
+      <rect x="-114" y="-114" width="228" height="228" rx="58" stroke="white" stroke-width="9" fill="${i === 2 && logo ? '#f3f2f7' : wash}"/>${art}</g>`;
+  }).join('');
+  return frame(brand(503) + text(card.title, 600, 238, Math.min(124, 1590 / card.title.length), '#211e29', 'middle') + row);
+}
+
+export function guideSvg(title: string, seed: string, options: AvatarOptions, subtitle = 'Docs', date = '') {
+  const lines = title.split('\n');
+  const size = Math.min(date ? 53 : 100, 910 / Math.max(...lines.map(line => line.length)));
+  const heading = lines.map((line, i) => text(line, 74, 309 + (i - lines.length + 1) * 60, size)).join('');
+  return frame(brand(74) + heading + text(subtitle, 74, 405, 76, '#653be2') +
+    text(date, 74, 498, 35, '#514b62') +
+    `<g transform="translate(920 315) rotate(8)"><rect x="-201" y="-201" width="402" height="402" rx="101" fill="#c9f4e7" stroke="white" stroke-width="14"/>
+    ${image(mascot(seed, options), -190, -190, 380)}</g>`, '#f1ecff');
+}
+
+export async function ogPng(key = 'home', doc?: Card): Promise<Uint8Array | null> {
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const card = siteCards.get(key);
+  if (!doc && !card && key !== 'home') return null;
+  let logo = card?.logo ? await readFile(new URL(`../public/logos/${card.logo}`, import.meta.url)) : undefined;
+  // resvg uses luminance masks. Make the Next.js alpha mask opaque white.
+  if (logo && card?.logo === 'nextjs.svg') {
+    logo = Buffer.from(logo.toString().replace(/<mask.*?<\/mask>/s, mask => mask.replaceAll('black', 'white')));
+  }
+  const svg = doc ? guideSvg(doc.title, key, doc.job ? { job: doc.job } : {}) : ogSvg(card, logo);
+  const png = await svgToPng(svg, 1200);
+  cache.set(key, png);
+  return png;
 }
