@@ -133,6 +133,12 @@ main :focus-visible { outline:3px solid var(--accent); outline-offset:4px }
 .kit[hidden] { display:none }
 .kit img { width:100%; height:auto; border-radius:18px }
 .sample { container-type:inline-size; display:grid; grid-template-columns:repeat(4,1fr); align-content:center; gap:3%; padding:0 5%; aspect-ratio:16/9; background:#d6f5e9; border-radius:18px }
+.picker-cover { container-type:inline-size; aspect-ratio:16/9; display:grid; place-items:center; background:#e8e2ff; border-radius:18px }
+.picker-list { width:76%; background:white; color:#211e29; border-radius:4cqw; padding:2cqw; box-shadow:0 2cqw 4cqw #33188010; font-size:4cqw; font-weight:500 }
+.picker-list div { display:flex; align-items:center; gap:3cqw; padding:1.5cqw 2cqw; border-radius:2.5cqw }
+.picker-list div:first-child { background:#f1edff }
+.picker-list div:first-child::after { content:'✓'; margin-left:auto; color:#683be1 }
+.kit .picker-list img { width:10cqw; border-radius:50% }
 .sample img { background:#fffefb; border-radius:5cqw }
 .kit h2 { margin:18px 0 7px; font-size:clamp(22px,2vw,27px); letter-spacing:-.045em; line-height:1.2 }
 .kit span { margin-top:auto; padding-top:14px; padding-bottom:9px; color:var(--accent); font-weight:600 }
@@ -171,6 +177,15 @@ ${siteNav()}
       <h2>Mock User Generator</h2>
       <p>Create fictional users with matching avatars and export them as JSON, CSV or React.</p>
       <span>Open generator <b aria-hidden="true">→</b></span>
+    </a>
+    <a class="kit" href="/components/people-picker" data-keywords="react component combobox multi-select dropdown assignee mentions permissions roles team shadcn code">
+      <div class="picker-cover" aria-hidden="true"><div class="picker-list">
+        ${[['Ama Mensah','designer'],['Alex Kim','developer'],['Mina Park','artist']].map(([name,job]) =>
+          `<div><img width="128" height="128" alt="" src="/avatar/sample-${job}?job=${job}&amp;size=128&amp;fit=mascot">${name}</div>`).join('')}
+      </div></div>
+      <h2>People Picker</h2>
+      <p>Search and select teammates in five examples, then copy the React component.</p>
+      <span>Try picker <b aria-hidden="true">→</b></span>
     </a>
     ${kits.map(kit => `<a class="kit" href="${kit.url}" data-keywords="${kit.keywords} svg editable kits">
       <img src="/resources/${kit.cover}" alt="" width="1920" height="1080">
