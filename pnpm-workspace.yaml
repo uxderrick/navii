@@ -43,3 +43,8 @@ overrides:
   # js-beautify's current ranges predate the fixed glob and minimatch releases.
   'js-beautify>glob': ^14.0.6
   'js-beautify>editorconfig': ^4.0.1
+  # React Native SVG and SVGO still request selector versions that require
+  # unpatched css-what and domutils. SVGO also imports css-what directly.
+  'react-native-svg@15>css-select': ^7.0.0
+  'svgo@4>css-select': ^7.0.0
+  'svgo@4>css-what': ^8.1.0
