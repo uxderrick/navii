@@ -1,0 +1,37 @@
+.library-switch { display:flex; background:#efeff1; padding:4px; border-radius:25px; gap:2px; margin-bottom:18px }
+.library-switch .control { justify-content:center; flex:1; padding:0 10px; min-height:38px; border-radius:22px }
+.library-switch .control[aria-pressed=true] { background:white; color:var(--ink); box-shadow:0 1px 4px #171a2314 }
+.mobile-library { display:none }
+#catalogue > section.page-template { --base-height:510px }
+#catalogue .page-template .stage { height:100%; scrollbar-width:thin; padding:0; background:#f8f8fb; border-top:1px solid var(--line) }
+#catalogue .page-template .stage:not([hidden]) { display:block }
+.page-template .expand-page { flex:none; margin-left:auto; background:white; border:1px solid var(--line); border-radius:24px; min-height:42px; color:var(--ink) }
+.page-template .expand-page:hover { background:var(--bg-2) }
+.page-template .example-footer { display:flex; justify-content:space-between }
+#catalogue .page-template .heading .expand-page { box-sizing:border-box; padding:0 16px; height:44px; border-radius:24px; text-decoration:none; font-weight:550; cursor:pointer }
+#catalogue .page-template .heading .expand-page:hover { background:#eee9ff; color:#5528ca; border-color:#d9cdfb }
+#catalogue .page-template .stage > .np-page { padding:clamp(12px,3.2cqw,28px) }
+@media(max-width:800px) {
+  .mobile-library { display:block }
+  .library-switch { margin-bottom:12px }
+  .library-switch .control { min-height:42px; font-size:15px }
+  #catalogue .page-template > p { min-height:0 }
+  #catalogue .page-template .heading .expand-page { font-size:13px; padding:0 10px }
+}
+
+.page-template .example-footer a { display:inline-flex; align-items:center; gap:7px; color:var(--muted); text-decoration:none; min-height:42px; font-size:14px; font-weight:530 }
+.page-template .example-footer a:hover { color:var(--accent) }
+@media(min-width:801px) {
+
+  #catalogue > section.page-template { --base-height:clamp(300px,calc(100dvh - 340px),610px) }
+}
+@media(max-width:450px) {
+  .page-template .example-footer a { font-size:13px }
+  #catalogue .page-template .heading h2 { text-wrap:balance; overflow-wrap:anywhere }
+}
+
+.page-template .preview-size:not([hidden]) { display:grid; box-sizing:border-box; grid-template-rows:auto minmax(0,1fr); grid-template-columns:minmax(0,1fr); height:var(--height) }
+.page-template .preview-frame { height:100% }
+@media(max-width:800px) {
+  #catalogue > section.page-template[aria-label] { --base-height:clamp(430px,68svh,670px) }
+}

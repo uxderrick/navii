@@ -1,0 +1,35 @@
+.ni-card { box-sizing:border-box; width:min(100%,352px); min-width:0; padding:18px; border-radius:22px; background:white; color:#211e29; font:550 14px/1.45 Inter,system-ui,sans-serif; letter-spacing:-.015em; text-align:left; overflow-wrap:anywhere; box-shadow:0 2px 5px #2315480a,0 10px 32px #2315480a }
+.ni-card[data-compact=true] { max-width:298px; padding:12px; border-radius:16px }
+.ni-card strong { font-size:16px; letter-spacing:-.035em }
+.ni-card small { display:block; font:400 12px/1.5 Inter,system-ui,sans-serif; color:#656274 }
+.ni-card button,.ni-card li,.ni-title,.ni-row,.ni-field { display:flex; gap:10px; align-items:center }
+.ni-row { min-width:0; flex:1 }
+.ni-card button { padding:0 10px; min-height:42px; background:none; border:none; border-radius:12px; text-align:left; color:inherit; font:inherit; cursor:pointer }
+.ni-card button:hover { background:#f5f4f9 }
+.ni-card button[aria-pressed=true] { background:#efe9ff; color:#5127bf }
+.ni-card :focus-visible { outline:2px solid #683be1; outline-offset:-2px }
+.ni-card .ni-action { padding:0 16px; justify-content:center; border-radius:24px; background:#211e29; color:white }
+.ni-card .ni-action:hover { background:#5127bf }
+.ni-profile { max-width:276px; text-align:center }
+.ni-profile .ni-row { flex-direction:column; font-size:20px; letter-spacing:-.04em }
+.ni-profile[data-compact=true] .ni-row { flex-direction:row; text-align:left; font-size:16px }
+.ni-profile button { width:100%; margin-top:16px }
+.ni-accounts { margin-top:10px; max-height:192px; overflow:auto; scrollbar-width:thin }
+.ni-accounts button { width:100%; min-height:64px }
+.ni-card[data-compact=true] .ni-accounts { max-height:156px }
+.ni-card[data-compact=true] .ni-accounts button { min-height:52px }
+.ni-presence { margin-top:16px; display:grid; gap:6px; grid-template-columns:1fr 1fr }
+.ni-presence button { background:#f8f7fb; font-size:13px; gap:6px }
+.ni-presence button[aria-pressed=true] { box-shadow:inset 0 0 0 1px #956bee }
+.ni-presence button span { width:10px; height:10px; border-radius:50% }
+.ni-card[data-compact=true] .ni-presence { margin-top:8px; gap:3px }
+.ni-card[data-compact=true] .ni-presence button { min-height:36px }
+.ni-title strong { flex:1 }
+.ni-title .nv-face + .nv-face { margin-left:-18px }
+.ni-field { margin-top:14px; gap:6px }
+.ni-field input { min-width:0; flex:1; background:#f5f4f8; color:inherit; font:400 16px system-ui; padding:0 12px; min-height:42px; border:0; border-radius:12px }
+.ni-field input::placeholder { font-size:13px }
+.ni-card [role=alert] { color:#b12d49; margin-top:8px }
+.ni-card ul { list-style:none; padding:0; margin:8px 0 0; max-height:126px; overflow:auto }
+.ni-card li { justify-content:space-between; font-size:13px }
+.ni-card li button { font-size:20px; min-width:40px; justify-content:center }

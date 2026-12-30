@@ -1,0 +1,39 @@
+.nc-booking { color:#141827 }
+.ncb-layout { display:grid; grid-template-columns:minmax(0,1fr) clamp(320px,34cqw,390px); align-items:start; gap:clamp(18px,3cqw,38px) }
+.ncb-heading,.ncb-heading span,.ncb-filters,.ncb-person,.ncb-sort,.ncb-rating,.ncb-fee { display:flex; align-items:center; gap:9px }
+.ncb-heading,.ncb-sort,.ncb-fee { justify-content:space-between }
+.ncb-heading,.ncb-filters { flex-wrap:wrap }
+.ncb-heading { margin-bottom:26px }
+.ncb-heading strong { font-size:clamp(25px,4.6cqw,35px); line-height:1.15; letter-spacing:-.05em }
+.ncb-heading span,.ncb-sort,.ncb-rating,.ncb-fee { color:#525b6d; font-size:13px }
+.ncb-heading svg { color:#2563eb }
+.ncb-results button { background:white; font:inherit; font-weight:520; color:inherit; border:1px solid #e1e4ed; border-radius:10px; cursor:pointer; padding:0 14px; min-height:42px }
+.ncb-results button:disabled { cursor:default }
+.ncb-results button:is([aria-pressed=true],:hover:enabled) { border-color:#2469ef; background:#f5f9ff }
+.ncb-layout .ncb-filters button[aria-pressed=true] { color:#1359da; background:#ebf3ff }
+.ncb-sort { padding:10px 0; font-weight:500 }
+.ncb-layout .ncb-sort button { border:none; font-size:13px; color:#1657cb }
+.ncb-people { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }
+.ncb-layout .ncb-people button { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; text-align:left; padding:clamp(14px,1.8cqw,22px); border-radius:16px; letter-spacing:inherit }
+.ncb-person strong { font-size:16px; font-weight:610; letter-spacing:-.03em }
+.ncb-person i { font-style:normal; width:20px; height:20px; line-height:18px; flex:none; border:1px solid #d3d9e6; border-radius:50%; margin-left:auto; text-align:center }
+.ncb-people [aria-pressed=true] i { background:#2469ef; color:white; border-color:transparent }
+.ncb-rating { gap:5px; flex-wrap:wrap }
+.ncb-rating b { color:#e79b1e; font-size:16px }
+.ncb-people small { display:block; font-size:12px; font-weight:430; color:#626977 }
+.ncb-fee { border-top:1px solid #e4e9f0; padding-top:14px }
+.ncb-fee strong { color:#161b27; font-size:15px }
+@container (max-width:860px) {
+  .ncb-layout { grid-template-columns:minmax(0,1fr) }
+  .ncb-layout .ncb-filters button { padding:0 9px; font-size:13px }
+}
+@container (max-width:510px) {
+  .ncb-people,.ncb-filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+  .ncb-layout .ncb-people button { padding:11px; gap:6px }
+  .ncb-person { flex-direction:column; align-items:start; position:relative; gap:4px }
+  .ncb-person strong { font-size:14px }
+  .ncb-person i { position:absolute; top:0; right:0 }
+  .ncb-rating small:last-child { display:none }
+  .ncb-rating small { font-size:10px }
+  .ncb-fee { display:grid; gap:2px; padding-top:6px; font-size:12px }
+}

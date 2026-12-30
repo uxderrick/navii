@@ -1,0 +1,27 @@
+.ns-card { box-sizing:border-box; width:min(100%,352px); min-width:0; padding:18px; border-radius:22px; background:white; color:#211e29; font:550 14px/1.4 Inter,system-ui,sans-serif; letter-spacing:-.015em; text-align:left; overflow-wrap:anywhere; box-shadow:0 2px 5px #2315480a,0 10px 32px #2315480a }
+.ns-card[data-compact=true] { max-width:296px; padding:12px; border-radius:16px }
+.ns-card small { display:block; font:400 12px/1.5 Inter,system-ui,sans-serif; color:#656274 }
+.ns-card button,.ns-contact,.ns-line { display:flex; align-items:center; gap:9px; min-width:0 }
+.ns-card > .ns-contact { margin:0 6px 12px }
+.ns-card button { box-sizing:border-box; width:100%; min-height:46px; justify-content:space-between; padding:6px 10px; border:0; border-radius:12px; color:inherit; background:none; font:inherit; text-align:left; cursor:pointer; overflow-wrap:anywhere }
+.ns-card button:hover { background:#f7f6fa }
+.ns-card :focus-visible { outline:2px solid #683be1; outline-offset:-2px }
+.ns-card button[aria-pressed=true] { background:#efe9ff; color:#5127bf }
+.ns-card input,.ns-card textarea { display:block; box-sizing:border-box; width:100%; min-height:42px; padding:10px; border:0; border-radius:12px; font:400 16px/1.4 system-ui; background:#f6f5f9; color:inherit; resize:vertical }
+.ns-card input::placeholder,.ns-card textarea::placeholder { font-size:14px }
+.ns-card .ns-mention { margin-top:4px; width:auto; color:#5127bf; min-height:40px }
+.ns-line { flex-wrap:wrap; margin-bottom:5px; gap:4px }
+.ns-line button { display:block; width:auto; max-width:100%; min-height:38px; border-radius:22px; background:#f6f5f9; font-size:13px }
+.ns-line button:first-child { min-width:44px; text-align:center }
+.ns-results { margin-top:6px; max-height:112px; overflow:auto; scrollbar-width:thin }
+.ns-results > small { padding:10px }
+.ns-card[data-compact=true] .ns-results { max-height:86px }
+.ns-card .ns-role { margin-top:5px; border:1px solid #e8e6ed }
+.ns-role[aria-pressed=true] { border-color:#885ef0 }
+.ns-role > span:last-child,.ns-card [role=switch] span { box-sizing:border-box; flex:none; width:18px; height:18px; border-radius:20px; background:white; border:1px solid #bfbcca }
+.ns-role[aria-pressed=true] > span:last-child { border:5px solid #6434de }
+.ns-card [role=switch] span { width:38px; height:22px; background:#bfbcca; border:0; padding:3px }
+.ns-card [role=switch] span::before { content:''; display:block; width:16px; height:16px; background:white; border-radius:50% }
+.ns-card [aria-checked=true] span { background:#6434de }
+.ns-card [aria-checked=true] span::before { margin-left:auto }
+.ns-card[data-compact=true] button[role=switch],.ns-card[data-compact=true] .ns-role { min-height:40px }

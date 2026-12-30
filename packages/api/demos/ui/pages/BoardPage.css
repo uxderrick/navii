@@ -1,0 +1,78 @@
+.nboard-board { color:#171920; --blue:#165de5; --line:#e5e6ec }
+.nboard-primary,.nboard-tools button,.nboard-tabs button,.nboard-card,.nboard-label button,.nboard-options button { cursor:pointer; background:white; border:1px solid var(--line); color:inherit; border-radius:9px; font:520 14px/1.4 Inter,system-ui,sans-serif; letter-spacing:inherit; padding:10px 13px }
+.nboard-heading,.nboard-tabs,.nboard-tabs button,.nboard-tools,.nboard-label,.nboard-line,.nboard-tags,.nboard-options { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+.nboard-heading strong { font-size:clamp(21px,5cqw,32px); letter-spacing:-.05em }
+.nboard-board .nv-group { margin-left:10px }
+.nboard-board .nv-group > :is(.nv-face,.nv-more) { max-width:33px; min-width:33px; min-height:33px; font-size:12px }
+.nboard-board .nboard-heading .nboard-primary,.nboard-options button.nboard-primary { margin-left:auto; color:white; background:var(--np-action); border:none }
+.nboard-tabs { margin-top:16px; border-bottom:1px solid var(--line); gap:24px }
+.nboard-board .nboard-tabs button { border:0; border-radius:0; padding:14px 2px; color:#5d6071 }
+.nboard-tabs button[aria-pressed=true] { color:var(--blue); box-shadow:0 2px var(--blue) }
+.nboard-board .nboard-tools { margin:20px 0; color:#636573; font-size:13px }
+.nboard-tools strong { color:#1c1e26 }
+.nboard-tools progress { accent-color:var(--blue); width:110px; height:10px; margin-right:auto }
+.nboard-tools input { flex:1; max-width:240px; min-width:110px; height:40px; border:none; border-radius:22px; font:inherit; background:#f5f5f7; padding:0 16px }
+.nboard-columns { display:grid; gap:12px; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:stretch }
+.nboard-column { background:#f6f6f8; border-radius:15px; padding:7px 10px 12px }
+.nboard-label { padding:0 4px; font-weight:600; gap:7px }
+.nboard-label i { width:8px; height:8px; border-radius:50% }
+.nboard-label span { color:#70717d; font-size:13px }
+.nboard-label button { margin-left:auto; font-size:20px; border:none; background:none; padding:4px 8px }
+.nboard-column .nboard-card { display:grid; text-align:left; width:100%; gap:8px; padding:13px; border-radius:12px; margin-top:9px; box-shadow:0 1px 3px #14173308; cursor:grab }
+.nboard-line,.nboard-tags { color:#626570; font-size:12px; gap:6px }
+.nboard-line:first-child { justify-content:space-between }
+.nboard-tags span { border-radius:5px; padding:2px 6px; background:#e8efff; color:#194fad }
+.nboard-tags [data-level="1"] { background:#fff0d9; color:#945400 }
+.nboard-tags [data-level="2"] { background:#ffe5ed; color:#b2134d }
+.nboard-tags [data-level="3"] { background:#dbf8ed; color:#047252 }
+.nboard-card strong { font-size:15px; font-weight:600; margin:0 0 7px }
+.nboard-column .nboard-card:hover { border-color:#a2c6ff; box-shadow:0 3px 12px #205ce711 }
+.nboard-columns[data-list=true] { grid-template-columns:1fr }
+.nboard-columns[data-list=true] .nboard-card { grid-template-columns:125px minmax(0,1fr) 150px 88px; align-items:center }
+.nboard-columns[data-list=true] .nboard-card strong { order:1; margin:0 }
+.nboard-columns[data-list=true] .nboard-card .nboard-tags { order:2 }
+.nboard-columns[data-list=true] .nboard-card .nboard-line:last-child { order:3 }
+.nboard-board dialog { max-height:90dvh; width:min(460px,94vw); border:none; border-radius:20px; margin:auto; color:inherit; padding:22px }
+.nboard-board dialog::backdrop { background:#12193060 }
+.nboard-board form,.nboard-board form label { display:grid; gap:15px; font-weight:560 }
+.nboard-board form strong { font-size:22px; letter-spacing:-.04em }
+.nboard-board form label { gap:6px }
+.nboard-board form input { width:100%; min-width:0; border:1px solid var(--line); padding:10px; border-radius:9px; font:400 16px Inter,system-ui,sans-serif }
+.nboard-options { margin:6px 0; gap:6px }
+.nboard-options button:has(.nv-face) { padding:5px }
+.nboard-options button[aria-pressed=true],.nboard-tools button[aria-pressed=true],.nboard-label button:hover { background:#e6efff; color:var(--blue); border-color:#8fb9ff }
+.nboard-options button:disabled { opacity:.55; cursor:default }
+@container (min-width:760px) and (max-width:910px) {
+  .nboard-columns { gap:8px }
+  .nboard-column { padding:6px 7px 10px }
+  .nboard-column .nboard-card { padding:10px }
+  .nboard-label { font-size:13px; gap:5px; padding:0 2px }
+  .nboard-label button { padding-inline:6px }
+  .nboard-card strong { font-size:14px }
+}
+@container(max-width:759px) {
+  .nboard-columns { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@container(max-width:680px) {
+  .nboard-board .nv-group { display:none }
+  .nboard-columns[data-list=true] .nboard-card { grid-template-columns:1fr auto; gap:8px }
+  .nboard-columns[data-list=true] .nboard-card .nboard-line:first-child { justify-content:flex-start }
+  .nboard-columns[data-list=true] .nboard-card strong { grid-column:1/-1; grid-row:2 }
+  .nboard-columns[data-list=true] .nboard-card .nboard-tags { grid-row:1; grid-column:2 }
+  .nboard-board .nboard-tools { display:grid; grid-template-columns:minmax(0,1fr) auto }
+  .nboard-tools progress { display:none }
+  .nboard-tools input { max-width:none; font-size:16px; min-width:0; width:100% }
+}
+@container(max-width:450px) {
+  .nboard-columns { grid-template-columns:1fr }
+  .nboard-board .nboard-heading .nboard-primary { font-size:12px; padding:11px 8px }
+  .nboard-columns[data-list=true] .nboard-card .nboard-line:last-child { display:none }
+  .nboard-column .nboard-label button { min-height:42px }
+}
+.nboard-stages { display:none }
+@container(max-width:450px) {
+  .nboard-stages { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; margin:0 0 12px; background:#f5f6f9; padding:3px; border-radius:11px }
+  .nboard-stages button { cursor:pointer; padding:0 5px; min-height:42px; background:none; border:0; border-radius:9px; color:#626573; font:550 clamp(11px,3.8cqw,14px) Inter,system-ui,sans-serif; letter-spacing:inherit; flex:1 0 auto }
+  .nboard-stages button[aria-pressed=true] { background:white; box-shadow:0 1px 4px #1821381a; color:var(--blue) }
+  .nboard-column[data-hidden=true] { display:none }
+}

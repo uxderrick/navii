@@ -1,0 +1,42 @@
+.fern-shell { display:grid; grid-template-columns:228px minmax(0,1fr); color:#191b21; min-height:100dvh }
+.fern-sidebar { display:flex; flex-direction:column; position:sticky; top:0; box-sizing:border-box; height:100dvh; overflow:auto; background:#f8f8f9; border-right:1px solid #e9e9ed; padding:16px 13px; gap:24px }
+.fern-brand,.fern-sidebar button,.fern-header,.fern-links :is(a,button),.fern-header button,.fern-dialog button[aria-label=Close] { display:flex; align-items:center; gap:10px }
+.fern-brand { font-size:17px; font-weight:650; letter-spacing:-.04em; padding:3px 6px }
+.fern-brand b { color:white; background:linear-gradient(#4086ff,#115af2); box-shadow:0 1px 2px #1244a514,inset 0 1px 2px #ffffff40 }
+.fern-brand b { display:grid; place-items:center; width:32px; height:32px; border-radius:10px }
+.fern-sidebar button,.fern-links :is(button,a),.fern-header button,.fern-dialog button[aria-label=Close] { font:inherit; color:inherit; background:transparent; border:none; border-radius:9px; padding:0 12px; min-height:40px; cursor:pointer; text-decoration:none; letter-spacing:inherit }
+.fern-sidebar .fern-search { background:#eaeaec; color:#575962; font-size:13px; min-height:36px; border-radius:20px; gap:6px }
+.fern-search kbd,.fern-links a span { margin-left:auto; font:inherit; font-size:12px }
+.fern-links { display:grid; gap:3px }
+.fern-links strong { margin:28px 12px 8px; font-size:12px; color:#696972; font-weight:520 }
+.fern-links :is(button,a) { text-align:left; min-height:42px; gap:11px }
+.fern-links button:has(.nv-face) { padding:4px 8px }
+.fern-links [aria-current=page] { color:white; background:linear-gradient(#4086ff,#115af2) }
+.fern-links a:not([aria-current]):hover,.fern-sidebar button:hover,.fern-links button:hover,.fern-header button:hover { background:#e8e9ee }
+.fern-sidebar .fern-account { margin-top:auto; text-align:left; padding:9px 4px; gap:8px; border-top:1px solid #e7e7ec; padding-top:14px }
+.fern-account svg:last-child { margin-left:auto }
+.fern-account small,.fern-links small { display:block; font-size:12px; color:#686973; font-weight:450 }
+.fern-main { width:100%; max-width:1380px; box-sizing:border-box; margin:0 auto; align-self:start; padding:18px clamp(20px,3vw,50px) 56px }
+.fern-header > a { display:flex }
+.fern-header { color:#686972; font-size:13px; margin-bottom:32px }
+.fern-header strong { font-weight:550; color:#1a1a1c; margin-right:auto }
+.fern-header > svg { width:14px }
+.fern-header button,.fern-dialog button[aria-label=Close] { width:36px; min-height:36px; padding:0; justify-content:center; border:1px solid #e4e5ea; color:#18191d; position:relative }
+.fern-header button[data-unread=true]::after { content:""; position:absolute; top:2px; right:2px; border:2px solid white; border-radius:50%; width:7px; height:7px; background:#286aff }
+.fern-header button:first-child { display:none }
+.fern-dialog { width:min(380px,92vw); padding:0; max-height:80dvh; border:0; color:inherit; border-radius:17px; box-shadow:0 16px 80px #15213c36 }
+.fern-dialog::backdrop { background:#10111744 }
+.fern-dialog > div { padding:14px }
+.fern-dialog button[aria-label=Close] { position:absolute; right:14px; top:14px; z-index:1 }
+.fern-dialog .fern-brand { margin-bottom:12px }
+.fern-dialog input { font:inherit; border:none; width:calc(100% - 46px); padding:10px; margin-bottom:10px }
+.fern-dialog :is(.ni-card,.nv-social) { width:100%; box-shadow:none; padding:12px }
+.fern-dialog .nv-unread { margin-right:34px }
+@media(max-width:900px) {
+  .fern-shell { grid-template-columns:minmax(0,1fr) }
+  .fern-sidebar { display:none }
+  .fern-main { padding:12px 16px 36px }
+  .fern-header { gap:6px; margin-bottom:22px }
+  .fern-header button:first-child { display:flex; border:none; margin-left:-8px; width:44px; min-height:44px }
+  .fern-header > span:first-of-type,.fern-header > span:first-of-type + svg { display:none }
+}

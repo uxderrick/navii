@@ -1,0 +1,36 @@
+.nc-property { color:#122437 }
+.ncp-heading,.ncp-title,.ncp-images > div,.ncp-list button { display:flex; align-items:center; gap:10px }
+.ncp-heading,.ncp-title { justify-content:space-between; flex-wrap:wrap }
+.ncp-heading { margin-bottom:22px }
+.ncp-heading strong { font-size:clamp(28px,4cqw,36px); letter-spacing:-.055em }
+.ncp-heading span,.ncp-info,.nc-property small { color:#606a77; font-weight:460 }
+.ncp-layout { display:grid; grid-template-columns:minmax(0,1fr) clamp(320px,35cqw,390px); gap:clamp(18px,3cqw,38px); align-items:start }
+.ncp-images { position:relative }
+.ncp-images svg { display:block; border-radius:18px; width:100% }
+.ncp-images > div { position:absolute; right:12px; top:12px; padding:4px; border-radius:11px; background:white; gap:2px; box-shadow:0 3px 8px #161b2914 }
+.ncp-images button,.ncp-list button { border:none; cursor:pointer; min-height:38px; border-radius:8px; padding:0 12px; background:white; color:inherit; font:inherit; font-weight:550; letter-spacing:inherit; font-size:13px }
+.ncp-images button[aria-pressed=true] { color:white; background:#18293b }
+.ncp-title { margin:18px 0 3px; font-size:19px; font-weight:640; letter-spacing:-.04em }
+.ncp-title strong { font-size:26px; line-height:1.2 }
+.ncp-title small { font-size:14px; letter-spacing:-.015em }
+.ncp-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:22px }
+.ncp-list button { padding:7px; text-align:left; border:1px solid #dfe5ec; border-radius:13px }
+.ncp-list button:hover:enabled,.ncp-images button:hover { box-shadow:inset 0 0 0 1px #3976f5 }
+.ncp-list button[aria-pressed=true] { background:#f3f8ff; border-color:#3976f5 }
+.ncp-list button:disabled { cursor:default }
+.ncp-list svg { width:38%; border-radius:7px; aspect-ratio:1.2; flex:none }
+.ncp-list small { display:block; font-size:12px }
+@container (max-width:1000px) {
+  .ncp-list button { display:block }
+  .ncp-list svg { display:block; width:100%; aspect-ratio:auto; margin-bottom:6px }
+}
+@container (max-width:790px) { .ncp-layout { grid-template-columns:minmax(0,1fr) } }
+@container (max-width:460px) {
+  .ncp-list { gap:5px }
+  .ncp-list button { font-size:12px; padding:5px }
+  .ncp-list small { display:none }
+  .ncp-images > div { position:static; margin-bottom:10px; border:1px solid #e5e9ec; box-shadow:none }
+  .ncp-images { display:flex; flex-direction:column-reverse }
+  .ncp-images button { flex:1 }
+  .ncp-title { display:grid; gap:4px }
+}

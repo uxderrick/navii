@@ -1,0 +1,66 @@
+.nt-roster { border:1px solid var(--team-line); border-radius:15px; font-size:13px }
+.nt-roster :is(button,label,.nt-person,.nt-auth,.nt-last,.nt-tools) { display:flex; gap:6px; align-items:center }
+.nt-roster button { font:inherit; letter-spacing:inherit; font-weight:500; background:white; color:inherit; border:1px solid var(--team-line); border-radius:8px; padding:0 11px; min-height:36px; cursor:pointer; box-shadow:0 1px 2px #00000005 }
+.nt-roster button:hover,.nt-menu button[aria-expanded=true] { background:#f5f7fb; border-color:#c4cad6 }
+.nt-roster .nt-tools { padding:16px; gap:10px }
+.nt-tools strong { margin-right:auto; font-size:16px; letter-spacing:-.03em; font-weight:610 }
+.nt-tools label { color:#686971; background:#f4f4f6; border-radius:20px; padding:0 12px; width:clamp(150px,21cqw,240px) }
+.nt-tools input { border:none; width:100%; min-width:0; font:inherit; background:transparent; height:37px; color:inherit }
+.nt-menu { position:relative; width:fit-content; max-width:100% }
+.nt-menu > div { position:absolute; top:calc(100% + 4px); z-index:3; width:max-content; min-width:120px; padding:5px; background:white; box-shadow:0 6px 22px #0f18301c; border:1px solid var(--team-line); border-radius:12px; max-height:225px; overflow:auto }
+.nt-menu > div button { width:100%; border:0; box-shadow:none }
+.nt-menu [aria-pressed=true] { background:#edf3ff; color:var(--team-accent) }
+.nt-labels,.np-team-row { display:grid; grid-template-columns:24px minmax(195px,1.65fr) 1fr 1fr 1fr 1fr 34px; align-items:center; gap:12px; padding:11px 16px }
+.nt-labels { background:#f7f7f9; color:#60616a; font-weight:500; padding-block:0; min-height:40px }
+.nt-labels button { background:transparent; border:none; box-shadow:none; padding:0; width:max-content }
+.nt-roster input[type=checkbox] { height:24px; width:24px; margin:0; cursor:pointer; accent-color:#236aff }
+.nt-roster input[type=checkbox]:not(:checked):not(:indeterminate) { appearance:none; background:white; border:1px solid #808694; border-radius:6px }
+.nt-roster ul { list-style:none; padding:0; margin:0 }
+.nt-roster li { border-top:1px solid #eeeef1 }
+.nt-roster li:last-child { border-radius:0 0 15px 15px }
+.nt-roster li[data-selected=true] { background:#f4f8ff }
+.nt-roster li:nth-last-child(-n+2) .nt-menu > div { top:auto; bottom:calc(100% + 4px) }
+.nt-roster li[role=status] { display:grid; justify-items:center; padding:48px 12px; gap:12px }
+.nt-roster .nt-person { font-size:14px; font-weight:550; gap:10px }
+.nt-person small { display:block; color:#646570; font-size:12px; font-weight:430; margin-top:1px }
+.nt-roster .np-team-row > button { padding:0; justify-content:center; min-height:32px }
+.nt-dept span { padding:4px 7px; border-radius:5px; background:#e9f6ed; color:#126243; font-size:12px; font-weight:530 }
+.nt-dept [data-team=Design] { background:#f4e6ff; color:#8a25bf }
+.nt-dept [data-team=Engineering] { background:#e6efff; color:#1554ce }
+.nt-dept [data-team=Marketing] { background:#fff1cc; color:#814f05 }
+.nt-dept [data-team=Product] { background:#d7f7fb; color:#09697c }
+.nt-dept [data-team=Support] { background:#ffe6ea; color:#af254b }
+.np-team-row .nt-last::before { content:""; background:#d7d8de; border-radius:50%; width:7px; height:7px }
+.nt-last[data-online=true]::before { background:#009768 }
+.nt-auth svg { color:#a0a1ac }
+.nt-auth[data-enabled=true] svg { color:#05885f }
+@container (max-width:880px) {
+  .nt-roster .nt-auth { display:none }
+  .nt-labels,.np-team-row { grid-template-columns:24px minmax(195px,1.6fr) 1fr 1fr 1fr 34px }
+}
+@container (max-width:680px) {
+  .nt-roster .nt-last,.nt-roster .nt-dept,.nt-tools:not(:has(> button)) strong { display:none }
+  .nt-labels,.np-team-row { grid-template-columns:24px minmax(0,1fr) 94px 40px; padding-inline:12px; gap:8px }
+  .nt-roster .nt-tools { flex-wrap:wrap; padding:12px }
+  .nt-tools label { flex:1; min-width:155px }
+  .nt-tools input { font-size:16px; height:42px }
+  .nt-roster button,.nt-roster .np-team-row > button { min-height:42px }
+  .nt-tools strong { font-size:13px }
+}
+@container (max-width:460px) {
+  .nt-tools label { order:-1; flex-basis:100% }
+  .nt-tools .nt-menu:nth-last-child(2) > div { right:0 }
+  .nt-roster .nt-tools { gap:6px }
+  .nt-tools button { padding:0 7px; font-size:12px }
+  .nt-labels,.np-team-row { grid-template-columns:24px minmax(0,1fr) 42px; gap:4px 8px; padding-inline:10px }
+  .nt-labels span { display:none }
+  .nt-person small { font-size:11px }
+  .np-team-row .nt-menu { grid-column:2; grid-row:2; margin-left:46px }
+  .np-team-row > button { grid-column:3; grid-row:1 }
+  .np-team-row .nt-menu > button { min-height:36px; padding-inline:8px; font-size:12px }
+  .np-team-row .nt-dept { display:block; grid-column:2/-1; grid-row:2; margin-left:136px; pointer-events:none }
+  .np-team-row .nt-dept span { display:inline-block; max-width:100%; font-size:11px; padding:3px 5px }
+}
+@container (max-width:295px) {
+  .np-team-row .nt-dept { display:none }
+}

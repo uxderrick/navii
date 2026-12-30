@@ -4,6 +4,7 @@ export function siteNav(docs = false): string {
   const explore = `<a href="/packs">Packs</a>
     <a href="/professions">Professions</a>
     <a href="/integrations">Integrations</a>
+    <a href="/ui">Navii UI</a>
     <a href="/resources">Resources</a>`;
   const links = (mobile: boolean) => `
     <a href="/docs/quickstart">Docs</a>

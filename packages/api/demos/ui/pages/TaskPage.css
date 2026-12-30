@@ -1,0 +1,43 @@
+.nft-task { color:#181a20; --nft-blue:#165ff0; --nft-line:#e5e6ea }
+.nft-top,.nft-meta > div:not(.nchoose),.nft-meta span,.nft-block label,.nft-block .nft-file { display:flex; align-items:center; gap:10px }
+.nft-top { color:#646875; font-size:13px; border-bottom:1px solid var(--nft-line); padding-bottom:20px; flex-wrap:wrap }
+.nft-top span { color:#b9bbc6 }
+.nft-top button,.nft-task .nchoose > button:enabled { font:550 14px Inter,system-ui,sans-serif; letter-spacing:-.02em; border:0; padding:12px 16px; border-radius:9px; background:var(--np-action); color:white; cursor:pointer; margin-left:auto }
+.nft-top button[aria-pressed=true] { background:#e4f7ef; color:#006847 }
+.nft-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(285px,32%); gap:0 clamp(26px,6cqw,88px); margin-top:28px; align-items:start }
+.nft-summary strong { font-size:clamp(25px,4.4cqw,36px); line-height:1.18; letter-spacing:-.055em }
+.nft-task p { line-height:1.65; color:#565c68; font-weight:430; margin:14px 0 0; font-size:15px }
+.nft-meta { grid-column:2; grid-row:1/3; padding:20px; border-radius:16px; border:1px solid var(--nft-line) }
+.nft-meta > strong,.nft-block > strong { display:block; font-size:17px; font-weight:630; letter-spacing:-.035em; margin-bottom:12px }
+.nft-meta > div:not(.nchoose) { display:grid; grid-template-columns:84px 1fr; min-height:44px; color:#656976; font-size:13px }
+.nft-meta span { color:#20212b; font-weight:520 }
+.nft-meta b,.nft-block > strong span { padding:4px 8px; background:#ffe6ed; color:#b71e49; font-size:12px; font-weight:550; border-radius:6px; justify-self:start }
+.nft-meta b[data-done=false] { background:#f3e9ff; color:#7a29bf }
+.nft-meta b[data-done=true] { background:#dcf9ee; color:#006847 }
+.nft-meta > strong:nth-of-type(2) { margin-top:14px; padding-top:20px; border-top:1px solid var(--nft-line) }
+.nft-meta .nchoose { width:100%; padding:0 }
+.nft-task .nchoose > button { border-radius:9px }
+.nft-block { margin-top:28px }
+.nft-block > strong span { background:#f3f4f7; color:#575d6b; margin-left:6px; letter-spacing:0 }
+.nft-block progress { width:100%; display:block; height:12px; accent-color:var(--nft-blue); margin-bottom:8px }
+.nft-block label { cursor:pointer; min-height:36px }
+.nft-block input[type=checkbox] { margin:0; width:17px; height:17px; accent-color:var(--nft-blue) }
+.nft-block label:has(:checked) { color:#656875; text-decoration:line-through }
+.nft-block .nft-file { width:100%; border:1px solid var(--nft-line); padding:11px; margin-block:6px; background:white; border-radius:11px; font:inherit; color:inherit; cursor:pointer }
+.nft-file span { padding:7px; border-radius:7px; color:#2057bd; background:#e4efff; font-size:11px; font-weight:620 }
+.nft-file small { color:var(--nft-blue); margin-left:auto }
+.nft-block .nft-add { position:relative; width:fit-content; overflow:hidden; color:var(--nft-blue); font-size:13px; font-weight:560 }
+.nft-add:focus-within { outline:2px solid var(--nft-blue) }
+.nft-add input { position:absolute; inset:0; width:100%; opacity:0; cursor:pointer }
+.nft-block .nv-social { width:100%; border:none; box-shadow:none; padding:0 }
+.nft-block .nv-note { padding:9px 0 }
+.nft-block .nv-social form button:enabled { background:var(--nft-blue) }
+@container(max-width:690px) {
+  .nft-layout { grid-template-columns:1fr }
+  .nft-meta { grid-column:auto; grid-row:auto; margin-top:20px; padding:14px }
+  .nft-top button { font-size:13px; padding:11px }
+  .nft-block label { min-height:42px }
+}
+@container(max-width:330px) {
+  .nft-top button { width:100% }
+}

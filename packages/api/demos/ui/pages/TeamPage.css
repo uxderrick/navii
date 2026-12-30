@@ -1,0 +1,49 @@
+.np-page.np-team { --team-accent:#155ef2; --team-line:#e5e6ea; color:#18191d }
+.np-team :focus-visible { outline-color:var(--team-accent) }
+.np-team-head,.np-team-tabs,.np-team-actions { display:flex; align-items:center; gap:10px }
+.np-team-head { justify-content:space-between }
+.np-team-head strong { font-size:clamp(22px,5.2cqw,32px); font-weight:660; letter-spacing:-.05em; line-height:1.2 }
+.np-team :is(.np-team-head,.np-team-tabs,.np-team-actions) button { display:inline-flex; align-items:center; justify-content:center; border:none; background:transparent; color:#595c67; min-height:40px; padding:0 13px; font:530 14px/1.3 Inter,system-ui,sans-serif; letter-spacing:-.018em; cursor:pointer }
+.np-team button.np-team-primary { background:var(--np-action); color:white; border-radius:9px; box-shadow:inset 0 1px 2px #ffffff40,0 1px 2px #184eb626 }
+.np-team-primary span { margin-left:4px }
+.np-team button.np-team-primary:hover { background:#104ed1 }
+.np-team button.np-team-primary:focus-visible { outline-color:white; outline-offset:-4px }
+.np-team .np-team-actions button:disabled { color:#75717f; background:#efeff3; box-shadow:none; cursor:default }
+.np-team-tabs { gap:clamp(10px,2.5cqw,30px); margin:14px 0 22px; border-bottom:1px solid var(--team-line) }
+.np-team .np-team-tabs button { padding:0 2px; min-height:48px }
+.np-team-tabs span { margin-left:4px }
+.np-team-tabs svg,.np-team-primary svg { margin-right:7px }
+.np-team .np-team-tabs button:is(:hover,[aria-pressed=true]) { color:var(--team-accent) }
+.np-team-tabs [aria-pressed=true] { box-shadow:0 2px var(--team-accent) }
+.np-team .nt-insights { margin-bottom:24px }
+.nt-permissions { width:100%; border-collapse:separate; border-spacing:0; border:1px solid var(--team-line); border-radius:14px; font-size:clamp(11px,2cqw,14px) }
+.nt-permissions :is(th,td) { padding:16px clamp(3px,2cqw,18px); text-align:center; font-weight:520 }
+.nt-permissions tbody :is(th,td) { border-top:1px solid var(--team-line) }
+.nt-permissions th:first-child { text-align:left }
+.nt-permissions td[aria-label=Allowed] { color:#007f54 }
+.np-team-pending .nm-card { width:100%; border:1px solid var(--team-line); box-shadow:none; padding:clamp(12px,3cqw,24px) }
+.np-team-pending .nm-list { max-height:none }
+.np-team-dialog { width:min(410px,94vw); margin:auto; padding:0; max-height:90dvh; background:white; border:none; border-radius:24px; color:inherit; box-shadow:0 20px 88px #201d292e }
+.np-team-dialog::backdrop { background:#211e2966 }
+.np-team-heading { display:block; padding:24px 24px 0; font-size:21px; letter-spacing:-.045em }
+.np-team-dialog :is(.ni-card,.nm-card) { width:100%; box-shadow:none; padding:22px 24px }
+.np-team-actions { padding:0 24px 24px; justify-content:flex-end }
+.np-team-hint { display:block; padding:0 24px 12px; color:#625e6d }
+@container (max-width:600px) {
+  .np-team-tabs span,.np-team-primary span { display:none }
+  .np-team-tabs { justify-content:space-between; gap:0; margin-bottom:16px }
+  .np-team .np-team-tabs button { font-size:13px }
+  .np-team button.np-team-primary { min-height:44px }
+  .np-team .nt-insights { margin-bottom:16px }
+}
+@container (max-width:450px) {
+  .np-team-tabs svg { display:none }
+  .np-team .np-team-tabs button { font-size:clamp(11px,3.45cqw,13px); padding:0 }
+  .np-team-dialog :is(.ni-card,.nm-card) { padding:18px }
+  .np-team-actions { padding:0 18px 18px }
+}
+@container (max-width:305px) {
+  .np-team .np-team-tabs { display:grid; grid-template-columns:1fr 1fr }
+  .np-team .np-team-tabs button { font-size:13px; min-height:40px }
+  .np-team button.np-team-primary { padding:0 8px }
+}

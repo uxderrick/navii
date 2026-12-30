@@ -1,9 +1,23 @@
 'use client';
 
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Navii } from '@usenavii/react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import './PeoplePicker.css';
+
+export const AvatarMotion = createContext(false);
+
+export function AnimatedAvatars({ enabled = true, children }: { enabled?: boolean; children: React.ReactNode }) {
+  const [motion, setMotion] = useState(false);
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setMotion(!reduced.matches);
+    sync();
+    reduced.addEventListener('change', sync);
+    return () => reduced.removeEventListener('change', sync);
+  }, []);
+  return <AvatarMotion.Provider value={enabled && motion}>{children}</AvatarMotion.Provider>;
+}
 
 export type Person = {
   id: string;
@@ -45,10 +59,11 @@ export function togglePerson(value: Selection[], person: Person, variant: Varian
 }
 
 function Face({ user }: { user: Person }) {
+  const animated = useContext(AvatarMotion);
   return <span className="pp-face" aria-hidden="true">
     <Avatar>
       {user.photo && <AvatarImage src={user.photo} alt="" />}
-      <AvatarFallback><Navii as="img" seed={user.id} size={34} {...(user.job && { job: user.job })} /></AvatarFallback>
+      <AvatarFallback><Navii as="img" animated={animated} seed={user.id} size={34} {...(user.job && { job: user.job })} /></AvatarFallback>
     </Avatar>
   </span>;
 }

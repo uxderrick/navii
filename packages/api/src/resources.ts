@@ -5,7 +5,7 @@ import { siteFooter, siteFooterStyles } from './siteFooter.js';
 import { siteNav, siteNavStyles } from './siteNav.js';
 import { siteTheme } from './siteTheme.js';
 
-const kits = [
+export const kits = [
   {
     title: 'Avatar Components',
     category: 'components',

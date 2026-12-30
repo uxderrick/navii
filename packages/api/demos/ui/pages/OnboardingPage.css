@@ -1,0 +1,57 @@
+.np-page.np-onboarding { color:#201d29; background:transparent }
+.np-onboarding-grid { margin:clamp(0px,3cqw,48px) auto; display:grid; grid-template-columns:45% minmax(0,1fr); max-width:1100px; min-height:clamp(480px,53cqw,600px); padding:14px; background:white; border-radius:28px; border:1px solid #e6e4ee }
+.np-onboarding-banner { display:flex; align-items:center; justify-content:center; flex-direction:column; padding:28px 16px 46px; border-radius:18px; text-align:center; background:#e5dcff; color:#352069 }
+.np-onboarding-people { width:100%; max-width:424px; position:relative; aspect-ratio:400/310; margin-bottom:12px }
+.np-onboarding-people > svg { position:absolute; inset:0; width:100%; height:100% }
+.np-page.np-onboarding .np-onboarding-people .nv-face { display:block; position:absolute; box-shadow:0 0 0 clamp(3px,.56cqw,6px) white,0 14px 22px #31136d14; max-width:38%; left:31%; top:22%; transform:rotate(-5deg); z-index:1 }
+.np-page.np-onboarding .np-onboarding-people .nv-face:nth-of-type(2) { left:4%; top:14%; max-width:23%; transform:rotate(-17deg) }
+.np-page.np-onboarding .np-onboarding-people .nv-face:nth-of-type(3) { left:70%; top:4%; max-width:25%; transform:rotate(12deg) }
+.np-page.np-onboarding .np-onboarding-people .nv-face:nth-of-type(4) { left:68%; top:66%; max-width:19%; transform:rotate(10deg) }
+.np-page.np-onboarding .np-onboarding-people .nv-face:nth-of-type(5) { left:22%; top:70%; max-width:17%; transform:rotate(9deg) }
+.np-onboarding-banner strong { font-size:clamp(21px,2.65cqw,32px); font-weight:650; letter-spacing:-.05em; line-height:1.18; max-width:100% }
+.np-onboarding-grid small { display:block; font:400 14px/1.5 Inter,system-ui,sans-serif; color:#665f75 }
+.np-onboarding-banner small { margin-top:8px; color:#655090 }
+.np-onboarding-flow { display:flex; flex-direction:column; justify-content:center; gap:26px; padding:clamp(26px,6cqw,76px); min-width:0 }
+.np-onboarding-progress { display:flex; align-items:center; padding:0; margin:0 0 12px; list-style:none; color:#767082; font-size:13px; font-weight:550 }
+.np-onboarding-progress li { display:flex; align-items:center; gap:6px }
+.np-onboarding-progress li + li { flex:1 }
+.np-onboarding-progress li + li::before { content:''; height:1px; flex:1; background:#e5e1ec; margin-left:6px }
+.np-onboarding-progress li span { border:1px solid #e1dcea; border-radius:50%; width:26px; height:26px; display:grid; place-items:center; font-size:12px }
+.np-onboarding-progress li[aria-current],.np-onboarding-progress li[data-done=true] { color:#592dce }
+.np-onboarding-progress li[aria-current] span { background:#6339e8; color:white; border-color:#6339e8 }
+.np-onboarding-progress li[data-done=true] span { background:#eee7ff; border-color:transparent }
+.np-onboarding-flow > strong { font-size:clamp(28px,3.1cqw,38px); letter-spacing:-.055em; line-height:1.12; text-wrap:balance; font-weight:650 }
+.np-onboarding-flow label { display:grid; gap:8px; font-size:14px; font-weight:550 }
+.np-onboarding-flow label input,.np-onboarding-flow .ni-field input { min-width:0; width:100%; padding:12px 14px; min-height:48px; border-radius:12px; border:1px solid #dcd8e6; background:white; font:400 16px/1.4 Inter,system-ui,sans-serif; color:inherit }
+.np-onboarding-flow :focus-visible { outline:2px solid #6339e8; outline-offset:1px }
+.np-onboarding-flow .np-onboarding-main,.np-onboarding-actions > button:first-child { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:48px; padding:0 20px; border:0; border-radius:25px; background:#6339e8; color:white; font:600 15px Inter,system-ui,sans-serif; letter-spacing:-.015em; cursor:pointer }
+.np-onboarding-flow form .np-onboarding-main { margin-top:22px }
+.np-onboarding-flow .np-onboarding-main:hover { background:#4e29c3 }
+.np-onboarding-flow .np-onboarding-main:disabled { color:#726887; background:#eeeaf6; cursor:default }
+.np-onboarding-actions { display:flex; align-items:center; gap:12px }
+.np-onboarding-actions > button:first-child { width:auto; color:#464052; border:1px solid #ddd9e5; background:white }
+.np-onboarding-actions > button:first-child:hover { background:#f6f4fd }
+.np-onboarding-flow .ni-card[data-compact=true] { width:100%; max-width:none; padding:0; margin-bottom:12px; box-shadow:none }
+.np-onboarding-flow .ni-title strong { font-size:14px; font-weight:550 }
+.np-onboarding-flow .ni-field { margin-top:8px; gap:8px }
+.np-onboarding-flow .ni-field button { min-height:46px }
+.np-onboarding-flow .ni-card [role=alert] { color:#b12d49 }
+.np-onboarding-review { padding:18px; background:#f8f8fb; border-radius:16px }
+.np-onboarding-review strong { display:block; margin-bottom:8px; font-size:18px }
+.np-onboarding-review ul { list-style:none; padding:0; margin:6px 0 0; max-height:130px; overflow:auto }
+@container (max-width:780px) {
+  .np-onboarding-grid { grid-template-columns:minmax(0,1fr); min-height:0; max-width:540px; padding:10px; margin:0 auto }
+  .np-onboarding-flow { padding:24px clamp(8px,4cqw,28px) 18px; gap:20px }
+  .np-onboarding-banner { padding:14px 12px 18px }
+  .np-onboarding-people { max-width:174px; margin-bottom:6px }
+  .np-onboarding-banner strong { font-size:20px }
+  .np-onboarding-banner small { margin-top:4px; font-size:13px }
+  .np-onboarding-progress { margin:0 }
+}
+@container (max-width:400px) {
+  .np-onboarding-progress { justify-content:space-between; font-size:12px }
+  .np-onboarding-progress li { flex-direction:column; gap:4px }
+  .np-onboarding-progress li + li { flex:none }
+  .np-onboarding-progress li + li::before { display:none }
+  .np-onboarding-actions button.np-onboarding-main { padding:6px 10px; font-size:14px }
+}

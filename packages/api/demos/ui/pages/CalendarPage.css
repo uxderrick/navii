@@ -1,0 +1,35 @@
+.nc-calendar .nc-nav { display:flex; align-items:center; flex-wrap:wrap; gap:10px; padding:16px 0; border-top:1px solid var(--nb-line) }
+.nc-nav strong { font-size:16px; font-weight:600; letter-spacing:-.03em }
+.nc-nav span { margin-left:auto; color:var(--nb-muted); font-size:13px }
+.nc-nav button[aria-label] { font-size:21px; width:40px; padding:0 }
+.nc-grid { display:grid; grid-template-columns:74px repeat(3,minmax(0,1fr)); border:1px solid var(--nb-line); border-radius:15px; overflow:hidden }
+.nc-grid > div { display:grid; grid-template-rows:repeat(9,76px); min-width:0; --tint:#e7efff; --accent:#1956cc }
+.nc-grid > div:nth-child(3) { --tint:#f0eaff; --accent:#7440bf }
+.nc-grid > div:nth-child(4) { --tint:#e0f8ed; --accent:#047551 }
+.nc-grid > div + div { border-left:1px solid var(--nb-line) }
+.nc-grid > div > * + * { border-top:1px solid var(--nb-line); padding:5px }
+.nc-grid .nb-person { padding-left:14px }
+.nc-times span { display:grid; place-items:center; font-size:13px; font-weight:500; color:var(--nb-muted); background:#fafbfc }
+.nc-grid button { width:100%; height:100%; border:0; color:#676f80; font-size:13px }
+.nc-grid button[data-busy=true] { display:flex; align-items:center; gap:9px; text-align:left; background:var(--tint); color:var(--nb-ink); padding:0 9px; font-weight:600 }
+.nc-grid button:hover { filter:brightness(.97) }
+.nc-grid small { display:block; color:var(--accent); font-size:12px; font-weight:500 }
+.nc-mobile { display:none }
+.nc-patients { max-height:215px; overflow:auto; padding:2px }
+.nc-patients button { width:100%; border-color:transparent; padding:7px }
+.nc-calendar button[aria-pressed=true] { background:#eff5ff; border-color:var(--nb-blue); color:var(--nb-blue) }
+.nc-options { display:flex; flex-wrap:wrap; gap:6px }
+.nc-options button { font-size:13px; padding:0 9px; flex:auto }
+.nc-calendar .nb-search { width:100% }
+@container(max-width:715px) {
+  .nc-grid { grid-template-columns:54px minmax(0,1fr) }
+  .nc-grid > [data-focus=false] { display:none }
+  .nc-mobile { display:grid; gap:6px; grid-template-columns:repeat(3,minmax(0,1fr)); margin-bottom:14px }
+  .nc-mobile button { padding:8px 2px; display:grid; justify-items:center; gap:5px; font-size:12px }
+  .nc-nav span { width:100% }
+  .nc-calendar .nc-nav { gap:6px }
+  .nc-nav strong { font-size:14px }
+  .nc-times span { font-size:12px }
+  .nc-grid button[data-busy=true] { gap:6px; padding:0 6px }
+  .nc-grid small { font-size:11px }
+}

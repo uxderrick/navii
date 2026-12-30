@@ -1,0 +1,94 @@
+.np-page.np-directory { --fern:#0d6549; --edge:#dce4df; --muted:#596e65; --wash:#dff2e7; color:#172d26; background:white }
+.np-directory button,.np-directory input { color:inherit; background:none; font:inherit; padding:0; border:0; letter-spacing:inherit; min-width:0 }
+.np-directory button,.np-dir-arrow { display:flex; align-items:center; justify-content:center; gap:7px; cursor:pointer; border-radius:11px; font-weight:600 }
+.np-directory :focus-visible { outline-color:var(--fern) }
+.np-directory svg { flex:none }
+.np-dir-head,.np-dir-head strong,.np-dir-tools,.np-dir-tools label,.np-dir-tools > [role=group] { display:flex; align-items:center; gap:12px }
+.np-dir-head { justify-content:space-between; margin-bottom:clamp(18px,2.5cqw,30px) }
+.np-dir-head strong { gap:10px; font-size:clamp(30px,4.7cqw,54px); line-height:1.08; font-weight:700; letter-spacing:-.06em }
+.np-dir-head strong span { font-size:15px; background:#eaf0ea; letter-spacing:-.02em; color:#385147; padding:5px 9px; border-radius:20px }
+.np-directory .np-dir-primary { min-height:44px; padding:0 17px; color:white; background:var(--fern); font-size:15px }
+.np-directory .np-dir-primary:hover { background:#074b36 }
+.np-dir-tools { margin-bottom:clamp(20px,2.5cqw,32px) }
+.np-dir-tools label,.np-dir-tools > [role=group],.np-dir-filter > button,.np-directory .np-dir-star { border:1px solid var(--edge); border-radius:12px; height:44px; color:var(--muted) }
+.np-dir-tools label { padding:0 14px; gap:9px; min-width:0; flex:0 1 360px }
+.np-dir-tools input { flex:1; height:100%; color:#172d26 }
+.np-dir-tools input:focus-visible { outline:0 }
+.np-dir-tools label:focus-within { outline:2px solid var(--fern) }
+.np-dir-filter { position:relative; min-width:0; flex:0 0 145px }
+.np-dir-filter > button { width:100%; padding:0 13px; justify-content:space-between; color:inherit }
+.np-dir-filter > button span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.np-dir-filter > [role=group] { position:absolute; z-index:3; top:calc(100% + 6px); background:white; width:180px; max-height:240px; overflow:auto; padding:5px; border:1px solid var(--edge); border-radius:14px; box-shadow:0 8px 26px #142e2319 }
+.np-dir-filter > [role=group] button { justify-content:flex-start; text-align:left; min-height:42px; width:100%; padding:6px 10px }
+.np-dir-tools > [role=group] { gap:0 }
+.np-dir-tools > [role=group] button,.np-directory .np-dir-star { width:44px; height:44px; flex:none }
+.np-dir-tools > .np-dir-star { margin-left:auto }
+.np-dir-tools button:hover,.np-directory .np-dir-star:hover { background:#f1f7f4 }
+.np-dir-tools button[aria-pressed=true],.np-directory .np-dir-star[aria-pressed=true] { background:var(--wash); color:var(--fern) }
+.np-dir-star[aria-pressed=true] svg { fill:currentColor }
+.np-dir-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(22px,2.7cqw,34px) clamp(12px,1.9cqw,24px) }
+.np-dir-person { position:relative; min-width:0 }
+.np-dir-person > button:first-child { width:100%; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:14px 6px; text-align:left }
+.np-dir-art { position:relative; display:grid; place-items:center; grid-column:1/-1; width:100%; aspect-ratio:1.24; border-radius:clamp(15px,1.9cqw,23px); overflow:hidden }
+.np-dir-art::before { content:""; position:absolute; bottom:8%; width:32%; height:4%; border-radius:50%; background:#33241424; filter:blur(1px) }
+.np-dir-art > * { position:absolute; height:88%; width:auto; aspect-ratio:1; top:6%; overflow:visible }
+.np-dir-art svg { overflow:visible }
+.np-dir-name { display:grid; gap:3px; padding-left:2px }
+.np-dir-name strong,.np-dir-profile strong,.np-dir-form strong { line-height:1.25; font-size:clamp(16px,1.65cqw,20px); font-weight:660; letter-spacing:-.035em }
+.np-directory small,.np-dir-team { font-size:14px; font-weight:450; color:var(--muted) }
+.np-dir-arrow { width:36px; height:36px; border:1px solid var(--edge); border-radius:50%; color:var(--muted) }
+.np-dir-person button:is(:hover,:focus-visible) .np-dir-arrow { background:var(--fern); color:white; border-color:transparent }
+.np-dir-person > .np-dir-star,.np-directory .np-dir-close { position:absolute; right:10px; top:10px; background:#ffffffdb; border:none; border-radius:50%; height:36px; width:36px }
+.np-dir-person > .np-dir-star::before { content:""; position:absolute; inset:-4px }
+.np-dir-grid[data-list=true] { grid-template-columns:100%; gap:0 }
+[data-list=true] .np-dir-person { border-top:1px solid var(--edge) }
+[data-list=true] .np-dir-person > button:first-child { grid-template-columns:auto 1fr 1.2fr .7fr auto; gap:14px; padding:16px 58px 16px 4px }
+[data-list=true] .np-dir-person > .np-dir-star { top:50%; transform:translateY(-50%) }
+.np-dir-empty { display:grid; justify-items:center; gap:10px; padding:60px 0; font-size:18px }
+.np-dir-empty button { color:var(--fern); font-size:14px; padding:12px }
+.np-directory dialog { margin:auto; padding:0; color:inherit; border:0; width:min(400px,92vw); border-radius:24px; box-shadow:0 20px 80px #071f1733 }
+.np-directory dialog::backdrop { background:#0f271f59 }
+.np-directory .np-dir-close { z-index:1; background:white; width:40px; height:40px }
+.np-dir-profile,.np-dir-form { display:grid; gap:10px; padding:26px }
+.np-dir-profile { text-align:center; padding:12px 12px 26px; color:var(--muted) }
+.np-dir-profile .np-dir-art { aspect-ratio:1.7; border-radius:16px; margin-bottom:10px }
+.np-dir-profile strong,.np-dir-form strong { font-size:25px; color:#172d26 }
+.np-dir-profile > div { display:flex; gap:8px; justify-content:center; margin-top:12px }
+.np-dir-form { gap:16px }
+.np-dir-form label { display:grid; gap:6px; font-weight:600 }
+.np-dir-form input { border-radius:10px; border:1px solid var(--edge); padding:10px; font-size:16px; font-weight:400 }
+.np-dir-form [role=alert] { color:#a02222 }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .np-dir-person .np-dir-art > * { transition:transform .22s ease-out }
+  .np-dir-person button:hover .np-dir-art > * { transform:translateY(-2%) scale(1.035) }
+}
+@container (max-width:860px) {
+  .np-dir-grid { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  [data-list=true] .np-dir-person > button:first-child { grid-template-columns:auto 1fr 1.2fr auto }
+  .np-dir-team { display:none }
+}
+@container (max-width:610px) {
+  .np-dir-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .np-dir-tools { flex-wrap:wrap; gap:8px }
+  .np-dir-tools label { flex:1 0 100% }
+  .np-dir-tools input { font-size:16px }
+  .np-dir-filter { flex:1; max-width:185px }
+  [data-list=true] .np-dir-person > button:first-child { grid-template-columns:auto 1fr; gap:2px 10px; padding-right:46px }
+  [data-list=true] .np-dir-person .nv-face { grid-row:span 2 }
+  .np-dir-email { grid-column:2; font-size:12px }
+  .np-dir-arrow { display:none }
+  .np-dir-person > button:first-child { grid-template-columns:100%; gap:10px }
+  .np-dir-art { aspect-ratio:1; }
+  .np-dir-person > .np-dir-star { width:31px; height:31px; right:6px; top:6px }
+  .np-dir-person > .np-dir-star svg { width:16px }
+  [data-list=true] .np-dir-person > .np-dir-star { top:50% }
+}
+@container (max-width:390px) {
+  .np-dir-head strong { gap:6px; font-size:28px }
+  .np-dir-head strong span { font-size:13px; padding:4px 6px }
+  .np-directory .np-dir-primary { font-size:13px; gap:4px; padding:0 10px }
+  .np-dir-name strong { font-size:15px }
+  .np-dir-person small { font-size:12px }
+  .np-dir-filter > button { padding:0 8px; gap:4px; font-size:13px }
+  .np-dir-art > * { height:79%; top:13% }
+}

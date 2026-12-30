@@ -17,6 +17,9 @@ import { framerHtml, filamentHtml, reviewerPickerHtml, partnersHtml, integration
 import { galleryHtml } from './galleries.js';
 import { registry, registryFiles } from './registry.js';
 import { publicNumbers } from './numbers.js';
+import { workspaceHtml } from './workspace.js';
+import * as ui from './uiIndex.js';
+import { uiHtml } from './ui.js';
 import { peoplePickerHtml } from './peoplePicker.js';
 import { mockUsersHtml } from './mockUsers.js';
 import { resourcesHtml, resourceCovers, figmaPaths, figmaPage } from './resources.js';
@@ -34,6 +37,7 @@ import { CustomerPortal, Webhooks } from '@polar-sh/hono';
 const FIGMA_PLUGIN_URL = 'https://www.figma.com/community/plugin/1640037999835658823';
 
 export interface AppOptions {
+  onUiDownload?: (filename:string) => void;
   numbers?: () => unknown;
   rateLimit?: RateLimitOptions;
   cache?: { max: number };
@@ -222,6 +226,22 @@ export function createApp(options: AppOptions = {}) {
     return c.html(html.replace('<!-- social -->', pageMeta('/million', 'Road to a million', 'Play the Navii mascot piano and follow the avatar request count.')));
   });
   app.get('/partners', c => c.html(partnersHtml()));
+  app.get('/ui/pages/:slug', c => {
+    const html = workspaceHtml(c.req.param('slug'));
+    return html ? c.html(html) : c.text('Page not found', 404);
+  });
+  for (const path of ui.paths) app.get(path, c => c.html(uiHtml(path)));
+  app.get('/ui/llms.txt', c => c.text(ui.llms));
+  app.get('/ui/SKILL.md', c => c.text(ui.skill));
+  app.get('/ui/registry.json', c => c.json(ui.index));
+  app.get('/ui/og/:file', async c => {
+    const file = c.req.param('file');
+    const path = ui.cards.get(file);
+    if (!path) return c.notFound();
+    const image = await ogPng(file, { title: ui.entries.get(path)?.name ?? ui.uiTitle(path).split(' – ')[0]! },
+      path.startsWith('/ui/templates/') ? 'Navii UI · Pages' : 'Navii UI');
+    return new Response(image as BodyInit, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' } });
+  });
   app.get('/components/people-picker', c => c.html(peoplePickerHtml()));
   app.get('/tools/mock-users', c => c.html(mockUsersHtml()));
   for (const path of ['packs', 'professions'] as const) {
@@ -256,14 +276,28 @@ export function createApp(options: AppOptions = {}) {
   app.get('/supabase', async c => c.html(await starterHtml('supabase')));
   app.get('/playgrounds/:file', async c => {
     const file = c.req.param('file');
-    if (file !== 'mockUsers.js' && !/^(galleries|studio|peoplePicker|shadcn|framer|makerkit|nextjs|supabase|better-auth|nuxt-ui|laravel|clerk|appwrite|filament|lovable-v0|million)\.(js|css)$/.test(file)) return c.text('not found', 404);
+    if (file !== 'ui-sources.json' && file !== 'mockUsers.js' && !/^(galleries|studio|ui|uiHome|workspace|peoplePicker|shadcn|framer|makerkit|nextjs|supabase|better-auth|nuxt-ui|laravel|clerk|appwrite|filament|lovable-v0|million)\.(js|css)$/.test(file)) return c.text('not found', 404);
     const asset = new URL('../dist/playgrounds/' + file, import.meta.url);
-    const type = file.endsWith('.css') ? 'text/css' : 'text/javascript';
+    const type = file === 'ui-sources.json' ? 'application/json' : file.endsWith('.css') ? 'text/css' : 'text/javascript';
     return c.body(await readFile(asset), 200, { 'content-type': type + '; charset=utf-8' });
   });
 
   app.get('/r/registry.json', c => c.json(registry));
   app.get('/r/navii-registry.json', c => c.json(registry));
+  app.get('/r/ui/:file', async c => {
+    const file = c.req.param('file');
+    if (!/^navii-[a-z0-9-]+\.json$/.test(file)) return c.json({ error: 'Unknown UI item' }, 404);
+    try {
+      const item = await readFile(new URL('../dist/ui-registry/' + file, import.meta.url), 'utf8');
+      if (c.req.method === 'GET' && c.req.header('DNT') !== '1' && c.req.header('Sec-GPC') !== '1') {
+        options.onUiDownload?.(file);
+      }
+      return c.body(item, 200, { 'Content-Type': 'application/json; charset=utf-8' });
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return c.json({ error: 'Unknown UI item' }, 404);
+      throw error;
+    }
+  });
   app.get('/r/:file', c => {
     const item = registryFiles.get(c.req.param('file'));
     return item ? c.json(item) : c.json({ error: 'Unknown registry item' }, 404);
@@ -292,7 +326,7 @@ export function createApp(options: AppOptions = {}) {
   const assistantDocs = (body: string, format = 'text/plain') => new Response(body, {
     headers: { 'content-type': format + '; charset=utf-8', 'cache-control': 'public, max-age=300' },
   });
-  app.get('/llms.txt', () => assistantDocs(assistantIndex()));
+  app.get('/llms.txt', () => assistantDocs(assistantIndex() + '\n- [Navii UI](https://navii.dev/ui/llms.txt)\n'));
   app.get('/llms-full.txt', () => assistantDocs(guides.map(guideMarkdown).join('\n')));
 
   app.get('/docs', (c) => c.redirect(`/docs/${defaultDocSlug()}`, 302));
@@ -574,6 +608,7 @@ export function createApp(options: AppOptions = {}) {
     '/resources',
     ...figmaPaths,
     '/tools/mock-users',
+    ...ui.paths,
     '/components/people-picker',
     '/lovable-v0',
     '/shadcn',
@@ -909,6 +944,7 @@ export function createApp(options: AppOptions = {}) {
           return c.redirect(path + search, 308);
         }
       }
+      if (pathname.startsWith('/ui/')) return c.text('Navii UI page not found', 404);
     }
     return c.redirect('/', 302);
   });
