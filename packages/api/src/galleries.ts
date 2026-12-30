@@ -47,7 +47,10 @@ export function galleryHtml(route: keyof typeof grids) {
   <link rel="stylesheet" href="/playgrounds/galleries.css"></head><body id="top">
   ${siteNav()}<main data-gallery="${route}" data-api="${api}">
     <header><div><h1>${title}<sup>${jobs ? roles.length : packs.length}</sup></h1><p>${copy}</p></div>
-      <a class="read-docs" href="/docs/${route}">Read docs</a>
+      <a class="read-docs" href="/docs/${route}">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+          <path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/>
+        </svg>Read docs</a>
     </header>
     ${jobs ? `<div class="tools">
       <input type="search" placeholder="Search professions" aria-label="Search professions" maxlength="120">

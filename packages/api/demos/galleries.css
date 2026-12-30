@@ -12,7 +12,7 @@ main select,main button { cursor:pointer }
 main a { color:inherit; text-decoration:none }
 main a:hover, main button:hover { color:var(--accent) }
 main header { margin-bottom:30px }
-.read-docs { display:inline-flex; align-items:center; justify-content:center; min-height:50px; padding:0 24px; border-radius:30px; background:var(--accent); color:white; font-weight:600; white-space:nowrap }
+.read-docs { display:inline-flex; gap:9px; align-items:center; justify-content:center; min-height:50px; padding:0 24px; border-radius:30px; background:var(--accent); color:white; font-weight:600; white-space:nowrap }
 main .read-docs:hover { background:var(--accent-2); color:white }
 .tools { margin:0 0 22px; flex-wrap:wrap }
 .tools input,.tools select { background:white; border-radius:32px; height:48px; padding:0 18px; border:1px solid var(--line-2); width:min(248px,100%) }
