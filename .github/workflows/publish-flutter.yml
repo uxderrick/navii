@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
   group: publish-flutter-${{ github.ref }}
@@ -20,27 +19,36 @@ defaults:
 jobs:
   verify:
     name: analyze + test
+    if: github.event.deleted != true
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7.0.1
-
-      - uses: subosito/flutter-action@v2.23.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          channel: stable
-          cache: true
+          persist-credentials: false
+          fetch-depth: 0
 
-      - name: verify tag matches pubspec version
+      - name: Verify main ancestry and Flutter package version
         env:
           TAG: ${{ github.ref_name }}
         run: |
+          set -euo pipefail
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main || {
+            echo "::error::Release commit is not on main"
+            exit 1
+          }
           package_version=$(awk '$1 == "version:" { print $2; exit }' pubspec.yaml)
           expected_tag="usenavii-v${package_version}"
 
-          if [ "$TAG" != "$expected_tag" ]; then
-            echo "::error::Tag $TAG does not match pubspec version $package_version (expected $expected_tag)"
+          if [ -z "$package_version" ] || [ "$TAG" != "$expected_tag" ]; then
+            echo "::error::Release tag must match the Flutter package version"
             exit 1
           fi
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          cache: true
 
       - name: resolve dependencies
         run: flutter pub get
@@ -57,6 +65,6 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1.8.1
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@6afc89df92d6eb3834022f73cd65adc8cdfcb92d # v1.8.1
     with:
       working-directory: packages/flutter

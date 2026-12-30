@@ -67,15 +67,22 @@ To un-deprecate, re-run with an empty message.
 
 ## Release checklist
 
-Before pushing a `vX.Y.Z` tag (npm packages):
+For both npm and Flutter, tag a commit that is already on `main`. After
+`git fetch origin main`, run `git merge-base --is-ancestor HEAD origin/main`
+from the release commit. Continue only if it exits with status 0.
+
+For an image-only build, run the [release workflow](.github/workflows/release.yml)
+manually from `main`. Selecting a release tag can also publish packages.
+
+### npm packages
 
 - [ ] All `packages/{core,react,react-native,vue,svelte,solid,angular,astro}/package.json` versions match and are bumped
 - [ ] Each framework package's `dependencies."@usenavii/core"` is `workspace:^<new version>`
 - [ ] `CHANGELOG.md` has a finalized section for the new version (move from `[Unreleased]`, add date, add compare link)
 - [ ] `node scripts/release-audit.mjs vX.Y.Z` finds the exact `## [X.Y.Z]` heading for the release.
 - [ ] `pnpm build && pnpm typecheck && pnpm test && pnpm test:artifacts` passes. The root `pnpm test` runs the release audit tests before the package tests.
-- [ ] Tag `vX.Y.Z` matches the version in `package.json`
-- [ ] `git push --tags` — CI handles publish + GitHub release notes
+- [ ] Tag `vX.Y.Z` matches the version in `packages/core/package.json`
+- [ ] Push only the release tag with `git push origin vX.Y.Z`. CI publishes the SDKs, API image and GitHub release notes.
 - [ ] Confirm `packages/flutter` is **not** in the npm publish loop (pub.dev is separate)
 
 ### Flutter (`usenavii` on pub.dev)
@@ -84,7 +91,7 @@ Before pushing a `vX.Y.Z` tag (npm packages):
 - [ ] Update `packages/flutter/CHANGELOG.md` and the version-mapping table in root `CHANGELOG.md`
 - [ ] `cd packages/flutter && flutter analyze --no-fatal-infos && flutter test`
 - [ ] `dart pub publish --dry-run` succeeds
-- [ ] Publish with `dart pub publish` (not the npm tag workflow)
+- [ ] Push `usenavii-vX.Y.Z` matching the version in `packages/flutter/pubspec.yaml`. The [Flutter workflow](.github/workflows/publish-flutter.yml) checks the tag, runs the tests and publishes to pub.dev.
 
 ## CHANGELOG entries
 
