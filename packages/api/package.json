@@ -28,7 +28,7 @@
     "@polar-sh/hono": "^0.5.6",
     "@resvg/resvg-js": "^2.6.2",
     "@usenavii/core": "workspace:*",
-    "hono": "^4.13.21",
+    "hono": "^4.13.26",
     "shiki": "^4.6.0"
   },
   "devDependencies": {
