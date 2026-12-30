@@ -39,6 +39,7 @@ export default function Example() {
     try {
       await navigator.clipboard.writeText(files[file]);
       setMessage('Copied ' + file);
+      document.dispatchEvent(new CustomEvent('navii:picker_copy', { detail: file }));
     } catch { setMessage('Select the code and copy it manually.'); }
   }
   return <section className="source">

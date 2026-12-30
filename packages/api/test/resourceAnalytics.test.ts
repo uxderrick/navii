@@ -1,0 +1,108 @@
+import { runInNewContext } from 'node:vm';
+import { expect, it, vi } from 'vitest';
+import { createApp } from '../src/app.js';
+import { copyScript } from '../src/codeBlock.js';
+import { resourceAnalytics } from '../src/resourceAnalytics.js';
+
+const paths = ['/resources', '/tools/mock-users', '/components/people-picker', '/builder'];
+const code = resourceAnalytics.replace('<script id="resource-metrics">', '').replace('</script>', '');
+const app = createApp();
+
+function simulate(path: string, settings: Record<string, unknown> = {}, host = 'https://navii.dev') {
+  const location = new URL(path, host);
+  const track = vi.fn();
+  const append = vi.fn();
+  const tracker = { dataset: {}, onload: () => {} };
+  const link = Object.assign(new EventTarget(), { dataset: { resource: 'people-components' } });
+  const document = Object.assign(new EventTarget(), {
+    title: 'Navii', referrer: 'https://www.linkedin.com/in/private?email=secret',
+    head: { append }, createElement: () => tracker,
+    querySelectorAll: (selector: string) => selector === '.kits a[data-resource]' ? [link] : [],
+  });
+  runInNewContext(code, {
+    window: { umami: { track } }, document, location, URL, URLSearchParams, navigator: settings,
+  });
+  function emit(name: string, detail: string) {
+    document.dispatchEvent(new CustomEvent('navii:' + name, { detail }));
+  }
+  return { track, append, tracker, link, emit, document };
+}
+
+it.each(paths)('serves one guarded tracker on %s with a single sanitized view', async path => {
+  const html = await (await app.request(path)).text();
+  expect(html).toContain(resourceAnalytics);
+  expect(html.match(/analytics\.uxderrick\.com\/script\.js/g)).toHaveLength(1);
+  const { track, append, tracker } = simulate(path + '?q=secret&utm_source=x&utm_medium=organic_social&utm_campaign=navii_resources&utm_content=secret#private');
+  expect(append).toHaveBeenCalledOnce();
+  expect(tracker.dataset).toMatchObject({ autoTrack: 'false', websiteId: '9adc73e7-ce4c-454c-bd2c-663eca5c9abe' });
+  tracker.onload();
+  expect(track.mock.calls).toEqual([[{
+    website: '9adc73e7-ce4c-454c-bd2c-663eca5c9abe', hostname: 'navii.dev', title: 'Navii',
+    referrer: 'https://linkedin.com',
+    url: 'https://navii.dev' + path + '?utm_source=x&utm_medium=organic_social&utm_campaign=navii_resources',
+  }]]);
+});
+
+it('excludes nonproduction pages, privacy opt-outs and unrelated routes', () => {
+  expect(simulate('/resources', {}, 'http://localhost:8888').append).not.toHaveBeenCalled();
+  expect(simulate('/resources', { doNotTrack: '1' }).append).not.toHaveBeenCalled();
+  expect(simulate('/builder', { globalPrivacyControl: true }).append).not.toHaveBeenCalled();
+  expect(simulate('/other').append).not.toHaveBeenCalled();
+});
+
+it('counts resource links, including middle clicks, without cancelling navigation or duplicating page views', async () => {
+  const html = await (await app.request('/resources')).text();
+  const ids = Array.from(html.matchAll(/data-resource="([a-z-]+)"/g), m => m[1]);
+  expect(new Set(ids).size).toBe(19); // 18 cards, with separate demo and source links.
+  const { link, track, tracker } = simulate('/resources?type=components');
+  expect(link.dispatchEvent(new Event('click', { cancelable: true }))).toBe(true);
+  expect(track).not.toHaveBeenCalled();
+  tracker.onload();
+  for (const button of [1, 2]) link.dispatchEvent(Object.assign(new Event('auxclick'), { button }));
+  expect(track).toHaveBeenCalledTimes(3);
+  expect(track.mock.calls.slice(1).map(([p]) => [p.name, p.data.item])).toEqual([
+    ['resource_click', 'people-components'], ['resource_click', 'people-components'],
+  ]);
+});
+
+it.each([
+  ['/components/people-picker', 'picker_copy', 'Example.tsx'],
+  ['/tools/mock-users', 'mock_copy', 'csv'],
+  ['/tools/mock-users', 'mock_download', 'react'],
+  ['/builder', 'builder_copy', 'url'],
+] as const)('accepts only known values on %s for %s', (path, name, value) => {
+  const { emit, track, tracker } = simulate(path);
+  tracker.onload();
+  emit(name, 'private@example.com');
+  emit('other', value);
+  emit(name, value);
+  expect(track).toHaveBeenCalledTimes(2);
+  expect(track.mock.calls[1]![0]).toMatchObject({ name, data: { item: value } });
+  track.mockRejectedValueOnce(Error('blocked'));
+  emit(name, value);
+  track.mockImplementationOnce(() => { throw Error('blocked'); });
+  emit(name, value);
+});
+
+it('tracks the builder tab only after a successful clipboard write', async () => {
+  const { document, track, tracker } = simulate('/builder?seed=secret');
+  tracker.onload();
+  let copy!: () => Promise<void>;
+  const button = { addEventListener: (_: string, listener: typeof copy) => { copy = listener; }, querySelector: () => ({}) };
+  const block = { querySelector: (selector: string) => {
+    if (selector === '.copy-icon') return button;
+    if (selector.includes('data-tab')) return { dataset: { tab: 'react' } };
+    if (selector === 'pre') return { textContent: 'secret' };
+    return null;
+  } };
+  const writeText = vi.fn().mockRejectedValueOnce(Error('denied')).mockResolvedValueOnce(undefined);
+  runInNewContext(copyScript, {
+    document: { querySelectorAll: () => [block], dispatchEvent: document.dispatchEvent.bind(document) },
+    navigator: { clipboard: { writeText } }, CustomEvent, clearTimeout, setTimeout: vi.fn(),
+  });
+  await copy();
+  expect(track).toHaveBeenCalledOnce();
+  await copy();
+  expect(track.mock.calls[1]![0]).toMatchObject({ name: 'builder_copy', data: { item: 'react' } });
+  expect(JSON.stringify(track.mock.calls)).not.toContain('secret');
+});

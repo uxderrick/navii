@@ -1,3 +1,4 @@
+import { resourceAnalytics } from './resourceAnalytics.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
 import { siteNav, siteNavStyles } from './siteNav.js';
 import { siteTheme } from './siteTheme.js';
@@ -160,6 +161,7 @@ ${['Gallery','Table','JSON','CSV','React'].map(name => `<button data-format="${n
 <pre hidden id="code" tabindex="0"></pre>
 </div>
 </main>${siteFooter}
+${resourceAnalytics}
 <script src="/playgrounds/mockUsers.js"></script>
 </body></html>`;
 }

@@ -1,3 +1,4 @@
+import { resourceAnalytics } from './resourceAnalytics.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
 import { siteNav, siteNavStyles } from './siteNav.js';
 import { siteTheme } from './siteTheme.js';
@@ -15,6 +16,7 @@ export function peoplePickerHtml() {
 <link rel="stylesheet" href="/playgrounds/peoplePicker.css">
 </head><body>${siteNav()}
 <main id="picker"><noscript>Enable JavaScript to try the People Picker.</noscript></main>
-${siteFooter}<script src="/playgrounds/peoplePicker.js"></script>
+${siteFooter}${resourceAnalytics}
+<script src="/playgrounds/peoplePicker.js"></script>
 </body></html>`;
 }

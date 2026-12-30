@@ -82,11 +82,13 @@ document.querySelectorAll('[data-code-block]').forEach(block => {
   const source = block.querySelector('pre');
   let timer;
   button.addEventListener('click', async () => {
+    const tab = block.querySelector('.out-tabs [data-tab][aria-pressed="true"]')?.dataset.tab;
     const text = editor ? editor.value : source.textContent;
     try {
       await navigator.clipboard.writeText(text);
       button.className = 'copy-icon ok';
       label.textContent = 'Copied';
+      if (tab) document.dispatchEvent(new CustomEvent('navii:builder_copy', { detail: tab }));
     } catch {
       button.className = 'copy-icon failed';
       label.textContent = 'Failed';

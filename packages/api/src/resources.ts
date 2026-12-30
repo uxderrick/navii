@@ -1,3 +1,4 @@
+import { resourceAnalytics } from './resourceAnalytics.js';
 import { site } from './registry.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
 import { siteNav, siteNavStyles } from './siteNav.js';
@@ -210,14 +211,14 @@ ${siteNav()}
   </header>
   <p class="sr" role="status"></p>
   <section class="kits" aria-label="Tools, templates and Figma kits">
-    <a class="kit" href="/tools/mock-users" data-types="tools" data-keywords="mock data generator tools json csv react jsx seed sample names fake user profiles">
+    <a class="kit" href="/tools/mock-users" data-resource="mock-users" data-types="tools" data-keywords="mock data generator tools json csv react jsx seed sample names fake user profiles">
       <div class="sample" aria-hidden="true">${['pilot','developer','doctor','chef','designer','teacher','photographer','student'].map(job =>
         `<img width="128" height="128" alt="" src="/avatar/sample-${job}?job=${job}&amp;size=128&amp;fit=mascot">`).join('')}</div>
       <h2>Mock User Generator</h2>
       <p>Create fictional users with matching avatars and export them as JSON, CSV or React.</p>
       <span>Open generator <b aria-hidden="true">→</b></span>
     </a>
-    <a class="kit" href="/components/people-picker" data-types="components" data-keywords="react component combobox multi-select dropdown assignee mentions permissions roles team shadcn code">
+    <a class="kit" href="/components/people-picker" data-resource="people-picker" data-types="components" data-keywords="react component combobox multi-select dropdown assignee mentions permissions roles team shadcn code">
       <div class="picker-cover" aria-hidden="true"><div class="picker-list">
         ${[['Ama Mensah','designer'],['Alex Kim','developer'],['Mina Park','artist']].map(([name,job]) =>
           `<div><img width="128" height="128" alt="" src="/avatar/sample-${job}?job=${job}&amp;size=128&amp;fit=mascot">${name}</div>`).join('')}
@@ -226,7 +227,7 @@ ${siteNav()}
       <p>Search and select teammates in five examples, then copy the React component.</p>
       <span>Try picker <b aria-hidden="true">→</b></span>
     </a>
-    ${kits.map(kit => `<a class="kit" href="${kit.url}" data-types="figma${'category' in kit ? ' ' + kit.category : ''}" data-keywords="${kit.keywords} svg editable kits">
+    ${kits.map(kit => `<a class="kit" href="${kit.url}" data-resource="${kit.cover.slice(0, -4)}" data-types="figma${'category' in kit ? ' ' + kit.category : ''}" data-keywords="${kit.keywords} svg editable kits">
       <img src="/resources/${kit.cover}" alt="" width="1920" height="1080">
       <h2>${kit.title}</h2>
       <p>${kit.example}</p>
@@ -237,8 +238,8 @@ ${siteNav()}
       <h2>Team Directory Template</h2>
       <p>Build a searchable Next.js directory with team filters, profile photos and fallback avatars.</p>
       <div class="template-links">
-        <a href="https://navii-team-directory.vercel.app/">Live demo <b aria-hidden="true">↗</b></a>
-        <a href="https://github.com/uxderrick/navii-team-directory">View on GitHub <b aria-hidden="true">↗</b></a>
+        <a href="https://navii-team-directory.vercel.app/" data-resource="directory-demo">Live demo <b aria-hidden="true">↗</b></a>
+        <a href="https://github.com/uxderrick/navii-team-directory" data-resource="directory-source">View on GitHub <b aria-hidden="true">↗</b></a>
       </div>
     </article>
   </section>
@@ -246,6 +247,7 @@ ${siteNav()}
   <p class="credit">Figma kits by <a href="https://www.figma.com/@uxderrick">Derrick Tsorme</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Credit the creator and link to the kit and license. Note any changes.</p>
 </main>
 ${siteFooter}
+${resourceAnalytics}
 <script>
   const search = document.querySelector('main search');
   const input = search.querySelector('input');

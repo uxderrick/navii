@@ -1,0 +1,80 @@
+// Manual views keep filter history, avatar settings and arbitrary URL data out of Umami.
+// The tracker is optional. Never await analytics in the product's action handlers.
+export const resourceAnalytics = `<script id="resource-metrics">
+(() => {
+  const page = location.pathname;
+  const pages = ['/resources', '/components/people-picker', '/tools/mock-users', '/builder'];
+  if (location.origin !== 'https://navii.dev' || !pages.includes(page) ||
+      navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
+
+  const url = new URL(page, location.origin);
+  const params = new URLSearchParams(location.search);
+  const campaign = {
+    utm_source: ['x', 'linkedin', 'figma', 'github'],
+    utm_medium: ['organic_social', 'referral'],
+    utm_campaign: ['navii_resources'],
+    utm_content: ['people_picker', 'mock_users', 'components', 'templates']
+  };
+  for (const [key, allowed] of Object.entries(campaign)) {
+    const value = params.get(key);
+    if (allowed.includes(value)) url.searchParams.set(key, value);
+  }
+  let referrer = '';
+  if (document.referrer) {
+    try {
+      const source = new URL(document.referrer);
+      if (source.origin === location.origin) {
+        referrer = pages.includes(source.pathname) ? source.origin + source.pathname : source.origin;
+      } else if (source.protocol === 'https:') {
+        const domains = ['x.com', 't.co', 'twitter.com', 'linkedin.com', 'lnkd.in', 'figma.com', 'github.com', 'google.com', 'bing.com', 'duckduckgo.com'];
+        const domain = domains.find(d => source.hostname === d || source.hostname.endsWith('.' + d));
+        if (domain) referrer = 'https://' + domain;
+      }
+    } catch {}
+  }
+  const website = '9adc73e7-ce4c-454c-bd2c-663eca5c9abe';
+  const base = { website, hostname: location.hostname, url: url.href, referrer, title: document.title };
+  const pending = [base];
+  let ready = false;
+  function send(payload) {
+    try { Promise.resolve(window.umami.track(payload)).catch(() => {}); } catch {}
+  }
+  function record(name, value) {
+    const payload = { ...base, name, data: { item: value } };
+    if (ready) send(payload);
+    else if (pending.length < 20) pending.push(payload);
+  }
+
+  if (page === '/resources') {
+    for (const link of document.querySelectorAll('.kits a[data-resource]')) {
+      const resource = link.dataset.resource;
+      link.addEventListener('click', () => record('resource_click', resource));
+      link.addEventListener('auxclick', e => {
+        if (e.button === 1) record('resource_click', resource);
+      });
+    }
+  }
+  const actions = {
+    '/components/people-picker': { picker_copy: ['Example.tsx', 'PeoplePicker.tsx', 'PeoplePicker.css'] },
+    '/tools/mock-users': { mock_copy: ['json', 'csv', 'react'], mock_download: ['json', 'csv', 'react'] },
+    '/builder': { builder_copy: ['url', 'html', 'react', 'ts'] }
+  };
+  for (const [name, values] of Object.entries(actions[page] || {})) {
+    document.addEventListener('navii:' + name, e => {
+      if (values.includes(e.detail)) record(name, e.detail);
+    });
+  }
+
+  const tracker = document.createElement('script');
+  tracker.src = 'https://analytics.uxderrick.com/script.js';
+  tracker.dataset.websiteId = website;
+  tracker.dataset.autoTrack = 'false';
+  tracker.dataset.doNotTrack = 'true';
+  tracker.referrerPolicy = 'no-referrer';
+  tracker.onload = () => {
+    ready = true;
+    pending.splice(0).forEach(send);
+  };
+  document.head.append(tracker);
+})();
+</script>`;

@@ -152,3 +152,28 @@ An upstream outage leaves the prior file in place. To disable the section, unset
 Visible homepage tabs refresh from `/numbers.json` every five minutes and when
 returning to the tab. This endpoint only exposes the display totals, labels and
 refresh timestamp. It returns JSON null without a valid snapshot.
+
+### Resource analytics
+
+Use the existing navii.dev website in self-hosted Umami. Compare page views
+and events for the same page and date range. Each page load sends one view.
+Changing a tab or avatar setting sends none. Event data uses the field `item`.
+
+| Page | Event | Item |
+| --- | --- | --- |
+| /resources | resource_click | Card slug, directory-demo or directory-source |
+| /components/people-picker | picker_copy | Copied example, component or CSS filename |
+| /tools/mock-users | mock_copy | json, csv or react |
+| /tools/mock-users | mock_download | json, csv or react |
+| /builder | builder_copy | url, html, react or ts |
+
+Copies count successful clipboard writes. Downloads count requests, not saved
+files. Clicks do not prove a Figma duplication or installation. Report actions
+per 100 views, since one visit can produce several actions. Blockers, privacy
+preferences and leaving before the tracker loads can cause undercounts.
+
+Use tagged links in future posts, for example
+`https://navii.dev/components/people-picker?utm_source=x&utm_medium=organic_social&utm_campaign=navii_resources&utm_content=people_picker`.
+The allowlist in `packages/api/src/resourceAnalytics.ts` also supports
+`linkedin` as the source. Attribution applies to the tagged page. No campaign
+values are stored for later visits. Compare tagged and untagged traffic separately.
