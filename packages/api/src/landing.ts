@@ -28,6 +28,10 @@ const API_BASE = process.env['NAVII_API_BASE'] ?? 'https://api.navii.dev';
 const SITE_BASE = process.env['NAVII_SITE_BASE'] ?? 'https://navii.dev';
 const OG_IMAGE = `${API_BASE}/og.png`;
 
+const sponsors = [
+  { name: 'Sentry', href: 'https://sentry.io/', logo: '/logos/sentry.svg' },
+];
+
 const featuredJobs: Record<string, Profession> = {
   ben: 'artist', nia: 'designer', ami: 'musician', jo: 'doctor', bea: 'mechanic',
   milo: 'chef', sage: 'nurse', pip: 'developer', jin: 'construction-worker',
@@ -192,8 +196,6 @@ ${siteFooterStyles}
     .tile:nth-child(3n) img { animation: peek 4s -2s ease-in-out infinite alternate-reverse; }
     @keyframes peek { to { translate: 0 3%; } }
   }
-  .generator .job-guide { display: inline-block; margin-top: 18px; font-weight: 600; color: var(--accent); }
-  .generator .job-guide:hover { text-decoration: underline; }
   .generator { --control-height: 72px; margin: 52px auto; width: min(100%, 520px); }
   .fan { display: flex; align-items: flex-end; justify-content: center; margin: auto auto 22px; width: 96%; }
   .fan > * {
@@ -435,12 +437,19 @@ ${siteFooterStyles}
     .tile img { transition: none; }
     .tile:is(:hover,:focus-visible) img { transform: translate(-50%, -50%) rotate(var(--lean)); }
   }
-  #trusted {
-    margin-block: clamp(56px, 7vw, 88px);
-    padding-block: clamp(32px, 4vw, 52px);
-    border-block: 1px solid var(--line);
+  #trusted { margin-top: clamp(56px, 7vw, 88px); }
+  #sponsors { margin-block: 48px clamp(56px, 7vw, 88px); }
+  #sponsors .logos-row { flex-wrap: wrap; justify-content: center; }
+  .sketch-heading {
+    position: relative; text-align: center; margin-bottom: 32px;
+    font-size: clamp(22px, 2vw, 28px);
   }
-  #trusted h2 { text-align: center; font-size: clamp(22px, 2vw, 28px); margin-bottom: 24px; }
+  .sketch-heading h2 { font-size: inherit; }
+  .sketch-heading svg {
+    position: absolute; top: -.8em; left: 50%; transform: translateX(-50%);
+    width: min(13em, 100%); pointer-events: none;
+    fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+  }
   .logos-rows {
     display: flex; overflow-x: auto; scrollbar-width: none;
     mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
@@ -459,6 +468,7 @@ ${siteFooterStyles}
     @keyframes drift { to { transform: translateX(-100%); } }
   }
   .logo { display: inline-flex; align-items: center; min-height: 48px; }
+  .logo:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
   .logo[aria-label="Zelos"] { color: #693cde; }
   .logo[aria-label="Elorm UI"] { color: #2764d5; }
   .logo:is([aria-label="Brand"], [aria-label="Golly Express"], [aria-label="Clerra"], [aria-label="JED Events"], [aria-label="The Skill Club"]) {
@@ -649,11 +659,17 @@ ${siteNav()}
           </svg>
         </button>
       </div>
-      <a class="job-guide" href="/docs/job-board">One face, ${PROFESSION_IDS.length} professions →</a>
     </div>
   </header>
   <section id="trusted" aria-labelledby="trusted-title">
-    <h2 id="trusted-title">Built with Navii</h2>
+    <div class="sketch-heading">
+      <h2 id="trusted-title">Built with Navii</h2>
+      <svg aria-hidden="true" viewBox="0 0 300 90">
+        <path d="M91 53 Q159 43 225 50 Q199 49 161 56"/>
+        <path stroke="#ed9223" d="M48 11 Q50 28 63 28 Q50 31 47 45 Q46 31 33 29 Q46 27 48 11Z M25 10l-1 9m-4-5 9 1"/>
+        <path d="M252 21l7-12m2 20 15-6m-14 15 10 3"/>
+      </svg>
+    </div>
     <div class="logos-rows">
       <div class="logos-row">
         <a class="logo" href="https://visitzelos.com/" target="_blank" rel="noopener" aria-label="Zelos">
@@ -699,6 +715,23 @@ ${siteNav()}
           <img class="lg" src="/logos/foryu.png" alt="ForYu" />
         </a>
       </div>
+    </div>
+  </section>
+
+  <section id="sponsors" aria-labelledby="sponsors-title">
+    <div class="sketch-heading">
+      <h2 id="sponsors-title">Supported by</h2>
+      <svg aria-hidden="true" viewBox="0 0 300 90">
+        <path d="M92 53 Q142 46 208 51 M111 57 Q144 52 178 54"/>
+        <path stroke="#e55677" d="M67 43C56 36 36 17 49 13Q58 10 63 24C65 9 80 9 79 21Q78 30 67 43Z" transform="translate(-12 0) rotate(-13 62 28)"/>
+        <path d="M236 23C275 15 286 49 264 49C246 49 266 18 273 45Q278 69 225 81M240 68l-17 14 22 2"/>
+      </svg>
+    </div>
+    <div class="logos-row">
+      ${sponsors.map(({ name, href, logo }) => `
+        <a class="logo" href="${href}" target="_blank" rel="noopener sponsored">
+          <img class="lg" src="${logo}" alt="${name}" />
+        </a>`).join('')}
     </div>
   </section>
 
@@ -884,7 +917,7 @@ ${copyScript}
   });
   showAvatar();
 
-  const logos = document.querySelector('.logos-row');
+  const logos = document.querySelector('#trusted .logos-row');
   const repeat = logos.cloneNode(true);
   repeat.setAttribute('aria-hidden', 'true');
   repeat.querySelectorAll('a').forEach(link => link.tabIndex = -1);

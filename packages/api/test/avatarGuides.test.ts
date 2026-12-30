@@ -7,8 +7,11 @@ const app = createApp();
 const get = (path: string) => app.request(path);
 const slugs = ['job-board', 'team-directory', 'react-chat', 'offline-avatars', 'no-code'];
 
-it('links the job guide from the generator, reference and guide index', async () => {
-  for (const path of ['/', '/docs/professions', '/docs/guides']) {
+it('keeps the job guide in the docs and off the landing page', async () => {
+  const home = await (await get('/')).text();
+  expect(home).not.toContain('href="/docs/job-board"');
+  expect(home).not.toContain(`One face, ${PROFESSION_IDS.length} professions`);
+  for (const path of ['/docs/professions', '/docs/guides']) {
     expect(await (await get(path)).text()).toContain('href="/docs/job-board"');
   }
   expect((await (await get('/api')).json()).seed.recommended).not.toContain('user.email');

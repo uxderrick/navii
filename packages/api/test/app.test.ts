@@ -102,11 +102,26 @@ describe('api', () => {
     expect(html).not.toContain('logo-motion');
     expect(html).toMatch(/<\/header>\s*<section id="trusted" aria-labelledby="trusted-title">/);
     expect(html).toContain('<h2 id="trusted-title">Built with Navii</h2>');
+    expect(html.match(/<div class="sketch-heading">\s*<h2[^>]*>[^<]+<\/h2>\s*<svg aria-hidden="true"/g)).toHaveLength(2);
     expect(html).toContain('class="logos-rows"');
     expect(html).not.toContain('grayscale(');
-    expect(html.match(/class="logo"/g)).toHaveLength(14);
+    expect(html.split('<section id="trusted"')[1]!.split('</section>')[0]!.match(/class="logo"/g)).toHaveLength(14);
     expect(html).toContain('<option value="developer">Developer</option>');
     expect((await get('/logos/navii-figma-v5.png')).headers.get('content-type')).toBe('image/png');
+  });
+
+  it('credits Sentry between the customer showcase and installation examples', async () => {
+    const html = await (await get('/')).text();
+    const sections = Array.from(html.matchAll(/<section id="([^"]+)"/g), match => match[1]);
+    expect(sections.slice(sections.indexOf('trusted'), sections.indexOf('install') + 1))
+      .toEqual(['trusted', 'sponsors', 'install']);
+    const sponsors = html.split('<section id="sponsors"')[1]!.split('</section>')[0]!;
+    expect(sponsors).toContain('<h2 id="sponsors-title">Supported by</h2>');
+    expect(sponsors).toContain('<div class="logos-row">');
+    expect(sponsors).toMatch(/<a class="logo" href="https:\/\/sentry\.io\/"[^>]*>\s*<img class="lg" src="\/logos\/sentry\.svg" alt="Sentry"/);
+    const logo = await get('/logos/sentry.svg');
+    expect(logo.headers.get('content-type')).toContain('image/svg+xml');
+    expect(await logo.text()).toContain('<svg');
   });
 
   it('keeps the same personal features across jobs and varies them by name', async () => {
