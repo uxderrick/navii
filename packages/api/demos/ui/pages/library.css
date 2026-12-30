@@ -1,5 +1,5 @@
-.library-switch { display:flex; background:var(--bg-3); padding:3px; border-radius:12px; gap:2px; margin-bottom:18px }
-.library-switch .control { justify-content:center; flex:1; padding:0 8px; min-height:32px; font-size:13px; border-radius:9px }
+.library-switch { display:flex; flex-wrap:wrap; background:var(--bg-3); padding:3px; border-radius:12px; gap:2px; margin-bottom:18px }
+.library-switch .control { min-width:0; white-space:normal; overflow-wrap:anywhere; justify-content:center; flex:1 1 6em; padding:0 8px; min-height:32px; font-size:13px; border-radius:9px }
 .library-switch .control[aria-pressed=true] { background:white; color:var(--ink); box-shadow:0 1px 4px #171a2314 }
 .mobile-library { display:none }
 #catalogue > section.page-template { --base-height:510px }

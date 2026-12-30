@@ -24,7 +24,7 @@
 .nt-roster li[role=status] { display:grid; justify-items:center; padding:48px 12px; gap:12px }
 .nt-roster .nt-person { font-size:15px; font-weight:500; gap:10px }
 .nt-person > span:last-child { min-width:0 }
-.nt-person small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--np-muted); font-size:12px; font-weight:400; margin-top:1px }
+.nt-person small { display:block; overflow-wrap:anywhere; white-space:normal; text-wrap:balance; color:var(--np-muted); font-size:12px; font-weight:400; margin-top:1px }
 .nt-roster .np-team-row > button { padding:0; justify-content:center; min-height:32px }
 .nt-dept span { padding:4px 7px; display:inline-block; border-radius:6px; background:#f4f5f7; color:#49515f; font-size:12px; font-weight:500 }
 .np-team-row .nt-last::before { content:""; background:#d7d8de; border-radius:50%; width:7px; height:7px }
@@ -41,7 +41,7 @@
   .nt-roster .nt-tools { flex-wrap:wrap; padding:12px }
   .nt-tools label { flex:1; min-width:min(155px,100%) }
   .nt-tools input { font-size:16px; height:42px }
-  .nt-roster button,.nt-roster .np-team-row > button { min-height:42px }
+  .nt-roster button,.nt-roster .np-team-row > button { min-height:44px }
   .nt-tools strong { font-size:13px }
 }
 @container (max-width:460px) {
@@ -51,10 +51,9 @@
   .nt-tools button { padding:0 7px; font-size:12px }
   .nt-labels,.np-team-row { grid-template-columns:24px minmax(0,1fr) 42px; gap:4px 8px; padding-inline:10px }
   .nt-labels span { display:none }
-  .nt-person small { font-size:12px }
   .np-team-row .nt-menu { grid-column:2; grid-row:2; margin-left:46px }
   .np-team-row > button { grid-column:3; grid-row:1 }
-  .np-team-row .nt-menu > button { min-height:36px; padding-inline:8px; font-size:12px }
+  .np-team-row .nt-menu > button { min-height:44px; padding-inline:8px; font-size:12px }
   .np-team-row .nt-dept { display:block; grid-column:2/-1; grid-row:2; margin-left:136px; pointer-events:none }
   .np-team-row .nt-dept span { display:inline-block; max-width:100%; font-size:12px; padding:3px 5px }
 }

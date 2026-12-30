@@ -31,3 +31,6 @@
 .nc-talent dialog::backdrop { background:#18254665 }
 @container (max-width:900px) { .nct-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } }
 @container (max-width:575px) { .nct-grid { grid-template-columns:minmax(0,1fr) } .nct-heading input { width:100% } }
+@media (pointer:coarse) {
+  .nct-person button { min-height:44px; min-width:44px }
+}

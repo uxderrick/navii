@@ -6,6 +6,7 @@
 .nx-bars button { display:flex; justify-content:center; align-items:end; padding:4px 0; gap:7%; border:none; border-radius:5px }
 .nx-bars button[aria-pressed=true] { background:#edf4ff }
 .nx-bars i { width:30%; max-width:8px; background:#2165ff; border-radius:5px; min-height:2px }
+.nx-key small { font-size:13px }
 .nx-key { display:grid; gap:7px; min-width:160px; font-size:15px }
 .nx-key div { display:flex; align-items:center; gap:7px }
 .nx-key div::before { content:""; background:#2165ff; border-radius:50%; width:8px; height:8px }

@@ -31,7 +31,7 @@ html.harbour-dark :is(.doc-card,.hero-ctas .secondary,.pager-link,.ui-action,.ui
   #catalogue .reference-toggle,#catalogue .seg [aria-selected=true]) { background-color:var(--bg-2) }
 html.harbour-dark #ui-home .sample { background:var(--bg-2) }
 html.harbour-dark #ui-home .sample :is(.paper,.tasks > div > div) { background:var(--bg-3) }
-html.harbour-dark #ui-home .sample :is(.tasks > div,.inbox > div > div:first-child,.chat span,.stack b,.emoji-row span,.status-card span) { background:#222129 }
+html.harbour-dark #ui-home .sample :is(.tasks > div,.inbox > div > div:first-of-type,.chat span,.stack b,.emoji-row span,.status-card span) { background:#222129 }
 html.harbour-dark #ui-home .sample :is(.schedule span,.workspace > div:first-child,.picker span) { background:#493c68; color:var(--ink) }
 html.harbour-dark #ui-home .sample .schedule div:last-child span { background:#22524a }
 html.harbour-dark #ui-home .sample :is(.workspace,.transfer,.featured-profile) b:not(.stack b) { background:#7043dd }
@@ -48,12 +48,22 @@ html.harbour-dark [data-code-block] span[style*="#683be1"] { color:var(--accent)
 html.harbour-dark [data-code-block] :is(span[style*="#211e29"],span[style*="#676270"]) { color:var(--muted) !important }
 html.harbour-dark #ui-home .section-head a { text-decoration-color:var(--line-2) }
 html.harbour-dark :is(.browse,.variants) .control[aria-pressed=true] { background:var(--selected) }
-html.harbour-dark :is(.copy-all,.studio .ink,#shuffle,#download,.pill:not(.outline),.choices [aria-pressed=true],.nav-builder) {
+html.harbour-dark :is(.copy-all,.open,.studio .ink,#shuffle,#download,.pill:not(.outline),.choices [aria-pressed=true],.nav-builder) {
   background:#7146db; color:white;
+}
+html.harbour-dark :is(.library-switch .control[aria-pressed=true],.preview-ruler button:is(:hover,[aria-pressed=true])) {
+  background:var(--bg-2); color:var(--ink);
+}
+html.harbour-dark :is(.copy-link,.copy-all)[data-feedback=true] span { background:var(--ink); color:var(--bg) }
+html.harbour-dark [data-code-block] span[style*="#E36209"] { color:#ffbf8d !important }
+html.harbour-dark :is(#review-kit,#nv-team,#nv-fil) {
+  --field:var(--bg-2);
+  --action:#6333ce;
+  --action-hover:#5325bc;
 }
 /* Keep live previews in their own palettes. */
 html.harbour-dark :is(#ui-demo,#catalogue .stage,#catalogue .install,
-  #picker .workbench:not([data-dark=true]),.cover,.scene) {
+  #picker .workbench:not([data-dark=true]),.cover,.scene,.invite,.split.figma) {
   color-scheme:light; color:#211e29;
   --ink:#211e29; --muted:#585461; --muted-2:#676270;
   --accent:#683be1; --accent-2:#5127bf; --good:#147356;
@@ -61,7 +71,6 @@ html.harbour-dark :is(#ui-demo,#catalogue .stage,#catalogue .install,
 }
 @media (prefers-reduced-motion:no-preference) {
   html { transition:background-color .22s ease }
-  nav.top::before { transition:box-shadow .22s ease }
   body, nav.top, nav.top a, nav.top button {
     transition:background-color .22s ease, color .22s ease, box-shadow .22s ease;
   }
@@ -116,10 +125,10 @@ footer.bottom :focus-visible { outline:3px solid #ffcf47; outline-offset:2px }
 }
 #harbour-chat a { font-weight:700; color:#5127bf }
 #harbour-chat button { position:absolute; top:0; right:0; width:44px; height:44px; padding:0; font:24px monospace; background:none; border:0; color:inherit; cursor:pointer }
-.footer-links { display:flex; justify-content:space-between; gap:12px; margin:42px 0 28px }
-.footer-links div { display:flex; flex-direction:column; align-items:flex-start }
+.footer-links { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin:42px 0 28px }
+.footer-links div { min-width:0; overflow-wrap:anywhere; display:flex; flex-direction:column; align-items:flex-start }
 .footer-links strong { color:#aba7b5; font-size:13px; margin-bottom:8px }
-.footer-meta { display:flex; flex-wrap:wrap; align-items:center; gap:0 22px; padding-top:12px; border-top:1px solid #ffffff24; color:#cac6d2; font-size:14px }
+.footer-meta { overflow-wrap:anywhere; display:flex; flex-wrap:wrap; align-items:center; gap:0 22px; padding-top:12px; border-top:1px solid #ffffff24; color:#cac6d2; font-size:14px }
 .footer-meta a:last-child { margin-left:auto }
 @media(max-width:1000px) {
   #harbour-chat { top:7%; bottom:auto; font-size:13px }

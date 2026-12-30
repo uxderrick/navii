@@ -41,3 +41,6 @@
 @container(max-width:330px) {
   .nft-top button { width:100% }
 }
+@media (pointer:coarse) {
+  .nft-top button { min-height:44px; min-width:44px }
+}

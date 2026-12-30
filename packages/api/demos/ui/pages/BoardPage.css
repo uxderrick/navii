@@ -76,3 +76,6 @@
   .nboard-stages button[aria-pressed=true] { background:white; box-shadow:0 1px 4px #1821381a; color:var(--blue) }
   .nboard-column[data-hidden=true] { display:none }
 }
+@media (pointer:coarse) {
+  .nboard-heading .nboard-primary,.nboard-label button { min-height:44px; min-width:44px }
+}

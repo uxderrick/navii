@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Avatar } from './People.js';
+import { Avatar, EmailAddress } from './People.js';
 import type { Person } from '../people-picker/PeoplePicker.js';
 import './Presence.css';
 
@@ -27,7 +27,7 @@ export function OnlineStatus({ users, compact = false, onlineIds }: PresenceProp
     <ul aria-label="Team status" tabIndex={0}>
       {(only ? online : users).map(user => <li key={user.id}>
         <PresenceFace user={user} compact={compact} online={active.has(user.id)}/>
-        <span>{user.name}<small title={user.email}>{user.email}</small></span>
+        <span>{user.name}<EmailAddress email={user.email}/></span>
         <small>{active.has(user.id) ? 'Online' : 'Offline'}</small>
       </li>)}
     </ul>
@@ -66,7 +66,7 @@ export function LiveCollaborators({ users, compact = false, onFollow }: Presence
         const selected = following === user.id;
         return <li key={user.id}>
           <PresenceFace user={user} compact={compact}/>
-          <span>{user.name}<small title={user.email}>{user.email}</small></span>
+          <span>{user.name}<EmailAddress email={user.email}/></span>
           <button type="button" aria-pressed={selected} aria-label={'Follow ' + user.email}
             onClick={() => {
               setFollowing(selected ? null : user.id);
@@ -106,7 +106,7 @@ export function LastSeen({ users, compact = false, timestamps, now }: PresencePr
         const date = new Date(stamp ?? NaN);
         return <li key={user.id}>
           <PresenceFace user={user} compact={compact}/>
-          <span>{user.name}<small title={user.email}>{user.email}</small></span>
+          <span>{user.name}<EmailAddress email={user.email}/></span>
           {reference === undefined ? <small>{timestamps ? '…' : elapsedTime(minutes)}</small> :
             isNaN(date.getTime()) ? <small>Unknown</small> :
             <time dateTime={date.toISOString()}>{exact

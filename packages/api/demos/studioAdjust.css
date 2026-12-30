@@ -9,16 +9,19 @@
     justify-content: space-between;
   }
   .readout {
-    height: 29px;
+    flex-wrap: wrap;
+    min-height: 29px;
   }
   label {
     font-size: 17px;
-    font-weight: 650;
+    font-weight: 500;
     letter-spacing: -0.035em;
   }
   .restore,
   .pick {
-    height: 30px;
+    min-height: var(--group-height);
+    white-space: normal;
+    overflow-wrap: anywhere;
     color: var(--purple);
     font-size: 14px;
     font-variant-numeric: tabular-nums;
@@ -120,7 +123,7 @@
       margin-top: 1px;
     }
     .readout {
-      height: 23px;
+      min-height: 44px;
     }
     label {
       font-size: 15px;
@@ -130,8 +133,8 @@
       font-size: 13px;
     }
     .rail button {
-      width: 36px;
-      height: 34px;
+      width: 44px;
+      height: 44px;
     }
     input {
       height: 36px;

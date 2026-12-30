@@ -28,7 +28,7 @@ export function partnersHtml() {
     <header class="pitch split">
       <div><h1>Partner with<br><em>Navii.</em></h1>
         <p>${description}</p>
-        <div class="actions"><a class="pill" href="${contact}">Get in touch ↗</a>
+        <div class="actions"><a class="pill" href="${contact}">Get in touch</a>
         <a class="pill outline" href="/integrations">Integrations</a></div>
       </div>
       <div class="art" aria-hidden="true">
@@ -313,7 +313,7 @@ export function integrationsHtml() {
       ${libraries.map(([title, slug]) => `<a href="/docs/${slug}">${title} <span>→</span></a>`).join('')}
     </div></section>
     <section class="split figma"><div><h2>Navii for Figma</h2><p>Fill a design with avatars, then share the same faces with your developers.</p>
-      <a class="pill" href="/figma">Get the Figma plugin ↗</a></div>
+      <a class="pill" href="/figma">Get the Figma plugin</a></div>
       <img loading="lazy" src="/logos/navii-figma-v5.png" alt="Navii’s avatar controls in Figma"></section>
     ${partnerLink}`);
 }
@@ -421,7 +421,7 @@ main > .catalog { margin-top:34px; align-items:start; gap:34px 24px }
 }
 .demo-hero { position:relative; text-align:center; padding:clamp(30px,5vw,64px) 0 40px }
 .demo-hero h1 { font-size:var(--page-title); letter-spacing:-.045em }
-.demo-hero em { white-space:nowrap; position:relative }
+.demo-hero em { overflow-wrap:anywhere; position:relative }
 .demo-hero em::after { content:""; position:absolute; left:2%; top:98%; width:96%; height:.12em; border-top:.06em solid #ffc944; border-radius:50%; transform:rotate(-1deg) }
 .demo-hero p { max-width:58%; margin:24px auto 0; text-wrap:balance }
 .cast { position:absolute; inset:0; display:flex; align-items:center; pointer-events:none }

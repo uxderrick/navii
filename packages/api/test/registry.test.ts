@@ -102,6 +102,9 @@ it('links the working install commands, docs, partner contact and sitemap', asyn
   const partner = await (await app.request('/partners')).text();
   const sitemap = await (await app.request('/sitemap.xml')).text();
   expect(partner.match(/href="mailto:partners@navii\.dev\?subject=Navii%20partnership/g)).toHaveLength(2);
+  expect(partner).toContain('>Get in touch</a>');
+  const integrations = await (await app.request('/integrations')).text();
+  expect(integrations).toContain('href="/figma">Get the Figma plugin</a>');
   expect(partner).toContain('>partners@navii.dev ↗</a>');
   expect(page).not.toContain('<summary');
   expect(page).toContain('<h2>Install with @navii</h2>');
