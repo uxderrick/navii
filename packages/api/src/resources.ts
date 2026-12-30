@@ -19,6 +19,27 @@ const kits = [
     keywords: 'component library auto layout profile cards account menu member rows assignee invitation field team settings',
   },
   {
+    title: 'Collaboration Components',
+    cover: 'collaboration-components.png',
+    url: 'https://www.figma.com/community/file/1720032207991892140/navii-collaboration-components',
+    example: 'Design comment threads, mentions and notifications with 18 editable variants.',
+    keywords: 'boardui component library reactions replies activity feed inbox auto layout',
+  },
+  {
+    title: 'Team & User Management',
+    cover: 'team-user-management.png',
+    url: 'https://www.figma.com/community/file/1720032523506036911/navii-team-user-management',
+    example: 'Invite teammates, manage roles and review permissions across six screens.',
+    keywords: 'boardui dashboard template members access invitations settings deactivated',
+  },
+  {
+    title: 'Project Management',
+    cover: 'project-management.png',
+    url: 'https://www.figma.com/community/file/1720032686426302640/navii-project-management',
+    example: 'Track a launch from Kanban board to task details and comments in five screens.',
+    keywords: 'boardui dashboard template project management checklist assignees activity timeline list',
+  },
+  {
     title: 'People Kit',
     cover: 'people.png',
     url: 'https://www.figma.com/community/file/1719825594195339087/navii-people-kit-50-profession-avatars',
