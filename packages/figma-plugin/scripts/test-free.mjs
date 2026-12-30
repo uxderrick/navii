@@ -36,3 +36,17 @@ for (const job of ['pilot', 'teacher', 'accountant', 'lawyer', 'delivery-rider']
 await figma.ui.onmessage({ type: 'preset-save', preset: { id: 'new' } });
 assert.equal(storage.get('navii.presets').map(p => p.id).join(','), 'new,previous');
 assert.equal(storage.has('navii.usage'), false);
+
+// The preview can only create a passive image, even for markup containing its own styles.
+const { setSvgPreview } = await import('../src/preview.ts');
+const preview = {
+  ownerDocument: { createElement: tag => ({ tag }) },
+  replaceChildren(...children) { this.children = children; },
+};
+for (const svg of [nodes[0], '<svg><title>Anne &amp; Jo #1</title><style>g{fill:#abc}</style></svg>']) {
+  setSvgPreview(preview, svg);
+  assert.deepEqual(preview.children, [{
+    tag: 'img', alt: '', draggable: false,
+    src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg),
+  }]);
+}

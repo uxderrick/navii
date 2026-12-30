@@ -12,7 +12,7 @@ import {
 import { renderProfession } from './parts/professions.js';
 import { ANCHORS, type FaceAnchor } from './parts/anchor.js';
 import { renderAnimationStyle } from './animate.js';
-import { escapeXml } from './xml.js';
+import { escapeXml, svgSize } from './xml.js';
 import { createRng } from './prng.js';
 import type { AvatarOptions, AvatarSpec } from './types.js';
 
@@ -33,20 +33,34 @@ import type { AvatarOptions, AvatarSpec } from './types.js';
  * which omits the outer <svg> wrapper.
  */
 export function renderAvatar(spec: AvatarSpec, options: AvatarOptions = {}): string {
-  const size = options.size ?? 96;
-  const titleAttrs = options.title
-    ? ` role="img" aria-label="${escapeXml(options.title)}"`
+  const size = svgSize(options.size, 96);
+  const title = options.title ? escapeXml(options.title) : '';
+  const titleAttrs = title
+    ? ` role="img" aria-label="${title}"`
     : ' aria-hidden="true"';
 
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}"${titleAttrs}>`,
-    options.title ? `<title>${escapeXml(options.title)}</title>` : '',
+    title ? `<title>${title}</title>` : '',
     renderAvatarInner(spec, options),
     `</svg>`,
   ].join('');
 }
 
 export function renderAvatarInner(spec: AvatarSpec, options: AvatarOptions = {}): string {
+  // Parts share these values across many SVG attributes, including transforms.
+  const { bodyFrom, bodyTo, accent, ink, blush } = spec.palette;
+  for (const color of [bodyFrom, bodyTo, accent, ink, blush]) {
+    if (typeof color !== 'string' || /[&<>"']/.test(color)) {
+      throw new TypeError('navii: invalid palette color');
+    }
+  }
+  for (const key of ['hueShift', 'bodyScale', 'eyeGapShift', 'mouthCurveScale', 'antennaTilt', 'featureStroke'] as const) {
+    if (spec[key] !== undefined && !Number.isFinite(spec[key])) {
+      throw new TypeError(`navii: ${key} must be a finite number`);
+    }
+  }
+
   if (spec.renderMode === 'workspace-glyph') {
     return renderWorkspaceGlyph(spec, options);
   }
@@ -103,7 +117,7 @@ export function renderAvatarInner(spec: AvatarSpec, options: AvatarOptions = {})
   // Pack-level opaque plate overrides the seeded background entirely. Used by
   // Office to force a pure-white ID-badge backdrop regardless of seed.
   const packPlate = spec.bgColor
-    ? `<rect x="0" y="0" width="100" height="100" fill="${spec.bgColor}" />`
+    ? `<rect x="0" y="0" width="100" height="100" fill="${escapeXml(spec.bgColor)}" />`
     : '';
   const backgroundMarkup = spec.bgColor
     ? '' // pack plate replaces the seeded background
@@ -155,7 +169,7 @@ export function renderAvatarInner(spec: AvatarSpec, options: AvatarOptions = {})
 function renderWorkspaceGlyph(spec: AvatarSpec, options: AvatarOptions = {}): string {
   const rng = createRng(`workspace-glyph:${spec.seed}`);
   const tileBg = resolveTileBg(options.tileBg, spec.palette);
-  const plate = tileBg ?? spec.bgColor ?? '#F7F8FA';
+  const plate = tileBg ?? escapeXml(spec.bgColor ?? '#F7F8FA');
   const ink = spec.palette.ink;
   const accent = spec.palette.accent;
   const soft = spec.palette.blush;

@@ -5,6 +5,7 @@
  */
 
 import { createAvatar, build as buildAvatar, BUILT_IN_PACKS, PROFESSION_GROUPS, selectAvatar } from '@usenavii/core';
+import { setSvgPreview } from './preview.js';
 import type { AvatarOptions, BuildSpec, Pack } from '@usenavii/core';
 
 // ---------- constants ----------
@@ -157,15 +158,6 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 
 function clear(el: HTMLElement) {
   while (el.firstChild) el.removeChild(el.firstChild);
-}
-
-function setSvgPreview(target: HTMLElement, svgString: string) {
-  clear(target);
-  const doc = new DOMParser().parseFromString(svgString, 'image/svg+xml');
-  const svg = doc.documentElement;
-  if (svg.tagName.toLowerCase() === 'svg') {
-    target.appendChild(document.importNode(svg, true));
-  }
 }
 
 function makeOption(value: string, label = value): HTMLOptionElement {
@@ -2042,10 +2034,7 @@ function dismissOnboarding(via: 'start' | 'skip') {
     { pluginMessage: { type: 'onboarding-set', seen: true } },
     '*',
   );
-  // Wipe onboarding SVGs so their <defs> IDs (navii-grad-<seedHash>) leave
-  // the document. Otherwise the hero SVG (carrying same seed as main
-  // preview) collides on gradient IDs and the visible main preview
-  // resolves url(#...) to the hidden onboarding defs → empty fill = faded.
+  // Release the hidden onboarding images and their animations.
   const heroEl = document.getElementById('onb-hero');
   const castEl = document.getElementById('onb-cast');
   if (heroEl) clear(heroEl);
