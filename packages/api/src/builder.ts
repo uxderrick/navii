@@ -131,7 +131,7 @@ ${siteFooterStyles}
 <body id="top">
 ${siteNav()}
 <div class="studio" data-api="${API_BASE}">
-<main><section id="portrait"><div id="scene"></div><div id="history"></div><div id="bar"><div class="name"><input id="seed" aria-label="Name or ID" maxlength="64" value="Derrick"><button class="purple" id="btn-random">Randomize</button></div><div class="actions"></div></div></section>
+<main><section id="portrait"><div id="scene"></div><div id="history"></div><div id="bar"><div class="name"><input id="seed" aria-label="Name or ID" maxlength="64" value="Derrick"><button class="ink" id="btn-random">Randomize</button></div><div class="actions"></div></div></section>
 <section id="customize" aria-label="Customize">
   <h1>Build your Navii</h1>
   <div class="tabs">

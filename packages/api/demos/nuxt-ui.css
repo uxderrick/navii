@@ -2,7 +2,7 @@
   --tint:#dcfaeb;
   --action:#106047;
   .identity fieldset {margin-top:10px}
-  .options button {font-size:14px;padding-inline:14px;color:var(--action);background:white}
+  .options button {font-size:13px;padding-inline:10px;color:var(--action);background:white}
   .options button[aria-pressed=true] {background:var(--action);color:white}
   .members {display:grid;gap:6px}
   .members button {

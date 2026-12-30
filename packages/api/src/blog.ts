@@ -1,5 +1,6 @@
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
-import { siteNav, siteNavStyles } from './siteNav.js';
+import { navAction } from './uiNav.js';
+import { backLinkStyles, siteNav, siteNavStyles } from './siteNav.js';
 import { siteTheme } from './siteTheme.js';
 /**
  * /blog — release timeline rendered from CHANGELOG.md.
@@ -281,6 +282,7 @@ code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas
 .layout { max-width: 920px; margin: 0 auto; padding: 0 var(--gutter); }
 
 ${siteNavStyles}
+${backLinkStyles}
 ${siteFooterStyles}
 
 header.bl-header {
@@ -290,9 +292,10 @@ header.bl-header {
 }
 header.bl-header h1 {
   margin: 0 0 8px;
-  font-size: clamp(32px, 4vw, 44px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: var(--page-title);
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -.045em;
 }
 header.bl-header p {
   margin: 0;
@@ -366,6 +369,11 @@ header.bl-header p {
   color: var(--ink);
   letter-spacing: 0.01em;
 }
+@media (pointer: coarse) {
+  .bl-meta { min-height: 44px; }
+  .bl-version { position: relative; }
+  .bl-version::before { content: ""; position: absolute; inset: 50% 0 auto; height: 44px; transform: translateY(-50%); }
+}
 .bl-version:hover { border-color: var(--accent); color: var(--accent); }
 .bl-date { font-size: 13px; color: var(--muted); }
 .bl-yanked {
@@ -387,14 +395,14 @@ header.bl-header p {
   opacity: 0;
   transition: opacity 0.12s, color 0.12s;
 }
-.bl-entry:hover .bl-permalink { opacity: 1; }
+.bl-entry:is(:hover,:focus-within) .bl-permalink { opacity: 1; }
 .bl-permalink:hover { color: var(--accent); }
 
 .bl-headline {
   margin: 6px 0 18px;
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -.035em;
   line-height: 1.3;
 }
 
@@ -454,7 +462,6 @@ header.bl-header p {
   .bl-entry { grid-template-columns: minmax(0, 1fr); }
   .bl-hero { display: none; }
   .bl-rail { display: none; }
-  header.bl-header h1 { font-size: 32px; }
 }
 </style>
 
@@ -512,7 +519,7 @@ export function blogReleaseHtml(version: string): { ok: true; html: string } | {
   </section>
 
   <p style="margin-top: 40px; color: var(--muted); font-size: 14px;">
-    <a href="/blog">← All releases</a>
+    ${navAction('back','/blog','All releases')}
   </p>
   `;
 

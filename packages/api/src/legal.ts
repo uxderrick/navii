@@ -228,10 +228,10 @@ ${siteFooterStyles}
 
 .content { min-height: 60vh; }
 .content .page-head { margin-bottom: 36px; }
-.content .page-head h1 { font-size: clamp(32px, 4vw, 44px); letter-spacing: -0.02em; margin: 0 0 12px; }
+.content .page-head h1 { font-size: var(--page-title); font-weight: 600; line-height: 1.12; letter-spacing: -.045em; margin: 0 0 12px; }
 .content .page-head .lede { color: var(--muted); font-size: 16px; margin: 0; }
 .content section { margin-bottom: 32px; }
-.content section h2 { font-size: 19px; letter-spacing: -0.01em; margin: 0 0 12px; }
+.content section h2 { font-size: 20px; font-weight: 500; letter-spacing: -.035em; margin: 0 0 12px; }
 .content section h3 { font-size: 15px; margin: 20px 0 8px; color: var(--muted); font-weight: 600; }
 .content section p { margin: 0 0 12px; }
 .content section ul { margin: 0 0 14px; padding-left: 22px; }

@@ -9,8 +9,8 @@
 #nv-fil :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #nv-fil .fil-bar,#nv-fil .fil-choices,#nv-fil .person{display:flex;align-items:center;gap:10px}
 #nv-fil .fil-bar{justify-content:space-between;flex-wrap:wrap}
-#nv-fil .fil-choices{gap:2px;background:var(--bg-3);padding:4px;border-radius:13px;flex-wrap:wrap}
-#nv-fil .fil-choices button,#nv-fil .copy{font-size:14px;font-weight:600;padding:0 15px;border-radius:10px}
+#nv-fil .fil-choices{gap:2px;background:var(--bg-3);padding:3px;border-radius:12px;flex-wrap:wrap}
+#nv-fil .fil-choices button,#nv-fil .copy{min-height:var(--segment-height);font-size:13px;font-weight:500;padding:0 10px;border-radius:9px}
 #nv-fil .fil-choices button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #30234524;color:var(--accent-2)}
 #nv-fil button:hover{color:var(--accent-2)}
 #nv-fil .demo{display:grid;grid-template-columns:1.16fr 1fr;border:1px solid var(--line);border-radius:20px;background:white;margin:14px 0 34px}

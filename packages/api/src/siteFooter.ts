@@ -2,7 +2,7 @@ import { renderAvatarInner, selectAvatar } from '@usenavii/core';
 import { siteTheme } from './siteTheme.js';
 
 export const siteFooterStyles = `
-${siteTheme.replace(':root', 'footer.bottom')}
+${siteTheme.replaceAll(':root', 'footer.bottom')}
 footer.bottom {
   width: 100%; color: var(--ink); font: 16px/1.6 system-ui, sans-serif;
   margin-top: clamp(56px, 8vw, 100px);

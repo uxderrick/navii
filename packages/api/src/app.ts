@@ -276,7 +276,7 @@ export function createApp(options: AppOptions = {}) {
   app.get('/supabase', async c => c.html(await starterHtml('supabase')));
   app.get('/playgrounds/:file', async c => {
     const file = c.req.param('file');
-    if (file !== 'ui-sources.json' && file !== 'mockUsers.js' && !/^(galleries|studio|ui|uiHome|workspace|peoplePicker|shadcn|framer|makerkit|nextjs|supabase|better-auth|nuxt-ui|laravel|clerk|appwrite|filament|lovable-v0|million)\.(js|css)$/.test(file)) return c.text('not found', 404);
+    if (file !== 'ui-sources.json' && file !== 'mockUsers.js' && !/^(galleries|studio|inApp|ui|uiHome|workspace|peoplePicker|shadcn|framer|makerkit|nextjs|supabase|better-auth|nuxt-ui|laravel|clerk|appwrite|filament|lovable-v0|million)\.(js|css)$/.test(file)) return c.text('not found', 404);
     const asset = new URL('../dist/playgrounds/' + file, import.meta.url);
     const type = file === 'ui-sources.json' ? 'application/json' : file.endsWith('.css') ? 'text/css' : 'text/javascript';
     return c.body(await readFile(asset), 200, { 'content-type': type + '; charset=utf-8' });
@@ -978,11 +978,11 @@ function thanksHtml(checkoutId: string, customerSessionToken: string): string {
   ${siteTheme}
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
   .card { max-width: 600px; margin: 48px auto; padding-inline: var(--gutter); text-align: center; }
-  h1 { font-size: clamp(32px, 4vw, 44px); line-height: 1.1; margin: 12px 0; letter-spacing: -0.02em; }
+  h1 { font-size: var(--page-title); font-weight: 600; line-height: 1.1; margin: 12px 0; letter-spacing: -.045em; }
   .sub, .checkout-id { color: var(--muted); }
   .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 28px; }
   .btn { padding: 12px 20px; border-radius: 999px; font-weight: 600; text-decoration: none; }
-  .btn.primary { background: var(--accent); color: white; }
+  .btn.primary { background: var(--ink); color: white; }
   .btn.primary:hover { background: var(--accent-2); }
   .btn.ghost { color: var(--ink); border: 1px solid var(--line-2); }
   .btn.ghost:hover { background: var(--bg-2); }
@@ -1052,10 +1052,10 @@ function galleryStyles(size: number): string {
     body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 system-ui, sans-serif; }
     .shell { max-width: 1192px; margin: auto; padding: 36px var(--gutter); }
     .shell > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 24px; }
-    h1 { margin: 0; font-size: clamp(32px, 4vw, 44px); line-height: 1.1; letter-spacing: -0.02em; }
+    h1 { margin: 0; font-size: var(--page-title); font-weight: 600; line-height: 1.1; letter-spacing: -.045em; }
     .meta { margin: 10px 0 0; color: var(--muted); font-size: 16px; max-width: 58ch; }
     .controls, .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
-    .controls a { display: flex; align-items: center; justify-content: center; padding: 0 14px; min-height: 44px;
+    .controls a { display: flex; align-items: center; justify-content: center; padding: 0 10px; min-height: var(--group-height); font-size: 13px;
       border-radius: 999px; border: 1px solid var(--line-2); font-weight: 600; color: var(--ink); text-decoration: none; }
     .controls a:hover { border-color: var(--accent); }
     .controls [aria-current] { background: var(--accent); border-color: var(--accent); color: white; }
@@ -1400,22 +1400,23 @@ function renderCommandCenterPacksDemo(count: number, size: number, animated: boo
     ${galleryStyles(size)}
     .tabs {
       display: inline-flex;
-      gap: 4px;
-      padding: 4px;
+      gap: 2px;
+      padding: 3px;
       margin: 0 0 22px;
       border: 1px solid var(--line);
       border-radius: 999px;
       background: rgba(255,255,255,0.62);
     }
     .tab {
-      appearance: none; min-height: 44px;
+      appearance: none; min-height: var(--segment-height);
       border: 0;
       border-radius: 999px;
-      padding: 9px 15px;
+      padding: 0 10px;
       color: rgba(17, 24, 39, 0.64);
       background: transparent;
       font: inherit;
-      font-weight: 700;
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
     }
     .tab[aria-selected="true"] {

@@ -2,7 +2,8 @@ import { site } from './registry.js';
 import { pageMeta } from './pageMeta.js';
 import { resourceAnalytics } from './resourceAnalytics.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
-import { siteNav, siteNavStyles } from './siteNav.js';
+import { navAction } from './uiNav.js';
+import { backLinkStyles, siteNav, siteNavStyles } from './siteNav.js';
 import { siteTheme } from './siteTheme.js';
 
 type Kit = {
@@ -50,6 +51,7 @@ ${pageMeta(path, title, kit.example + ' Get the free editable Figma file and see
 <style>
 ${siteTheme}
 ${siteNavStyles}
+${backLinkStyles}
 ${siteFooterStyles}
 * { box-sizing:border-box }
 body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 Inter,system-ui,sans-serif }
@@ -57,15 +59,14 @@ main { max-width:1192px; padding:0 var(--gutter); margin:40px auto 0 }
 main a { color:var(--accent); text-underline-offset:4px }
 main a:focus-visible { outline:3px solid var(--accent); outline-offset:4px }
 .trail { display:flex; gap:10px; flex-wrap:wrap; align-items:center; font-size:14px; color:var(--muted) }
-.trail a { padding:10px 0 }
 .intro { display:grid; align-items:center; gap:5%; grid-template-columns:39% 56%; margin:26px 0 50px }
 .intro img { display:block; width:100%; height:auto; border-radius:20px }
 h1,h2,p { margin:0 }
-h1 { font-size:clamp(38px,4vw,60px); line-height:1.04; letter-spacing:-.06em; text-wrap:balance }
-h2 { font-size:clamp(23px,2vw,30px); line-height:1.15; letter-spacing:-.04em }
+h1 { font-size:var(--page-title); font-weight:600; line-height:1.1; letter-spacing:-.045em; text-wrap:balance }
+h2 { font-size:20px; font-weight:500; line-height:1.3; letter-spacing:-.04em }
 p { color:var(--muted); text-wrap:pretty }
-.intro p { font-size:19px; margin:18px 0 24px }
-.open { display:inline-flex; align-items:center; gap:10px; padding:13px 22px; background:var(--accent); color:white; font-weight:600; border-radius:30px; text-decoration:none }
+.intro p { font-size:var(--page-intro); margin:18px 0 24px }
+.open { display:inline-flex; align-items:center; gap:10px; padding:8px 20px; min-height:44px; background:var(--ink); color:white; font-size:15px; font-weight:500; border-radius:30px; text-decoration:none }
 .open svg { box-sizing:content-box; padding:4px; border-radius:7px; background:white }
 .open:hover { background:var(--accent-2) }
 .notes { display:grid; grid-template-columns:1.5fr 1fr; gap:8%; border-top:1px solid var(--line); padding-top:32px }
@@ -83,7 +84,7 @@ p { color:var(--muted); text-wrap:pretty }
 </style></head>
 <body id="top">${siteNav()}
 <main>
-<nav class="trail" aria-label="Breadcrumb"><a href="/resources">Resources</a> / <span aria-current="page">${name}</span></nav>
+<nav class="trail" aria-label="Breadcrumb">${navAction('back','/resources','Resources')} / <span aria-current="page">${name}</span></nav>
 <section class="intro">
 <div><h1>${name}</h1><p>${kit.example}</p>
 <a class="open" href="${kit.url}" data-resource="${kit.cover.slice(0,-4)}">

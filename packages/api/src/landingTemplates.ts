@@ -8,26 +8,31 @@ const team: Person[] = [
   { name: 'Zoe Santos', job: 'photographer', detail: 'Photographer' },
   { name: 'Leo Chen', job: 'artist', detail: 'Artist' },
 ];
-const applicants: Person[] = [
-  { name: 'Kofi Adu', job: 'chef', detail: 'Head chef' },
-  { name: 'Nina Lee', job: 'nurse', detail: 'Registered nurse' },
-  { name: 'Eli Jones', job: 'electrician', detail: 'Electrician' },
-];
-const messages = ['The new icons are ready.', 'I’ll add them to the app.', 'Can we use them on profiles?'];
+const messages = ['The new icons are ready.', 'Can we try them on profiles?'];
 
 export const examples = [
-  { id: 'team', label: 'Team directory', title: 'Design team', people: team },
-  { id: 'jobs', label: 'Job board', title: 'Recent applicants', people: applicants },
-  { id: 'chat', label: 'Chat', title: '# design', people: team.slice(0, 3).map((p, i) => ({ ...p, detail: messages[i]! })) },
-  { id: 'profile', label: 'Profile', title: 'Profile', people: team.slice(0, 1) },
-  { id: 'group', label: 'Group', title: 'Design team', people: team },
-];
+  { id: 'picker', label: 'People Picker', title: 'Team members', people: team, tint: '#e8e2ff' },
+  { id: 'team', label: 'Team Directory', title: 'Design team', people: team, tint: '#dbf5ed' },
+  { id: 'review', label: 'Reviewer Picker', title: 'Reviewers', people: team, tint: '#ffe7d2' },
+  { id: 'chat', label: 'Comment Thread', title: 'Comments', people: team.slice(0, 2).map((p, i) => ({ ...p, detail: messages[i]! })), tint: '#e1f0ff' },
+  { id: 'profile', label: 'Profile Card', title: 'Profile', people: team.slice(0, 1), tint: '#ffe5ee' },
+  { id: 'group', label: 'Avatar Group', title: 'Design team', people: team, tint: '#eaf5d9' },
+].map(item => ({ ...item, slug: item.label.toLowerCase().replaceAll(' ', '-') }));
+
+export const formats = {
+  html: 'HTML', react: 'React', next: 'Next.js', vue: 'Vue', svelte: 'Svelte', curl: 'curl', fetch: 'fetch', url: 'URL',
+};
+
+export function fillTemplate(template: string, seed: string, animated: boolean) {
+  const encoded = encodeURIComponent(seed).replaceAll("'", '%27');
+  return template.replaceAll('__ANIM__', animated ? '&animated=1' : '').replaceAll('__SEED__', encoded);
+}
 
 // Keep the image URLs identical in the preview and every copy format.
 export function exampleTemplates(api: string) {
   return Object.fromEntries(examples.map(({ id, title, people }) => {
     const group = id === 'group';
-    const size = group ? 64 : id === 'profile' ? 112 : 52;
+    const size = group ? 48 : id === 'profile' ? 76 : id === 'picker' ? 34 : id === 'chat' ? 36 : 38;
     const urls = people.map(({ name, job }, i) =>
       `${api}/avatar/${i ? encodeURIComponent(name) : '__SEED__'}.svg?job=${job}&identity=classic&size=${size}__ANIM__`);
     function markup(jsx: boolean) {

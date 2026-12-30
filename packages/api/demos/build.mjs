@@ -37,7 +37,7 @@ for (const { name, variants, description } of [...examples, ...pages]) {
 await build({
   loader: { '.ttf': 'dataurl' },
   entryPoints: [
-    'demos/ui.tsx', 'demos/uiHome.tsx', 'demos/workspace.tsx', 'demos/galleries.js', 'demos/studio.js', 'demos/peoplePicker.tsx', 'demos/mockUsers.ts',
+    'demos/inApp.tsx', 'demos/ui.tsx', 'demos/uiHome.tsx', 'demos/workspace.tsx', 'demos/galleries.js', 'demos/studio.js', 'demos/peoplePicker.tsx', 'demos/mockUsers.ts',
     'demos/framer.js',
     'demos/filament.js',
     'demos/lovable-v0.js',

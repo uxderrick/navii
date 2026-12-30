@@ -70,7 +70,6 @@
     flex: none;
   }
   .ink,
-  .purple,
   .soft {
     height: 48px;
     padding: 0 21px;
@@ -82,12 +81,7 @@
   .soft {
     background: var(--soft);
   }
-  .purple {
-    background: var(--purple);
-    color: white;
-  }
-  .ink:hover,
-  .purple:hover {
+  .ink:hover {
     background: #5127bf;
     color: white;
   }
@@ -217,34 +211,29 @@
     margin: 0 0 10px;
     font-size: clamp(30px, 8cqi, 40px);
     line-height: 1.125;
-    letter-spacing: -0.055em;
-    font-weight: 750;
+    letter-spacing: -.045em;
+    font-weight: 600;
   }
   .tabs {
-    border-bottom: 1px solid var(--line);
-    gap: clamp(12px, 4.6cqi, 24px);
+    background: var(--bg-3);
+    border-radius: 12px;
+    padding: 3px;
+    gap: 2px;
     margin: 0 0 28px;
   }
   .tabs button {
-    height: 54px;
-    font-size: 17px;
-    font-weight: 600;
-    color: #716d79;
-    border-radius: 0;
-    position: relative;
+    height: var(--segment-height);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    border-radius: 9px;
+    flex: auto;
+    justify-content: center;
   }
   .tabs button.active {
     color: var(--ink);
-  }
-  .tabs button.active:after {
-    content: '';
-    position: absolute;
-    bottom: -1px;
-    left: 0;
-    right: 0;
-    background: var(--purple);
-    height: 3px;
-    border-radius: 3px;
+    background: white;
+    box-shadow: 0 1px 4px #171a2314;
   }
   .group {
     margin-top: 29px;
@@ -258,9 +247,9 @@
   }
   h2 {
     font-size: 20px;
-    letter-spacing: -0.05em;
+    letter-spacing: -.035em;
     margin: 0;
-    font-weight: 690;
+    font-weight: 500;
   }
   .row button {
     font-size: 14px;
@@ -374,7 +363,7 @@
   .reset {
     margin-left: auto;
     gap: 5px;
-    font-size: 14px !important;
+    font-size: 13px;
   }
   .reset:not(:has(svg))::before {
     content: '';
@@ -383,9 +372,6 @@
   }
   .reset svg {
     width: 16px;
-  }
-  .reset.active:after {
-    display: none;
   }
   .no svg {
     width: 32%;
@@ -439,7 +425,7 @@
       display: none;
     }
     .tabs button[data-page] {
-      font-size: clamp(13px, 4.3cqi, 15px);
+      font-size: clamp(12px, 4.1cqi, 13px);
     }
   }
   .tabs button:active {
@@ -476,8 +462,8 @@
   }
   .segments button,
   .size-grid button {
-    height: 38px;
-    font-size: 14px;
+    height: var(--segment-height);
+    font-size: 13px;
   }
   .segments button:hover,
   .size-grid button:hover {
@@ -499,7 +485,7 @@
   }
   .size-grid button {
     border: 1px solid var(--line);
-    height: 46px;
+    height: var(--group-height);
   }
   .motion {
     display: flex;
@@ -702,10 +688,6 @@
       gap: 0;
       justify-content: space-between;
     }
-    .tabs button {
-      font-size: 15px;
-      height: 46px;
-    }
     .reset {
       margin: 0;
     }
@@ -776,9 +758,6 @@
     }
     .actions .icon {
       width: 40px;
-    }
-    .tabs button {
-      font-size: 14px;
     }
     .entry label {
       font-size: 10px;
@@ -852,10 +831,10 @@
   .code-toolbar {
     padding: 0 6px;
     button {
-      font-size: 14px;
+      font-size: 13px;
       border-radius: 0;
-      padding: 0 12px;
-      min-height: 48px;
+      padding: 0 10px;
+      min-height: var(--group-height);
     }
     [aria-pressed='true'] {
       color: var(--accent);
@@ -929,7 +908,7 @@
   label:not(.motion) { display:grid; gap:8px; font-size:18px; font-weight:650 }
   select { border:2px solid var(--ink); background:white; border-radius:30px; padding:12px 18px; color:inherit; font:inherit; width:100% }
   .pack-moods { display:grid; grid-template-columns:repeat(3,1fr); gap:6px }
-  .pack-moods button { background:var(--soft); height:44px }
+  .pack-moods button { background:var(--soft); height:var(--group-height); font-size:13px }
   .pack-moods [aria-pressed=true] { color:white; background:var(--ink) }
   a { display:inline-block; color:var(--accent); margin-top:18px }
 }
