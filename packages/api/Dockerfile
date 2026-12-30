@@ -7,7 +7,7 @@
 FROM node:24.24.0-bookworm-slim AS node-base
 FROM node-base AS build
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
-RUN npm install --global pnpm@12.8.1
+RUN npm install --global pnpm@12.31.0
 
 WORKDIR /repo
 
