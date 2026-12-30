@@ -3,7 +3,7 @@ import { createApp } from '../src/app.js';
 
 const app = createApp();
 
-it('links the published kits to Community, with search and reuse terms', async () => {
+it('links the published kits to their guides before Community, with search and reuse terms', async () => {
   const response = await app.request('/resources');
   expect(response.status).toBe(200);
   const html = await response.text();
@@ -12,23 +12,35 @@ it('links the published kits to Community, with search and reuse terms', async (
   expect(html).toContain('https://creativecommons.org/licenses/by/4.0/');
   expect(html).toContain('Derrick Tsorme');
   expect(html).toContain('Build a team directory with 50 profession avatars');
-  expect(html.match(/class="kit" href="https:\/\/www\.figma\.com\/community\/file\/[^"]+"/g)).toEqual([
-    'class="kit" href="https://www.figma.com/community/file/1719911706263707620/navii-avatar-components"',
-    'class="kit" href="https://www.figma.com/community/file/1720019647368250510/navii-people-components"',
-    'class="kit" href="https://www.figma.com/community/file/1720032207991892140/navii-collaboration-components"',
-    'class="kit" href="https://www.figma.com/community/file/1720032523506036911/navii-team-user-management"',
-    'class="kit" href="https://www.figma.com/community/file/1720032686426302640/navii-project-management"',
-    'class="kit" href="https://www.figma.com/community/file/1719825594195339087/navii-people-kit-50-profession-avatars"',
-    'class="kit" href="https://www.figma.com/community/file/1719832059313671009/navii-healthcare-avatar-kit"',
-    'class="kit" href="https://www.figma.com/community/file/1719841311796624254/navii-education-avatar-kit"',
-    'class="kit" href="https://www.figma.com/community/file/1719852883953439643/navii-fintech-avatar-kit"',
-    'class="kit" href="https://www.figma.com/community/file/1719871824688598968/navii-e-commerce-avatar-kit"',
-    'class="kit" href="https://www.figma.com/community/file/1719872242799717305/navii-tech-startups-avatar-kit"',
-    'class="kit" href="https://www.figma.com/community/file/1719872378511172538/navii-creatives-freelancers-avatar-kit"',
-    'class="kit" href="https://www.figma.com/community/file/1719872525856896955/navii-home-services-avatar-kit"',
-    'class="kit" href="https://www.figma.com/community/file/1719872663300172732/navii-real-estate-avatar-kit"',
-    'class="kit" href="https://www.figma.com/community/file/1719872925104249790/navii-travel-transport-avatar-kit"',
-  ]);
+  expect(html).not.toContain('figma.com/community/file/');
+  expect(html).not.toContain('Open in Figma');
+  expect(html).not.toContain('class="details"');
+  const destinations = {
+    'avatar-components': 'https://www.figma.com/community/file/1719911706263707620/navii-avatar-components',
+    'people-components': 'https://www.figma.com/community/file/1720019647368250510/navii-people-components',
+    'collaboration-components': 'https://www.figma.com/community/file/1720032207991892140/navii-collaboration-components',
+    'team-user-management': 'https://www.figma.com/community/file/1720032523506036911/navii-team-user-management',
+    'project-management': 'https://www.figma.com/community/file/1720032686426302640/navii-project-management',
+    'people': 'https://www.figma.com/community/file/1719825594195339087/navii-people-kit-50-profession-avatars',
+    'healthcare': 'https://www.figma.com/community/file/1719832059313671009/navii-healthcare-avatar-kit',
+    'education': 'https://www.figma.com/community/file/1719841311796624254/navii-education-avatar-kit',
+    'fintech': 'https://www.figma.com/community/file/1719852883953439643/navii-fintech-avatar-kit',
+    'ecommerce': 'https://www.figma.com/community/file/1719871824688598968/navii-e-commerce-avatar-kit',
+    'tech': 'https://www.figma.com/community/file/1719872242799717305/navii-tech-startups-avatar-kit',
+    'creatives': 'https://www.figma.com/community/file/1719872378511172538/navii-creatives-freelancers-avatar-kit',
+    'home-services': 'https://www.figma.com/community/file/1719872525856896955/navii-home-services-avatar-kit',
+    'real-estate': 'https://www.figma.com/community/file/1719872663300172732/navii-real-estate-avatar-kit',
+    'travel': 'https://www.figma.com/community/file/1719872925104249790/navii-travel-transport-avatar-kit',
+  };
+  const guides = Array.from(html.matchAll(/class="kit" href="\/resources\/figma\/([^"]+)"/g), m => m[1]);
+  expect(guides).toEqual(Object.keys(destinations));
+  for (const [slug, url] of Object.entries(destinations)) {
+    const guide = await (await app.request('/resources/figma/' + slug)).text();
+    expect(guide).toContain(`class="open" href="${url}" data-resource="${slug}"`);
+    const action = guide.split('class="open"')[1]!.split('</a>')[0]!;
+    expect(action).toContain('<svg aria-hidden="true"');
+    expect(action).toContain('Open in Figma');
+  }
   expect(html).not.toContain('figma.com/design/');
   expect((await (await app.request('/')).text()).match(/href="\/resources"/g)).toHaveLength(3);
   expect(await (await app.request('/sitemap.xml')).text()).toContain('<loc>https://navii.dev/resources</loc>');

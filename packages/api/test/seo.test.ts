@@ -34,10 +34,10 @@ it('serves crawlable HTML with consistent metadata across the public sitemap', a
     expect(html.match(/<h1[ >]/g), path).toHaveLength(1);
     if (!guides.includes(url)) continue;
     titles.add(head.match(/<title>([^<]+)/)![1]!);
-    expect(hub.includes('class="details" href="' + path + '"'), path).toBe(true);
+    expect(hub.includes('class="kit" href="' + path + '"'), path).toBe(true);
     const link = html.match(/class="open" href="([^"]+)"/)?.[1];
     expect(link?.startsWith('https://www.figma.com/community/file/'), path).toBe(true);
-    expect(hub.includes('href="' + link + '"'), path).toBe(true);
+    expect(hub.includes('href="' + link + '"'), path).toBe(false);
     const image = head.match(/property="og:image" content="([^"]+)"/)![1]!;
     expect(html.includes('src="' + image.slice(site.length) + '"'), path).toBe(true);
     const crumbs = JSON.parse(head.match(/type="application\/ld\+json">(.+?)<\/script>/)![1]!);
