@@ -88,9 +88,11 @@ if (corePkg && reactPkg) {
 
 // ─── 3. CHANGELOG entry exists for the target version ───────────────────────
 const changelog = readFile('CHANGELOG.md') ?? '';
-if (targetVersion) {
-  const header = new RegExp(`^## \\[${targetVersion.replace(/\./g, '\\.')}\\]`, 'm');
-  if (!header.test(changelog)) {
+if (targetVersion !== undefined) {
+  const hasEntry = changelog.split(/\r?\n/).some(line =>
+    /^## \[([^\]]+)\]/.exec(line)?.[1] === targetVersion
+  );
+  if (!hasEntry) {
     note(
       'error',
       `CHANGELOG.md has no entry for v${targetVersion}. Add a "## [${targetVersion}] - YYYY-MM-DD" section before tagging.`,

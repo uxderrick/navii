@@ -500,8 +500,8 @@ Use Node.js 22.23.5+, 24.22.3+, or 26.13.1+ and pnpm 12.31.0. CI tests all three
 
 ```bash
 pnpm install
-pnpm test           # runs vitest across all packages
 pnpm build          # builds all JavaScript packages and the Figma plugin
+pnpm test           # runs release audit tests, then package tests
 pnpm dev:api        # hot-reload hosted endpoint on :8787
 
 # Flutter SDK (independent of pnpm)
