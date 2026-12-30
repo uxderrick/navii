@@ -1,5 +1,7 @@
 # Contributing
 
+Please follow the [Navii Code of Conduct](./CODE_OF_CONDUCT.md). It explains how to report a concern privately.
+
 Small project, mostly solo. The notes below exist so consumers of `@usenavii/core`, `@usenavii/react`, `@usenavii/react-native`, `@usenavii/vue`, and `@usenavii/svelte` know what to expect from a version bump.
 
 ## Development tooling

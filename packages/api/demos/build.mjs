@@ -10,7 +10,7 @@ for (const { name, content } of components) {
 await build({
   loader: { '.ttf': 'dataurl' },
   entryPoints: [
-    'demos/mockUsers.ts',
+    'demos/peoplePicker.tsx', 'demos/mockUsers.ts',
     'demos/framer.js',
     'demos/filament.js',
     'demos/lovable-v0.js',
@@ -22,7 +22,10 @@ await build({
   bundle: true,
   minify: true,
   jsx: 'automatic',
-  define: { __VUE_OPTIONS_API__: 'true', __VUE_PROD_DEVTOOLS__: 'false', __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false', 'process.env.NODE_ENV': '"production"' },
+  define: {
+    PICKER_SOURCE: JSON.stringify(await readFile('demos/people-picker/PeoplePicker.tsx', 'utf8')),
+    PICKER_CSS: JSON.stringify(await readFile('demos/people-picker/PeoplePicker.css', 'utf8')),
+    __VUE_OPTIONS_API__: 'true', __VUE_PROD_DEVTOOLS__: 'false', __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false', 'process.env.NODE_ENV': '"production"' },
 });
 
 // Keep redistributed typeface and Three.js notices with their compiled assets.
