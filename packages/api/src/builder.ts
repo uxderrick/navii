@@ -147,6 +147,23 @@ ${siteNav()}
     <div id="Details"></div>
   </div>
 </section></main>
+<section id="implementation" aria-labelledby="usage-title">
+  <div class="usage-heading">
+    <h2 id="usage-title">Use your avatar</h2>
+    <a id="usage-docs" href="/docs/recipes#brand-mascot">Custom avatar guide →</a>
+  </div>
+  <p id="usage-hint"></p>
+  <div data-code-block>
+    <div class="out-tabs code-toolbar" role="group" aria-label="Code format">
+      <button data-tab="url" aria-pressed="true">URL</button>
+      <button data-tab="html" aria-pressed="false">HTML</button>
+      <button data-tab="react" aria-pressed="false">React</button>
+      <button data-tab="ts" aria-pressed="false">TypeScript</button>
+      ${copyButton}
+    </div>
+    <pre id="out-body" tabindex="0" aria-labelledby="usage-title"></pre>
+  </div>
+</section>
 <dialog aria-labelledby="title">
   <div class="row"><h2 id="title"></h2><button id="close" aria-label="Close"></button></div>
   <div id="jobs" hidden>
@@ -159,17 +176,6 @@ ${siteNav()}
     <a href="/docs/professions">Professions guide →</a>
   </div>
   <div id="body"></div>
-      <div class="out" hidden data-code-block>
-        <div class="out-tabs code-toolbar">
-          <button data-tab="url" aria-pressed="true">URL</button>
-          <button data-tab="html">HTML</button>
-          <button data-tab="react">React</button>
-          <button data-tab="ts">TS</button>
-          ${copyButton}
-        </div>
-        <pre class="out-body" id="out-body" tabindex="0"></pre>
-      </div>
-
 </dialog>
 <span class="sr" id="notice" role="status"></span>
 </div>

@@ -57,7 +57,7 @@ export function mountAdjustments(panel, { change, preview, chooseAntenna }) {
       input.style.setProperty('--progress', ((value - min) / (max - min)) * 100 + '%');
     }
     const diff = () => ({ job: '', [key]: input.valueAsNumber });
-    // Drag updates only the image. Commit once on release so Undo restores the previous setting.
+    // Drag previews the image and code. Commit once on release so Undo restores the previous setting.
     input.oninput = () => {
       paint();
       preview(diff());

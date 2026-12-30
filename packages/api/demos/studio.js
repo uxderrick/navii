@@ -1,5 +1,5 @@
 import './studio.css';
-import { embed, mountCopy } from './studioCopy.js';
+import { snippet, mountCopy } from './studioCopy.js';
 import { mountAdjustments } from './studioAdjust.js';
 import { face, avatar } from './studioAvatar.js';
 import { BUILT_IN_PACKS, selectAvatar, PROFESSION_IDS } from '@usenavii/core';
@@ -9,7 +9,6 @@ const $ = (s) => document.querySelector('.studio ' + s),
 const icons = {
   down: 'M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3',
   arrow: 'M4 12h16m-6-6 6 6-6 6',
-  code: 'm7 6-6 6 6 6m10-12 6 6-6 6m-3-15-4 18',
   undo: 'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',
   redo: 'M15 5l6 6-6 6m6-6H10a6 6 0 0 0-6 6v2',
   reset: 'M3 11a9 9 0 1 1 2 7M3 4v7h7',
@@ -158,6 +157,7 @@ const swatches = (bg = false, n = 9) =>
 const sparkle =
   '<svg class="star" viewBox="0 0 40 40"><path fill="currentColor" d="M20 0Q22 18 40 20Q22 22 20 40Q18 22 0 20Q18 18 20 0"/></svg>';
 function render() {
+  const model = avatar(state);
   const current = document.activeElement.dataset;
   const restore = ['page', 'open', 'act', 'mood', 'field'].find((k) => current[k]);
   const selector = restore
@@ -190,12 +190,10 @@ function render() {
   q(
     '.actions',
     '<a class="ink" download="navii.svg" href="' +
-      enc(svg()) +
+      enc(model.svg) +
       '">' +
       ic('down') +
-      ' Download SVG</a><button class="line" data-open="code">' +
-      ic('code') +
-      ' Get code</button><button class="soft copy-toggle" popovertarget="copy-options" data-act="copy">' +
+      ' Download SVG</a><button class="soft copy-toggle" popovertarget="copy-options" data-act="copy">' +
       'Copy ' + ic('chevron') +
       '</button>',
   );
@@ -231,7 +229,8 @@ function render() {
     );
   const preview = $('#hero');
   preview.alt = (state.pack ? cap(state.pack) : state.job ? cap(state.job) : 'Custom') + ' avatar';
-  const src = enc(svg());
+  code(activeTab, model);
+  const src = enc(model.svg);
   if (preview.getAttribute('src') !== src) preview.src = src;
   if (selector) $(selector)?.focus({ preventScroll: true });
 }
@@ -337,7 +336,9 @@ function outputControls() {
 const syncAdjustments = mountAdjustments($('#Adjust'), {
   change,
   preview(diff) {
-    $('#hero').src = enc(svg({ ...state, ...diff }));
+    const model = avatar({ ...state, ...diff });
+    $('#hero').src = enc(model.svg);
+    code(activeTab, model);
   },
   chooseAntenna() {
     showPage('Style');
@@ -370,30 +371,32 @@ function search() {
 }
 $('.search').oninput = search;
 $('#category').onchange = search;
-function code(tab) {
+function code(tab, model = avatar(state)) {
   activeTab = tab;
-  const { path, seed, options, spec } = avatar(state);
-  const { url, html } = embed(document.querySelector('.studio').dataset.api, path);
-  const args = JSON.stringify(spec ?? seed, null, 2) + ', ' + JSON.stringify(options, null, 2);
-  const ts =
-    'import { ' +
-    (spec ? 'build' : 'createAvatar') +
-    " } from '@usenavii/core'\n\nconst svg = " +
-    (spec ? 'build' : 'createAvatar') +
-    '(' +
-    args +
-    ')';
-  const react = spec
-    ? ts +
-      '\n\nexport default function Avatar() {\n  return <img alt="Avatar" src={"data:image/svg+xml," + encodeURIComponent(svg)} />\n}'
-    : "import { Navii } from '@usenavii/react'\n\n<Navii seed={" +
-      JSON.stringify(seed) +
-      '} {...' +
-      JSON.stringify(options, null, 2) +
-      '} />';
-  for (const b of dialog.querySelectorAll('[data-tab]'))
+  const { job, packs } = model.options;
+  const pack = BUILT_IN_PACKS.find(item => item.id === packs?.[0]);
+  const role = job && $('#catalog option[value="' + job + '"]').textContent;
+  const docs = $('#usage-docs');
+  $('#usage-title').textContent = pack ? `Use the ${pack.name} pack` : role ? `Use the ${role} avatar` : 'Use your avatar';
+  docs.href = pack ? '/docs/packs' : role ? '/docs/professions' : '/docs/recipes#brand-mascot';
+  docs.textContent = pack ? 'Packs guide →' : role ? 'Professions guide →' : 'Custom avatar guide →';
+  $('#usage-hint').textContent = {
+    url: model.spec ? 'Use this image URL to display the exact design without a seed.'
+      : 'Use a stable user ID as the seed to keep the same avatar for each person.',
+    html: 'Paste this image tag into your page and set the alt text to suit its context.',
+    react: `Install ${model.spec ? '@usenavii/core' : '@usenavii/react'} and save this component as Avatar.jsx.`,
+    ts: 'Install @usenavii/core to generate the SVG locally.',
+  }[tab];
+  for (const b of document.querySelectorAll('#implementation [data-tab]'))
     b.setAttribute('aria-pressed', String(b.dataset.tab === tab));
-  highlightCode($('#out-body'), { url, html, react, ts }[tab]);
+  const source = snippet(tab, model, document.querySelector('.studio').dataset.api);
+  const output = $('#out-body');
+  if (output.textContent !== source) {
+    const copy = $('#implementation .copy-icon');
+    copy.className = 'copy-icon';
+    copy.querySelector('[role=status]').textContent = 'Copy';
+    highlightCode(output, source);
+  }
 }
 function modal(name) {
   $('#title').textContent = {
@@ -405,11 +408,9 @@ function modal(name) {
     eyes: 'Eyes',
     mouth: 'Mouth',
     accessory: 'Accessories',
-    code: 'Get code',
     manual: 'Copy',
   }[name];
   $('#jobs').hidden = name !== 'job';
-  $('.out').hidden = name !== 'code';
   q('#body', '');
   if (name === 'job') {
     $('.search').value = '';
@@ -418,7 +419,6 @@ function modal(name) {
   } else if (name === 'paletteId') q('#body', swatches(false, 22));
   else if (name === 'size') q('#body', '<div class="size-grid">' + options('size', sizes) + '</div>');
   else if (Object.hasOwn(wardrobe, name)) q('#body', styleChoices(name, false));
-  else if (name === 'code') code(activeTab);
   else if (name === 'manual') {
     q('#body', '<pre tabindex="0"></pre>');
   } else

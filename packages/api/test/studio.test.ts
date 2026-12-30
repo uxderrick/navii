@@ -3,12 +3,47 @@ import { PROFESSION_IDS, createAvatar } from '@usenavii/core';
 import { createApp } from '../src/app.js';
 import { avatar, face } from '../demos/studioAvatar.js';
 
-import { copyValue } from '../demos/studioCopy.js';
+import { copyValue, snippet } from '../demos/studioCopy.js';
 
 const app = createApp();
 const state = { ...face('Ama'), size: 320, background: 'none', animated: true };
 
 describe('Studio', () => {
+  it('shows a single code panel below the editor, outside the dialog', async () => {
+    const html = await (await app.request('/builder')).text();
+    const panel = html.slice(html.indexOf('</main>'), html.indexOf('<dialog'));
+    expect(panel).toContain('id="usage-docs"');
+    expect(panel).toContain('aria-label="Copy code"');
+    for (const tab of ['url', 'html', 'react', 'ts']) expect(panel).toContain(`data-tab="${tab}"`);
+    expect(panel).toContain('id="out-body"');
+    expect(html.match(/id="out-body"/g)).toHaveLength(1);
+  });
+
+  it.each([
+    { pack: 'office-bright', packMood: 'wink', job: '' },
+    { job: 'doctor' },
+    { job: '', hueShift: 12 },
+  ])('uses the current avatar options in every format for %o', selection => {
+    const base = 'https://api.navii.dev';
+    const current = { ...state, ...selection };
+    const model = avatar(current);
+    const code = (tab: string) => snippet(tab, model, base);
+    for (const tab of ['url', 'html']) expect(code(tab)).toBe(copyValue(tab, current, base));
+    const ts = code('ts');
+    expect(ts).toContain(model.spec ? 'build({' : 'createAvatar("Ama"');
+    expect(ts).toContain(JSON.stringify(model.options, null, 2));
+    const react = code('react');
+    expect(react).toContain('export default function Avatar()');
+    if (model.spec) {
+      expect(react).toContain(ts);
+      expect(ts).toContain('"hueShift": 12');
+    } else {
+      expect(react).toContain('seed={"Ama"}');
+      expect(react).toContain('"animated": true');
+      expect(react).toContain(current.job ? '"job": "doctor"' : '"office-bright"');
+    }
+  });
+
   it('copies hosted embeds and preserves animation only for formats that support it', () => {
     const base = 'https://api.navii.dev';
     for (const job of ['', 'developer']) {
