@@ -15,6 +15,14 @@ type Kit = {
   keywords: string;
 };
 
+export function kitCover(kit: Kit) {
+  return kit.category ? kit.cover : kit.cover + '?v=2';
+}
+
+export function kitLayouts(kit: Kit) {
+  return kit.category ? '' : '<small>Light and dark desktop layouts · 3 mobile screens</small>';
+}
+
 export function kitPath(kit: Kit) {
   return '/resources/figma/' + kit.cover.replace(/\.png$/, '');
 }
@@ -35,7 +43,7 @@ export function figmaResource(kit: Kit) {
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-${pageMeta(path, title, kit.example + ' Get the free editable Figma file and see how to use it.', kit.cover, kit.title + ' preview')}
+${pageMeta(path, title, kit.example + ' Get the free editable Figma file and see how to use it.', kitCover(kit), kit.title + ' preview')}
 <script type="application/ld+json">${JSON.stringify(crumbs).replaceAll('<', '\\u003c')}</script>
 <link rel="icon" href="/favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
@@ -78,11 +86,11 @@ p { color:var(--muted); text-wrap:pretty }
 <section class="intro">
 <div><h1>${name}</h1><p>${kit.example}</p>
 <a class="open" href="${kit.url}" data-resource="${kit.cover.slice(0,-4)}">Open in Figma <span aria-hidden="true">↗</span></a></div>
-<img src="/resources/${kit.cover}" alt="${name} preview" width="1920" height="1080">
+<img src="/resources/${kitCover(kit)}" alt="${name} preview" width="1920" height="1080">
 </section>
 <section class="notes">
 <div><h2>${task}</h2><p>${step}</p><p>${check}</p></div>
-<div><h2>Free Figma file</h2><p>${type} by <a href="https://www.figma.com/@uxderrick">Derrick Tsorme</a>.
+<div><h2>Free Figma file</h2>${kitLayouts(kit)}<p>${type} by <a href="https://www.figma.com/@uxderrick">Derrick Tsorme</a>.
 Duplicate it in Figma Community to edit your copy.</p>
 <p>Under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, credit the creator, link to the file and license, and note any changes.</p>
 ${kit.keywords.includes('boardui') ? '<p>UI inspired by <a href="https://www.boardui.com/">BoardUI</a>.</p>' : ''}</div>
