@@ -72,7 +72,8 @@ Before pushing a `vX.Y.Z` tag (npm packages):
 - [ ] All `packages/{core,react,react-native,vue,svelte,solid,angular,astro}/package.json` versions match and are bumped
 - [ ] Each framework package's `dependencies."@usenavii/core"` is `workspace:^<new version>`
 - [ ] `CHANGELOG.md` has a finalized section for the new version (move from `[Unreleased]`, add date, add compare link)
-- [ ] `pnpm -r run build && pnpm -r run typecheck && pnpm -r run test` is clean
+- [ ] `node scripts/release-audit.mjs vX.Y.Z` finds the exact `## [X.Y.Z]` heading for the release.
+- [ ] `pnpm build && pnpm typecheck && pnpm test && pnpm test:artifacts` passes. The root `pnpm test` runs the release audit tests before the package tests.
 - [ ] Tag `vX.Y.Z` matches the version in `package.json`
 - [ ] `git push --tags` — CI handles publish + GitHub release notes
 - [ ] Confirm `packages/flutter` is **not** in the npm publish loop (pub.dev is separate)
