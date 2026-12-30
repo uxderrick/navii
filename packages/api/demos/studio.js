@@ -1,4 +1,5 @@
 import './studio.css';
+import { embed, mountCopy } from './studioCopy.js';
 import { mountAdjustments } from './studioAdjust.js';
 import { face, avatar } from './studioAvatar.js';
 import { selectAvatar, PROFESSION_IDS } from '@usenavii/core';
@@ -12,7 +13,7 @@ const icons = {
   undo: 'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',
   redo: 'M15 5l6 6-6 6m6-6H10a6 6 0 0 0-6 6v2',
   reset: 'M3 11a9 9 0 1 1 2 7M3 4v7h7',
-  copy: 'M9 9h12v12H9zM15 5V3H3v12h2',
+  chevron: 'm6 9 6 6 6-6',
   close: 'M5 5l14 14M5 19 19 5',
   no: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M6 6l12 12',
 };
@@ -194,8 +195,8 @@ function render() {
       ic('down') +
       ' Download SVG</a><button class="line" data-open="code">' +
       ic('code') +
-      ' Get code</button><button class="soft icon" title="Copy SVG" aria-label="Copy SVG" data-act="copy">' +
-      ic('copy') +
+      ' Get code</button><button class="soft copy-toggle" popovertarget="copy-options" data-act="copy">' +
+      'Copy ' + ic('chevron') +
       '</button>',
   );
   const focus = (arr, x, n) => (arr.slice(0, n).includes(x) ? arr.slice(0, n) : [...arr.slice(0, n - 1), x]);
@@ -349,7 +350,7 @@ $('#category').onchange = search;
 function code(tab) {
   activeTab = tab;
   const { path, seed, options, spec } = avatar(state);
-  const url = document.querySelector('.studio').dataset.api + path;
+  const { url, html } = embed(document.querySelector('.studio').dataset.api, path);
   const args = JSON.stringify(spec ?? seed, null, 2) + ', ' + JSON.stringify(options, null, 2);
   const ts =
     'import { ' +
@@ -367,7 +368,6 @@ function code(tab) {
       '} {...' +
       JSON.stringify(options, null, 2) +
       '} />';
-  const html = '<img src="' + url.replaceAll('&', '&amp;') + '" alt="Avatar" />';
   for (const b of dialog.querySelectorAll('[data-tab]'))
     b.setAttribute('aria-pressed', String(b.dataset.tab === tab));
   highlightCode($('#out-body'), { url, html, react, ts }[tab]);
@@ -383,7 +383,7 @@ function modal(name) {
     mouth: 'Mouth',
     accessory: 'Accessories',
     code: 'Get code',
-    svg: 'Copy SVG',
+    manual: 'Copy',
   }[name];
   $('#jobs').hidden = name !== 'job';
   $('.out').hidden = name !== 'code';
@@ -396,9 +396,8 @@ function modal(name) {
   else if (name === 'size') q('#body', '<div class="size-grid">' + options('size', sizes) + '</div>');
   else if (Object.hasOwn(wardrobe, name)) q('#body', styleChoices(name, false));
   else if (name === 'code') code(activeTab);
-  else if (name === 'svg') {
+  else if (name === 'manual') {
     q('#body', '<pre tabindex="0"></pre>');
-    $('#body pre').textContent = svg();
   } else
     q(
       '#body',
@@ -445,24 +444,16 @@ document.querySelector('.studio').addEventListener('click', async (e) => {
     state = future.pop();
     render();
   }
-  if (act === 'copy') {
-    try {
-      await navigator.clipboard.writeText(svg());
-      el.textContent = '✓';
-      $('#notice').textContent = 'SVG copied';
-      setTimeout(() => {
-        el.innerHTML = ic('copy');
-        $('#notice').textContent = '';
-      }, 1500);
-    } catch {
-      if (dialog.open) return;
-      modal('svg');
-      const range = document.createRange();
-      range.selectNodeContents($('#body pre'));
-      window.getSelection().removeAllRanges();
-      window.getSelection().addRange(range);
-    }
-  }
+});
+mountCopy($('.actions'), () => state, (label, value) => {
+  if (dialog.open) return;
+  modal('manual');
+  $('#title').textContent = label;
+  $('#body pre').textContent = value;
+  const range = document.createRange();
+  range.selectNodeContents($('#body pre'));
+  window.getSelection().removeAllRanges();
+  window.getSelection().addRange(range);
 });
 function start() {
   dialog.close();

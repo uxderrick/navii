@@ -3,10 +3,28 @@ import { PROFESSION_IDS, createAvatar } from '@usenavii/core';
 import { createApp } from '../src/app.js';
 import { avatar, face } from '../demos/studioAvatar.js';
 
+import { copyValue } from '../demos/studioCopy.js';
+
 const app = createApp();
 const state = { ...face('Ama'), size: 320, background: 'none', animated: true };
 
 describe('Studio', () => {
+  it('copies hosted embeds and preserves animation only for formats that support it', () => {
+    const base = 'https://api.navii.dev';
+    for (const job of ['', 'developer']) {
+      const model = { ...state, job };
+      const { path, svg } = avatar(model);
+      const copy = (format: string) => copyValue(format, model, base);
+      expect(copy('url')).toBe(base + path);
+      expect(copy('html')).toBe('<img src="' + base + path.replaceAll('&', '&amp;') + '" alt="Avatar" />');
+      expect(copy('svg')).toBe(svg);
+      const still = avatar({ ...model, animated: false }).svg;
+      expect(copy('figma')).toBe(still);
+      expect(copy('png')).toBe(still);
+      expect(model.animated).toBe(true);
+    }
+  });
+
   it('reserves all five panels before hydration and keeps style choices outside Details', async () => {
     const html = await (await app.request('/builder')).text();
     const editor = html.slice(html.indexOf('id="customize"'), html.indexOf('</section></main>'));
