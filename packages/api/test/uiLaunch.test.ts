@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { runInNewContext } from 'node:vm';
-import { uiLogo } from '../src/uiLogo.js';
+import { siteLogo, uiLogo } from '../src/uiLogo.js';
 import { createApp } from '../src/app.js';
 import { metrics } from '../src/resourceAnalytics.js';
 import { uiDocs } from '../src/uiDocs.js';
@@ -98,9 +98,21 @@ it('links the Navii UI mark to the library and keeps the main site brand separat
     expect(nav).toContain(`<a class="brand" href="/ui">${uiLogo}</a>`);
     expect(html.split(uiLogo)).toHaveLength(2);
   }
-  const site = await body('/resources');
-  expect(site).toMatch(/<a class="brand" href="\/">\s*<img src="\/favicon.svg"/);
-  expect(site).not.toContain(uiLogo);
+  for (const path of ['/', '/resources', '/builder', '/docs/quickstart', '/blog']) {
+    const site = await body(path);
+    expect(site, path).toContain(`<a class="brand" href="/">${siteLogo}</a>`);
+    expect(site, path).not.toContain(uiLogo);
+  }
+  expect(siteLogo).toContain('aria-label="Navii"');
+  expect(siteLogo).not.toContain('rotate(-7');
+  expect(uiLogo).toContain('rotate(-7');
+  expect(await body('/million')).toContain(siteLogo);
+  const icon = await body('/favicon.svg');
+  expect(icon).toContain('fill="#ffac36"');
+  expect(icon).not.toContain('rotate(-7');
+  const touch = await app.request('/apple-touch-icon.png');
+  expect(touch.headers.get('content-type')).toBe('image/png');
+  expect(new DataView(await touch.arrayBuffer()).getUint32(16)).toBe(180);
 });
 
 it('serves the rotating landing preview and keeps agent navigation on its own page', async () => {

@@ -1,3 +1,4 @@
+import { logoArt, uiLogoArt } from './uiLogo.js';
 import { readFile } from 'node:fs/promises';
 import { createAvatar, type AvatarOptions } from '@usenavii/core';
 import { svgToPng } from './raster.js';
@@ -54,9 +55,8 @@ function image(data: string | Buffer, x: number, y: number, size: number, type =
   return `<image x="${x}" y="${y}" width="${size}" height="${size}" href="data:image/${type};base64,${Buffer.from(data).toString('base64')}"/>`;
 }
 
-function brand(x: number) {
-  return `<clipPath id="brand"><circle cx="${x + 34}" cy="76" r="34"/></clipPath><g clip-path="url(#brand)">` +
-    image(createAvatar('navii', { size: 400 }), x, 42, 68) + '</g>' + text('navii', x + 79, 93, 48);
+function brand(x: number, ui = false) {
+  return `<g transform="translate(${x} 41) scale(1.6)">${ui ? uiLogoArt : logoArt}</g>`;
 }
 
 export function ogSvg(card: Card = { title: 'A face for every user.' }, logo?: Buffer) {
@@ -74,14 +74,14 @@ export function ogSvg(card: Card = { title: 'A face for every user.' }, logo?: B
     return `<g transform="translate(${600 + offset * 218} ${402 + offset ** 2 * 13}) rotate(${offset * 7})">
       <rect x="-114" y="-114" width="228" height="228" rx="58" stroke="white" stroke-width="9" fill="${i === 2 && logo ? '#f3f2f7' : wash}"/>${art}</g>`;
   }).join('');
-  return frame(brand(503) + text(card.title, 600, 238, Math.min(124, 1590 / card.title.length), '#211e29', 'middle') + row);
+  return frame(brand(504) + text(card.title, 600, 238, Math.min(124, 1590 / card.title.length), '#211e29', 'middle') + row);
 }
 
 export function guideSvg(title: string, seed: string, options: AvatarOptions, subtitle = 'Docs', date = '') {
   const lines = title.split('\n');
   const size = Math.min(date ? 53 : 100, 910 / Math.max(...lines.map(line => line.length)));
   const heading = lines.map((line, i) => text(line, 74, 309 + (i - lines.length + 1) * 60, size)).join('');
-  return frame(brand(74) + heading + text(subtitle, 74, 405, 76, '#653be2') +
+  return frame(brand(74, subtitle.startsWith('Navii UI')) + heading + text(subtitle, 74, 405, 76, '#653be2') +
     text(date, 74, 498, 35, '#514b62') +
     `<g transform="translate(920 315) rotate(8)"><rect x="-201" y="-201" width="402" height="402" rx="101" fill="#c9f4e7" stroke="white" stroke-width="14"/>
     ${image(mascot(seed, options), -190, -190, 380)}</g>`, '#f1ecff');
