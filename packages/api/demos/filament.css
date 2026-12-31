@@ -18,10 +18,10 @@
 #nv-fil .person{width:100%;text-align:left;padding:12px;gap:14px;border-radius:13px}
 #nv-fil .person:hover{background:var(--bg-2)}
 #nv-fil .person[aria-pressed=true]{background:var(--selected);color:var(--accent-2)}
-#nv-fil .person strong{font-size:15px;letter-spacing:-.02em}
+#nv-fil .person strong{font-size:15px;font-weight:500;letter-spacing:-.02em}
 #nv-fil small{display:block;font-size:13px;color:var(--muted);font-weight:400}
 #nv-fil .source{margin-left:auto;font-size:13px;color:var(--muted)}
-#nv-fil .face{display:grid;place-items:center;border-radius:50%;width:54px;height:54px;flex:none;background:#f6f5fa;overflow:hidden;font-weight:600}
+#nv-fil .face{display:grid;place-items:center;border-radius:50%;width:54px;height:54px;flex:none;background:#f6f5fa;overflow:hidden;font-weight:500}
 #nv-fil .face>*{width:100%;height:100%;object-fit:contain;display:block}
 #nv-fil .initials{background:#16151c;color:white}
 #nv-fil .detail{border-radius:0 19px 19px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;min-width:0;background:var(--selected)}

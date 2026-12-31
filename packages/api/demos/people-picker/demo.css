@@ -1,10 +1,8 @@
 * { box-sizing:border-box }
 body { margin:0; font:15px/1.5 Inter,system-ui,sans-serif; background:var(--bg); color:var(--ink) }
-#picker { max-width:1192px; margin:auto; padding:0 var(--gutter); min-height:calc(100svh - 48px) }
-#picker header,.mascots,.toolbar,.panel-title,.picker-links { display:flex; align-items:center }
-#picker header { justify-content:space-between; gap:16px; margin:var(--page-space) 0 28px }
-#picker h1 { font-size:26px; font-weight:500; line-height:1.12; letter-spacing:-.045em; margin:0 0 10px }
-#picker p { color:var(--muted); margin:0; letter-spacing:-.015em }
+#picker { min-height:calc(100svh - 48px) }
+.mascots,.toolbar,.panel-title,.picker-links { display:flex; align-items:center }
+#picker-demo p { color:var(--muted); margin:0; letter-spacing:-.015em }
 .mascots img { border-radius:50%; width:clamp(44px,7vw,78px); aspect-ratio:1; margin-left:-10px; border:3px solid var(--bg); background:#c7f6e5; transform:rotate(-9deg) }
 .mascots img:nth-child(2) { background:#e7deff; transform:translateY(-6px); z-index:1 }
 .mascots img:last-child { background:#ffeac3; transform:rotate(9deg) }
@@ -24,11 +22,8 @@ body { margin:0; font:15px/1.5 Inter,system-ui,sans-serif; background:var(--bg);
 #picker [data-dark=true] .stage { background:#1b1a21 radial-gradient(#ffffff12 1px,transparent 1px) center/14px 14px }
 .stage .pp { font-size:15px; --blue:#6435d6 }
 .stage .pp[data-dark=true] { --blue:#c1a9ff }
-.stage .pp-field { background:var(--paper); min-height:46px }
 .stage .pp-field button { width:44px; height:44px }
-.stage .pp-field:focus-within { box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 14%,transparent) }
 .stage .pp label,.stage .pp-mark { font-size:15px; font-weight:500 }
-.stage .pp small,.stage .pp-dept { font-size:14px; font-weight:400 }
 /* Reserve the results row independently of wrapped selections, even after Escape. */
 .stage .pp:has(.pp-chosen) { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto minmax(360px,auto); align-items:start }
 .stage .pp [role=listbox] { max-height:342px }
@@ -61,8 +56,6 @@ html:has(.picker-panel[open]) { overflow:hidden }
 .picker-source [aria-pressed=true] { background:var(--selected); color:var(--accent-2) }
 .picker-source [role=status] { min-height:22px }
 @media(min-width:821px) {
-  #picker header { margin:clamp(32px,3vw,44px) 0 24px }
-  #picker h1 { font-weight:400; letter-spacing:-.04em; margin-bottom:8px }
   .mascots { padding-right:3px }
   .mascots img { width:60px; margin-left:-13px; transform:rotate(-7deg) }
   .mascots img:nth-child(2) { width:68px; transform:translateY(-5px) }
@@ -77,11 +70,10 @@ html:has(.picker-panel[open]) { overflow:hidden }
   .toolbar button svg:first-child { width:17px; height:17px }
 }
 @media(max-width:680px) {
-  #picker header { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; margin:22px 0 20px }
+  #picker header { display:grid; align-items:center; grid-template-columns:minmax(0,1fr) auto; gap:8px; margin-bottom:20px }
   #picker header > div:first-child { display:contents }
-  #picker h1 { font-size:24px; margin:0; overflow-wrap:anywhere }
-  #picker header p { grid-area:2/1/3/3 }
-  .mascots { grid-area:1/2 }
+  #picker header p { grid-area:2/1/3/3; margin:0 }
+  .mascots { grid-area:1/2; height:var(--page-title) }
   .mascots img { border-width:2px; width:40px }
   .toolbar { padding:8px; gap:3px }
   .toolbar .example-choice { padding:0 10px; gap:5px }

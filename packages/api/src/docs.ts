@@ -1,10 +1,11 @@
+import { backNav } from './uiNav.js';
 import { galleryCards } from './pageMeta.js';
 import { guideIndex, guidePage, guides, roleStrip } from './avatarGuides.js';
 import { contributorsPage } from './contributors.js';
 import { codeStyles, copyButton, copyScript, highlightScript, syntaxColors } from './codeBlock.js';
 import { siteTheme } from './siteTheme.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
-import { siteNav, siteNavStyles } from './siteNav.js';
+import { backLinkStyles, siteNav, siteNavStyles } from './siteNav.js';
 /**
  * Documentation site served under /docs/*.
  *
@@ -179,7 +180,11 @@ function decodeCodeHtml(value: string): string {
 }
 
 function shell(title: string, content: string, currentSlug: string, summary: string): string {
-  const pageTitle = `${escapeHtml(guides.find(g => g.slug === currentSlug)?.heading ?? title)} — Navii docs`;
+  const guide = guides.find(g => g.slug === currentSlug);
+  const label = escapeHtml(guide?.heading ?? title);
+  const pageTitle = `${label} — Navii docs`;
+  const trail = guide ? backNav('/docs/guides', 'Avatar guides')
+    : currentSlug === 'overview' ? '' : backNav('/docs/overview', 'Docs');
   const desc = escapeHtml(summary);
   const url = `${SITE_BASE}/docs/${currentSlug}`;
   const card = galleryCards.get('/docs/' + currentSlug);
@@ -238,6 +243,7 @@ ${siteNav(true)}
     </aside>
 
     <main class="content" id="main-content" tabindex="-1">
+      ${trail}
       ${content}
 
       <nav class="pager">
@@ -565,7 +571,7 @@ function pageQuickstart(): string {
 
     <section id="react">
       <h2 id="install">Install Navii</h2>
-      <select id="sdk-picker" aria-label="Choose a package" hidden>
+      <select id="sdk-picker" aria-label="Choose a package" class="site-field" hidden>
         ${packages.map(({ slug, label }) => `<option value="${slug}">${label}</option>`).join('')}
       </select>
       ${packages.map(({ slug, label, command }) => `
@@ -1755,6 +1761,8 @@ function pageChangelog(): string {
 function styleBlock(): string {
   return `<style>
 ${siteTheme}
+${backLinkStyles}
+.content .trail { margin-top:0 }
 ${codeStyles}
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
@@ -1785,17 +1793,12 @@ html { scroll-padding-top: 84px; }
   appearance: none;
   width: 100%;
   min-width: 0;
-  height: 46px;
-  padding: 0 42px 0 16px;
-  border: 1px solid var(--line-2);
-  border-radius: 48px;
+  padding-right: 42px;
   background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23211e29' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 18px center / 18px;
   color: var(--ink);
-  font: 500 16px system-ui, sans-serif;
   text-overflow: ellipsis;
   cursor: pointer;
 }
-#doc-page:focus-visible, #sdk-picker:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #sdk-picker { margin-bottom: 16px; }
 @media (max-width: 900px) {
   html { scroll-padding-top: 142px; }
@@ -1862,23 +1865,17 @@ a:focus-visible, button:focus-visible {
 .role-strip img { display: block; max-width: 100%; height: auto; }
 .role-strip figcaption { color: var(--ink); font-size: 14px; font-weight: 600; text-transform: capitalize; }
 .guide-index { margin-bottom: 32px; }
-.content .guide-index a { display: flex; align-items: center; gap: 20px; padding: 20px 0; color: var(--muted); border-bottom: 1px solid var(--line); text-decoration: none; }
-.guide-index strong { display: block; color: var(--ink); font-size: 20px; line-height: 1.2; margin-bottom: 6px; }
+.content .guide-index a { font: var(--card-detail); display: flex; align-items: center; gap: 20px; padding: 20px 0; color: var(--muted); border-bottom: 1px solid var(--line); text-decoration: none; }
+.guide-index strong { display: block; color: var(--ink); font:var(--card-label); letter-spacing:-.02em; margin-bottom: 6px; }
 .guide-index a:is(:hover,:focus-visible) strong { color: var(--accent); text-decoration: underline; }
 .guide-index a > img { width: clamp(56px, 10vw, 88px); height: auto; }
 .content .guide-index a:first-child { display: block; padding: 0 0 24px; }
 .guide-index .role-strip { margin-bottom: 16px; }
 
 .content { max-width: 760px; min-width: 0; overflow-wrap: anywhere; }
-.content .page-head { margin-bottom: 48px; }
-.content .page-head h1 {
-  font-size: var(--page-title);
-  letter-spacing: -.045em;
-  line-height: 1.15;
-  margin: 0 0 12px;
-  font-weight: 600;
-}
-.content .page-head .lede { font-size: 17px; color: var(--muted); margin: 0; max-width: 60ch; }
+.content .page-head { margin-bottom: 28px; }
+.content .page-head h1 { font: var(--page-heading); letter-spacing: var(--page-tracking); margin: 0 0 var(--page-gap); }
+.content .page-head .lede { font-size: var(--page-intro); line-height: 1.5; color: var(--muted); margin: 0; max-width: 60ch; }
 .content section { margin-bottom: 48px; }
 .content section h2 {
   font-size: 20px;
@@ -1928,7 +1925,8 @@ a:focus-visible, button:focus-visible {
   background: #fff; color: var(--ink); text-decoration: none;
 }
 .contributor:hover, .contributor:focus-within { border-color: var(--accent); }
-.contributor a { color: var(--ink); }
+.contributor a { color: var(--ink); font: var(--card-detail); }
+.contributor strong { font:var(--card-label); letter-spacing:-.02em; }
 .portrait { display: grid; padding: 0; border: 0; border-radius: 50%; margin: 0 0 8px; background: #eee9ff; cursor: pointer; }
 .portrait img { grid-area: 1 / 1; border-radius: 50%; }
 .portrait:disabled { cursor: default; }
@@ -1938,8 +1936,8 @@ a:focus-visible, button:focus-visible {
 }
 .contributor:nth-child(3n+2) .portrait { background: #d7f9ee; }
 .contributor:nth-child(3n) .portrait { background: #ffedce; }
-.contributor span { font-size: 14px; color: var(--muted); }
-.contributor small { color: var(--accent); margin-bottom: 8px; }
+.contributor span { font: var(--card-detail); color: var(--muted); }
+.contributor small { font:var(--card-detail); color: var(--accent); margin-bottom: 8px; }
 .contributor span:last-child { margin-top: auto; padding-top: 8px; }
 
 /* tables */

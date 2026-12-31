@@ -6,20 +6,20 @@ body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.5 Inter,sys
 .search,.control,.heading,.toolbar,.variants,.seg,.file-bar,.heading a { display:flex; align-items:center }
 .heading,.toolbar { justify-content:space-between }
 #library > header h1,.ui-guide h1 {
-  overflow-wrap:anywhere; margin:20px 0 0; font:400 clamp(min(8.125vw,29px),6.6vw,48px)/1.08 'Changa One',system-ui,sans-serif; letter-spacing:-.035em; word-spacing:.06em
+  overflow-wrap:anywhere; margin:0; font:var(--page-heading); letter-spacing:var(--page-tracking)
 }
 #library > header h1 span,.ui-guide h1 > span:first-child { color:var(--accent) }
 .ui-guide h1 .agents { gap:.08em; vertical-align:-.04em }
 .ui-guide h1 .agents svg { width:.72em; height:.72em }
 .ui-guide h1 :is(svg,picture) { box-sizing:border-box }
-.ui-guide h1 + p,#library > header p { margin:12px 0 0; color:var(--muted); font-size:clamp(15px,1.45vw,17px); line-height:1.5 }
+.ui-guide h1 + p,#library > header p { margin:var(--page-gap) 0 0; color:var(--muted); font-size:var(--page-intro); line-height:1.5 }
 #library .heading h2,.ui-fallback :is(h2,h3),.ui-guide h2,.ui-reference h3 {
   margin:0; font-size:20px; font-weight:500; line-height:1.3; letter-spacing:-.035em
 }
 #library .heading h2 { min-width:0; overflow-wrap:anywhere; text-wrap:balance }
 .ui-guide strong,.component-sheet strong,.code-toolbar button { font-family:inherit; font-weight:500 }
 #catalogue > section > p,#catalogue .browse p,#catalogue .install p { margin:8px 0 0; color:var(--muted) }
-#catalogue { display:grid; grid-template-columns:235px minmax(0,1fr); gap:5%; margin-top:38px; min-height:600px }
+#catalogue { display:grid; grid-template-columns:235px minmax(0,1fr); gap:5%; margin-top:28px; min-height:600px }
 #catalogue .heading { gap:10px }
 #catalogue .heading a { flex:none; margin-left:auto }
 #catalogue .heading:has(.copy-link) { gap:0; justify-content:flex-start }
@@ -47,18 +47,18 @@ body:has(.component-sheet[open],#code-reference:modal) { overflow:hidden }
 .component-sheet header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; font-size:20px; letter-spacing:-.04em }
 .component-sheet header button { min-height:44px; border-radius:50%; background:var(--bg-2) }
 .component-sheet .browse .control { font-size:15px; min-height:48px }
-.search { flex:none; gap:10px; border:1px solid var(--line-2); border-radius:30px; height:44px; padding:0 16px; color:var(--muted); background:white }
-.search input { min-width:0; flex:1; font:inherit; font-size:14px; border:none; outline:none; color:var(--ink); background:none }
-.search:focus-within,.control:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+.search { flex:none; gap:10px; padding:0 14px; color:var(--muted) }
+.search input { min-width:0; flex:1; font:inherit; border:none; outline:none; color:var(--ink); background:none }
+.control:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
 .control { background:none; border:none; cursor:pointer; min-height:36px; color:var(--muted); font:inherit; font-weight:500; font-size:14px; gap:7px; padding:0 13px; border-radius:10px; white-space:nowrap }
 .browse .control svg { flex:none }
 .browse .control { white-space:normal; text-align:left; width:100%; min-height:46px; font-size:15px; gap:12px; color:var(--muted); font-weight:400; border-radius:12px; margin-bottom:2px }
 .control:hover { background:var(--bg-2); color:var(--ink) }
 .browse .control[aria-pressed=true] { background:#f0ecff; color:var(--accent-2); font-weight:500 }
-.ui-guide a,#catalogue :is(.heading,.install,.ui-fallback,.example-footer) a,.ui-doclinks a {
+.ui-guide a,#catalogue :is(.heading,.install,.ui-fallback,.example-footer) a {
   color:var(--ink); font-weight:500; text-decoration:underline; text-decoration-color:var(--line-2); text-underline-offset:4px
 }
-.ui-guide a:hover,#catalogue :is(.heading,.install,.ui-fallback,.example-footer) a:hover,.ui-doclinks a:hover { text-decoration-color:currentColor }
+.ui-guide a:hover,#catalogue :is(.heading,.install,.ui-fallback,.example-footer) a:hover { text-decoration-color:currentColor }
 #catalogue .heading a { gap:8px; font-size:14px; min-height:44px; padding:0 14px; background:white;
   border-radius:24px; border:1px solid var(--ui-outline); box-sizing:border-box; text-decoration:none }
 #catalogue .heading a:hover { background:#f5f2fd; color:var(--accent-2) }
@@ -119,7 +119,6 @@ body:has(.component-sheet[open],#code-reference:modal) { overflow:hidden }
 @media(max-width:800px) {
   #library,main.ui-guide { padding-top:16px }
   #library { padding-top:10px }
-  #library > header h1 { margin-top:10px }
   #library > header p { margin-top:6px }
   #catalogue { display:block; margin-top:14px; min-height:720px }
   .search input { font-size:16px }
@@ -197,26 +196,15 @@ body:has(.component-sheet[open],#code-reference:modal) { overflow:hidden }
   .ui-reference dl > div { grid-template-columns:1fr; gap:6px }
 }
 .source-state { display:grid; place-items:center; height:var(--height) }
-.ui-doclinks { display:flex; flex-wrap:wrap; gap:0 20px; margin-top:16px }
-.ui-doclinks .ui-action {
-  display:inline-flex; align-items:center; gap:7px; min-height:44px;
-  font-size:14px; letter-spacing:-.015em; white-space:nowrap
-}
-.ui-doclinks .ui-action:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
-nav.ui-doclinks { margin:0 }
-nav.ui-doclinks .ui-action {
-  box-sizing:border-box; padding:0 16px 0 12px; background:white; border:1px solid var(--ui-outline);
-  border-radius:24px; font-size:15px; text-decoration:none
-}
-nav.ui-doclinks .ui-action:hover { color:var(--accent-2); background:#f5f2fd }
+#library .trail,.ui-guide .trail { margin-top:0 }
 .ui-browse-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:18px }
 .ui-browse-cards a {
   display:grid; align-content:start; gap:6px; border:1px solid var(--line);
   background:white; border-radius:18px; padding:24px; text-decoration:none
 }
 .ui-browse-cards svg { width:22px; height:22px; margin-bottom:10px; padding:10px; border-radius:50%; background:#f0ecff; color:var(--accent-2) }
-.ui-browse-cards strong { font-size:20px; letter-spacing:-.035em }
-.ui-browse-cards span { font-size:15px; font-weight:400; color:var(--muted) }
+.ui-browse-cards strong { font:var(--card-label); letter-spacing:-.02em }
+.ui-browse-cards span { font:var(--card-detail); color:var(--muted) }
 .ui-browse-cards a:hover { background:var(--bg-2) }
 .ui-browse-cards a:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
 @media(max-width:640px) {

@@ -137,7 +137,7 @@ const landingStyles = `
 #ui-home .section-head a:hover { text-decoration-color:currentColor; color:var(--accent-2) }
 #ui-home .tiles { display:grid; grid-template-columns:minmax(0,1fr); gap:18px }
 #ui-home .tile { display:block; min-width:0; container-type:inline-size }
-#ui-home .tile h3 { display:flex; align-items:center; justify-content:space-between; min-height:44px; gap:6px; font-size:15px; letter-spacing:-.02em; font-weight:500 }
+#ui-home .tile h3 { display:flex; align-items:center; justify-content:space-between; min-height:44px; gap:6px; font:var(--card-label); letter-spacing:-.02em }
 #ui-home .sample :is(strong,b) { font-weight:500 }
 #ui-home .tile:hover h3, #ui-home .actions a:last-child:hover { color:var(--accent-2) }
 #ui-home .sample { background:#f5f5f6; display:grid; place-items:center; border-radius:20px; aspect-ratio:1.8; overflow:hidden; font-size:3.8cqw; line-height:1.4; font-weight:500 }
@@ -147,14 +147,14 @@ const landingStyles = `
 #ui-home .stack { display:flex; padding-left:3cqw }
 #ui-home .stack > * { width:17cqw; border-radius:50%; border:1cqw solid white; margin-left:-3cqw }
 #ui-home .stack b { display:grid; place-items:center; background:#f5f5f8; font-size:5cqw }
-#ui-home .picker { width:78%; padding:2cqw }
+#ui-home .picker { width:78%; padding:2cqw; font-size:min(15px,5cqw) }
 #ui-home .picker :is(div,span), #ui-home .chat { display:flex; gap:2cqw; align-items:center }
 #ui-home .picker div { padding:1.3cqw 2cqw }
 #ui-home .picker div:first-child { border-bottom:1px solid var(--line); padding-bottom:2cqw; margin-bottom:1cqw }
-#ui-home .picker span { padding:1cqw 2cqw 1cqw 1cqw; border-radius:8cqw; background:#eeedff; color:#4432a1; font-size:3.3cqw }
+#ui-home .picker span { padding:1cqw 2cqw 1cqw 1cqw; border-radius:8cqw; background:#eeedff; color:#4432a1 }
 #ui-home .picker img { width:8cqw }
 #ui-home .picker span img { width:6cqw }
-#ui-home .picker small { margin-left:auto }
+#ui-home .picker small { margin-left:auto; font-size:min(13px,4cqw); font-weight:400 }
 #ui-home .chat { align-items:flex-start }
 #ui-home .chat img { width:11cqw; border:.65cqw solid white }
 #ui-home .chat small { margin-left:1cqw }

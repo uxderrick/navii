@@ -53,8 +53,8 @@ export function galleryHtml(route: keyof typeof grids) {
         </svg>Read docs</a>
     </header>
     ${jobs ? `<div class="tools">
-      <input type="search" placeholder="Search professions" aria-label="Search professions" maxlength="120">
-      <select aria-label="Industry"><option value="">All industries</option>${Object.keys(PROFESSION_GROUPS).map(group => `<option>${group}</option>`).join('')}</select>
+      <input class="site-field" type="search" placeholder="Search professions" aria-label="Search professions" maxlength="120">
+      <select class="site-field" aria-label="Industry"><option value="">All industries</option>${Object.keys(PROFESSION_GROUPS).map(group => `<option>${group}</option>`).join('')}</select>
     </div>
     <div id="results" role="status" class="visually-hidden"></div>
     <div id="empty" hidden>No matching professions. <button>Clear filters</button></div>` : ''}

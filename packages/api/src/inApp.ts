@@ -28,7 +28,7 @@ export function inApp(api: string, copyButton: string) {
         </div>
         <div class="app-tools">
           <label for="seed-input">User ID</label>
-          <input id="seed-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="42" value="42">
+          <input id="seed-input" class="site-field" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="42" value="42">
           <button type="button" id="animated-toggle" role="switch" aria-checked="false">Animated<span></span></button>
         </div>
       </div>

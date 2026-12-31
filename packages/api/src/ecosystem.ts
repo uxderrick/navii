@@ -5,7 +5,7 @@ import { createAvatar, type AvatarOptions } from '@usenavii/core';
 import { codeStyles, copyScript } from './codeBlock.js';
 import { codeBlock } from './docs.js';
 import { components, site } from './registry.js';
-import { navAction } from './uiNav.js';
+import { backNav } from './uiNav.js';
 import { backLinkStyles, siteNav, siteNavStyles } from './siteNav.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
 import { siteTheme } from './siteTheme.js';
@@ -26,7 +26,7 @@ export function partnersHtml() {
   const description = 'Give everyone a recognizable avatar from their first sign-in. Bring Navii to your app, starter kit or design tool.';
   return page('Partners', description, `
     <header class="pitch split">
-      <div><h1>Partner with<br><em>Navii.</em></h1>
+      <div><h1>Partner with <em>Navii.</em></h1>
         <p>${description}</p>
         <div class="actions"><a class="pill" href="${contact}">Get in touch</a>
         <a class="pill outline" href="/integrations">Integrations</a></div>
@@ -103,10 +103,10 @@ function playground(name: Demo, title: string, description: string, hasGuide = t
     supabase: () => [office('bea'), job('photographer'), job('pilot'), office('eli')],
   }[name]();
   return `
+    ${backNav('/integrations#' + name, 'Integrations')}
     <header class="demo-hero">
+      <div><h1>${title}</h1><p>${description}</p></div>
       <div class="cast" aria-hidden="true">${cast.join('')}</div>
-      <h1>${title}</h1>
-      <p>${description}</p>
     </header>
     <div id="playground"><p class="center">The interactive demo needs JavaScript.${hasGuide ? ' <a href="#install">View installation instructions</a>' : ''}</p></div>
     <script defer src="/playgrounds/${name}.js"></script>`;
@@ -223,7 +223,6 @@ export function framerHtml() {
   const description = 'Edit a team section and copy it into Framer.';
   return page('Framer', description, `
     ${playground('framer', 'Navii for <em>Framer</em>', description, false)}
-    <p class="center">${navAction('back','/integrations#framer','All integrations')}</p>
   `, 'framer');
 }
 
@@ -231,7 +230,6 @@ export function filamentHtml() {
   const description = 'Keep saved photos and give everyone else a mascot in Filament 5.';
   return page('Filament', description, `
     ${playground('filament', 'Navii for <em>Filament</em>', description, false)}
-    <p class="center">${navAction('back','/integrations#filament','All integrations')}</p>
   `, 'filament');
 }
 
@@ -239,7 +237,6 @@ export function reviewerPickerHtml() {
   const description = 'Choose reviewers and use your selection to start an app.';
   return page('Lovable and v0', description, `
     ${playground('lovable-v0', 'Navii for <em>Lovable and v0</em>', description, false)}
-    <p class="center">${navAction('back','/integrations#lovable-v0','All integrations')}</p>
   `, 'lovable-v0');
 }
 
@@ -341,8 +338,8 @@ a:hover { color:var(--accent-2) }
 .skip:not(:focus) { position:absolute; clip-path:inset(50%) }
 h1,h2,h3,p { margin:0 }
 h1,h2,h3 { line-height:1.06; letter-spacing:-.035em; text-wrap:balance }
-h1 { font-size:clamp(36px,6vw,68px); font-weight:600 }
-h2 { font-size:clamp(26px,3vw,36px); font-weight:600 }
+h1 { font:var(--page-heading); letter-spacing:var(--page-tracking); overflow-wrap:anywhere }
+h2 { font-size:22px; font-weight:500; line-height:1.25 }
 h3 { font-size:20px; font-weight:500; letter-spacing:-.028em }
 em { color:var(--accent); font-style:normal }
 p { margin-top:14px; color:var(--muted); text-wrap:pretty }
@@ -351,13 +348,14 @@ main > section { margin-top:clamp(52px,7vw,92px); scroll-margin-top:94px }
 .split { display:grid; grid-template-columns:1fr 1fr; gap:5%; align-items:center }
 .split > * { min-width:0 }
 .pitch { padding-top:var(--page-space) }
-.pitch p { max-width:480px; margin-top:24px }
+.pitch p { max-width:480px }
+header p { margin-top:var(--page-gap) }
 .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:30px }
 .pill,.choices button { display:inline-flex; align-items:center; justify-content:center; background:var(--ink); color:white; border:1px solid transparent; border-radius:99px; padding:0 20px; min-height:44px; font:500 15px/1.3 Inter,system-ui,sans-serif; text-decoration:none; cursor:pointer }
 .pill:hover { color:white; background:var(--accent-2) }
 .outline,.choices button { background:white; border-color:var(--line-2); color:var(--ink) }
 .outline:hover,.choices button:hover { background:var(--bg-2); color:var(--ink) }
-.art { position:relative; container-type:inline-size; aspect-ratio:1.42 }
+.art { width:min(100%,360px); justify-self:center; position:relative; container-type:inline-size; aspect-ratio:1.42 }
 .art div { position:absolute; width:38%; aspect-ratio:.87; display:grid; place-items:center; border-radius:23%; border:1.5cqw solid var(--bg); top:25%; background:#dceeff; transform:rotate(-16deg); left:1% }
 .art div:nth-child(2) { left:29%; top:3%; width:42%; background:#e9dbff; z-index:1; transform:rotate(4deg) }
 .art div:nth-child(3) { left:61%; transform:rotate(17deg); background:#caf8e9 }
@@ -370,7 +368,7 @@ main > section { margin-top:clamp(52px,7vw,92px); scroll-margin-top:94px }
 .scene,.invite,.figma { border-radius:28px; background:#f0ebff }
 .scene { height:180px; margin-bottom:24px; font-size:24px; gap:10px }
 .scene img,.scene b { width:24%; height:auto; aspect-ratio:1 }
-.scene b { display:grid; place-items:center; border-radius:50%; background:white; font-size:20px }
+.scene b { display:grid; place-items:center; border-radius:50%; background:white; font-size:20px; font-weight:500 }
 article:nth-child(2) .scene { background:#ffefcf }
 article:nth-child(3) .scene { background:#ddf5ff }
 .stack { gap:0 }
@@ -380,12 +378,13 @@ article:nth-child(3) .scene { background:#ddf5ff }
 .invite,.figma { padding:clamp(26px,5vw,62px) }
 .invite .pill,.figma .pill { margin-top:24px }
 header.center { padding-top:var(--page-space) }
-header.center:has(+ .catalog) h1 { font-size:var(--page-title); letter-spacing:-.045em }
 main > .catalog { margin-top:34px; align-items:start; gap:34px 24px }
 .catalog a { color:var(--ink); text-decoration:none; scroll-margin-top:90px }
 .catalog a:is(:hover,:focus-visible) h2 { color:var(--accent) }
-.catalog h2 { margin-top:17px; font-size:20px; font-weight:500; line-height:1.3; letter-spacing:-.035em }
-.catalog p { margin-top:6px; font-size:16px }
+.catalog h2 { margin-top:17px }
+.catalog h2,.scene + h3 { font:var(--card-label); letter-spacing:-.02em }
+.catalog p { margin-top:6px }
+.catalog p,.ways article p { font:var(--card-detail) }
 .catalog .cover { container-type:inline-size; aspect-ratio:2.12; position:relative; border-radius:clamp(21px,3vw,28px); background:#eee8ff }
 #makerkit .cover { background:#fff0cf }
 #nextjs .cover { background:#eeeff3 }
@@ -419,16 +418,11 @@ main > .catalog { margin-top:34px; align-items:start; gap:34px 24px }
   .catalog a:hover .friend { transform:translate(calc(-50% + 1.2cqw),-54%) rotate(-4deg) }
   .catalog a:hover :is(.pos-2,.pos-3) { transform:translate(calc(-50% - 1.2cqw),-54%) rotate(4deg) }
 }
-.demo-hero { position:relative; text-align:center; padding:clamp(30px,5vw,64px) 0 40px }
-.demo-hero h1 { font-size:var(--page-title); letter-spacing:-.045em }
-.demo-hero em { overflow-wrap:anywhere; position:relative }
-.demo-hero em::after { content:""; position:absolute; left:2%; top:98%; width:96%; height:.12em; border-top:.06em solid #ffc944; border-radius:50%; transform:rotate(-1deg) }
-.demo-hero p { max-width:58%; margin:24px auto 0; text-wrap:balance }
-.cast { position:absolute; inset:0; display:flex; align-items:center; pointer-events:none }
-.cast img { width:min(10vw,118px); height:auto; transform:rotate(-14deg) }
-.cast img:nth-child(2) { margin-left:-3%; transform:translateY(18%) rotate(9deg) }
-.cast img:nth-child(3) { margin-left:auto; transform:translateY(18%) rotate(-8deg); z-index:1 }
-.cast img:last-child { margin-left:-3%; transform:rotate(13deg) }
+.demo-hero { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; margin-bottom:24px }
+.demo-hero p { max-width:68ch; margin-top:var(--page-gap); line-height:1.5; letter-spacing:-.015em }
+.cast { display:flex; align-items:center; flex:none; padding-left:12px }
+.cast img { width:clamp(44px,5vw,64px); height:auto; margin-left:-12px; transform:rotate(-8deg) }
+.cast img:nth-child(even) { transform:rotate(8deg) }
 #playground { --surface:white; --sun:#ffc944 }
 :where(#playground) :is(button,input,select) { font:inherit; color:inherit }
 #playground button,#playground select { cursor:pointer }
@@ -436,16 +430,12 @@ main > .catalog { margin-top:34px; align-items:start; gap:34px 24px }
 #playground p { margin:0 }
 #playground .bar { justify-content:flex-start }
 .guide { overflow-wrap:anywhere; max-width:800px; margin-inline:auto }
-.guide:has(.choices) h2,.namespace h2 { font-size:clamp(28px,4vw,40px) }
 .guide h3 { margin-top:36px }
-.guide [data-demo] h3 { margin-top:32px; font-size:clamp(21px,3vw,26px) }
+.guide [data-demo] h3 { margin-top:32px }
 .guide [data-code-block] { margin-top:18px }
 main > section + p.center { margin-top:48px }
 @media(max-width:760px) {
-  .cast { position:static; justify-content:center; margin-bottom:20px }
-  .cast img:nth-child(n) { width:min(19vw,82px); margin:0 -3px }
-  .demo-hero h1 { font-size:clamp(28px,8.6vw,42px) }
-  .demo-hero p { max-width:96%; font-size:16px }
+  .cast { display:none }
 }
 @media(prefers-reduced-motion:reduce) {
   #playground * { animation:none !important; transition:none !important }

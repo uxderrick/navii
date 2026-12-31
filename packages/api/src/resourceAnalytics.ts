@@ -4,8 +4,8 @@ export function metrics(uiPaths?: string[]) {
   return `<script id="resource-metrics">
 (() => {
   const page = location.pathname;
-  const pages = ${JSON.stringify(uiPaths ?? ['/resources', '/components/people-picker', '/tools/mock-users', '/builder'])};
-  const figmaLink = document.querySelectorAll('main a.open[data-resource]')[0];
+  const pages = ${JSON.stringify(uiPaths ?? ['/resources', '/resources/templates/team-directory', '/components/people-picker', '/tools/mock-users', '/builder'])};
+  const figmaLink = page.startsWith('/resources/figma/') && document.querySelectorAll('main a.open[data-resource]')[0];
   if (figmaLink) pages.push('/resources/figma/' + figmaLink.dataset.resource);
   if (location.origin !== 'https://navii.dev' || !pages.includes(page) ||
       navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
@@ -55,8 +55,8 @@ export function metrics(uiPaths?: string[]) {
     else if (pending.length < 20) pending.push(payload);
   }
 
-  if (page === '/resources' || figmaLink) {
-    const targets = figmaLink ? [figmaLink] : document.querySelectorAll('.kits a[data-resource]');
+  if (page === '/resources' || page === '/resources/templates/team-directory' || figmaLink) {
+    const targets = figmaLink ? [figmaLink] : document.querySelectorAll('main a[data-resource]');
     for (const link of targets) {
       const resource = link.dataset.resource;
       link.addEventListener('click', () => record('resource_click', resource));

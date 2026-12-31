@@ -131,7 +131,7 @@ ${siteFooterStyles}
 <body id="top">
 ${siteNav()}
 <div class="studio" data-api="${API_BASE}">
-<main><section id="portrait"><div id="scene"></div><div id="history"></div><div id="bar"><div class="name"><input id="seed" aria-label="Name or ID" maxlength="64" value="Derrick"><button class="ink" id="btn-random">Randomize</button></div><div class="actions"></div></div></section>
+<main><section id="portrait"><div id="scene"></div><div id="history"></div><div id="bar"><div class="name site-field"><input id="seed" aria-label="Name or ID" maxlength="64" value="Derrick"><button class="ink" id="btn-random">Randomize</button></div><div class="actions"></div></div></section>
 <section id="customize" aria-label="Customize">
   <h1>Build your Navii</h1>
   <div class="tabs">
@@ -167,8 +167,8 @@ ${siteNav()}
 <dialog aria-labelledby="title">
   <div class="row"><h2 id="title"></h2><button id="close" aria-label="Close"></button></div>
   <div id="jobs" hidden>
-    <input type="search" class="search" placeholder="Search by job title" aria-label="Search professions" maxlength="120">
-    <select id="category" aria-label="Filter professions">
+    <input type="search" class="search site-field" placeholder="Search by job title" aria-label="Search professions" maxlength="120">
+    <select id="category" class="site-field" aria-label="Filter professions">
       <option value="">All categories</option>
       ${Object.keys(PROFESSION_GROUPS).map(group => `<option>${group}</option>`).join('')}
     </select>

@@ -1,9 +1,9 @@
-import { uiNav } from './uiNav.js';
+import { backNav } from './uiNav.js';
 import { bindCopyScript, codeStyles, copyScript, highlightScript } from './codeBlock.js';
 import { pageMeta } from './pageMeta.js';
 import { kits } from './resources.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
-import { siteNav, siteNavStyles } from './siteNav.js';
+import { backLinkStyles, siteNav, siteNavStyles } from './siteNav.js';
 import { siteTheme } from './siteTheme.js';
 import { uiLanding } from './uiLanding.js';
 import { uiGuide } from './uiGuide.js';
@@ -16,7 +16,7 @@ function catalogue(item: typeof library[number]) {
   const links = Object.fromEntries(kits.map(kit => [kit.cover, kit.url]));
   return `<main id="library">
   <header>
-    ${uiNav()}
+    ${backNav('/ui', 'Navii UI')}
     <h1>Components <span>&amp; pages</span></h1>
     <p>React components and page templates for people and teams.</p>
   </header>
@@ -50,7 +50,7 @@ ${item ? '<style>@media (scripting: enabled){.ui-fallback{animation:waitForLibra
 ${pageMeta(path, uiTitle(path), summary, undefined, uiTitle(path), '/ui/og/' + path.slice(1).replaceAll('/', '-') + '.png')}
 <link rel="icon" href="/favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
-<style>${siteTheme}${siteNavStyles}${siteFooterStyles}${home ? '' : codeStyles}</style>
+<style>${siteTheme}${siteNavStyles}${siteFooterStyles}${home ? '' : codeStyles + backLinkStyles}</style>
 <link rel="stylesheet" href="/playgrounds/${home ? 'uiHome' : 'ui'}.css">
 </head><body>${siteNav(false, { ui: true })}
 ${item ? catalogue(item) : home ? uiLanding() : uiGuide(path)}

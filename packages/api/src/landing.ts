@@ -178,13 +178,13 @@ ${codeStyles}
 ${siteFooterStyles}
 
   .feature { display: grid; grid-template-columns: 1fr 1.15fr; align-items: center; gap: 6%; }
-  .hero { text-align: center; padding-top: var(--page-space); }
+  .hero { text-align: center; padding-top: clamp(28px, 4vw, 56px); }
   h1 { position: relative; width: fit-content; margin: auto; font-size: clamp(44px, 6vw, 78px); line-height: 1.04; letter-spacing: -.058em; font-weight: 650; }
   h1 em { margin-left: .06em; font-style: normal; color: var(--accent); position: relative; }
   h1 svg { position: absolute; width: 93%; left: 3%; top: 94%; height: .19em; overflow: visible; }
   .hero .spark { position: absolute; width: .54em; height: .54em; top: -.14em; left: -7%; }
   .hero .spark:last-child { width: .42em; top: .56em; left: 103%; transform: rotate(18deg); }
-  .lede, .feature p, .blurb { color: var(--muted); font-size: var(--page-intro); line-height: 1.5; max-width: 44ch; margin: 20px 0; }
+  .lede, .feature p, .blurb { color: var(--muted); font-size: clamp(15px, 1.45vw, 18px); line-height: 1.5; max-width: 44ch; margin: 20px 0; }
   .lede { margin: 24px auto 20px; text-wrap: balance; }
   .feature .hero-ctas { justify-content: flex-start; }
   .cast-section {
@@ -210,7 +210,7 @@ ${siteFooterStyles}
     .tile:nth-child(3n) img { animation: peek 4s -2s ease-in-out infinite alternate-reverse; }
     @keyframes peek { to { translate: 0 3%; } }
   }
-  .generator { --control-height: 72px; margin: 52px auto; width: min(100%, 520px); }
+  .generator { --control-height: 48px; margin: 52px auto; width: min(100%, 520px); }
   .fan { display: flex; align-items: flex-end; justify-content: center; margin: auto auto 22px; width: 96%; }
   .fan > * {
     position: relative; width: 18%; aspect-ratio: 1; padding: 0; background: #ece6ff;
@@ -225,16 +225,10 @@ ${siteFooterStyles}
   .fan .current { width: 36%; flex: none; z-index: 2; background: #d5f8ee; transform: rotate(-2deg); }
   .fan > * + * { margin-left: -6%; }
   .fan img { display: block; width: 100%; height: 100%; object-fit: contain; }
-  .name-field {
-    display: flex; height: var(--control-height); padding: 6px; border: 2px solid var(--ink);
-    border-radius: 48px; background: white;
-  }
-  .name-field:focus-within { border-color: var(--accent); }
-  #avatar-name:focus { outline: none; }
-  #avatar-name, #avatar-style { font: inherit; font-size: 24px; font-weight: 650; }
-  #avatar-name { background: transparent; flex: 1; min-width: 0; padding: 0 18px; border: none; color: inherit; }
+  .name-field { display:flex; padding:1px }
+  #avatar-name { background: transparent; flex: 1; min-width: 0; padding: 0 14px; border: none; color: inherit; font:inherit; outline:none; }
   .generator button { font: inherit; font-weight: 600; cursor: pointer; }
-  #shuffle { padding: 0 30px; border-radius: 32px; font-size: 18px; }
+  #shuffle { padding: 0 18px; border-radius: 10px; font-size: 14px; }
   .gallery-art {
     display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: center;
     width: 100%; max-width: 580px; justify-self: center; container-type: inline-size;
@@ -260,7 +254,7 @@ ${siteFooterStyles}
     .gallery-art img { transition: transform .2s ease; }
     .gallery-art a:is(:hover,:focus-visible) img { transform: translateY(-4px) rotate(-4deg); }
   }
-  .controls { display: flex; gap: 10px; justify-content: center; align-items: center; margin-top: 24px; }
+  .controls { display: flex; gap: 10px; justify-content: center; align-items: center; margin-top: 12px; }
   .controls > * { height: var(--control-height); border-radius: 48px; display: inline-flex; align-items: center; justify-content: center; }
   #copy-avatar { background: var(--bg-3); color: var(--ink); border: none; padding: 0; flex: 0 0 var(--control-height); }
   #copy-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -268,16 +262,13 @@ ${siteFooterStyles}
   #copy-avatar .check { stroke: var(--good); }
   #copy-avatar:hover { color: var(--accent); background: #ede6ff; }
   .style-field { position: relative; flex: 1; min-width: 0; }
-  .style-field select { cursor: pointer; appearance: none; text-overflow: ellipsis; width: 100%; height: 100%; border-radius: inherit; border: 2px solid var(--ink); background: white; padding: 0 46px 0 24px; color: inherit; }
+  .style-field select { cursor: pointer; appearance: none; text-overflow: ellipsis; width: 100%; height: 100%; padding-right: 46px; color: inherit; }
   .style-field svg { position: absolute; right: 22px; width: 18px; fill: none; stroke: currentColor; stroke-width: 2; pointer-events: none; }
   @media (max-width: 540px) {
     .generator { margin: 36px auto; }
     .fan { width: 77%; margin-bottom: 16px; }
-    #avatar-name, #avatar-style { font-size: 20px; }
     #avatar-name { padding-inline: 14px; }
-    #shuffle { padding-inline: 18px; font-size: 16px; }
     .controls { margin-top: 18px; gap: 6px; }
-    .style-field select { min-width: 0; padding-inline: 20px 42px; }
     .style-field svg { right: 18px; }
   }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -422,8 +413,8 @@ ${siteFooterStyles}
     color: var(--ink);
   }
   .doc-card:hover { border-color: var(--accent); transform: translateY(-2px); color: var(--ink); }
-  .doc-card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; color: var(--ink); letter-spacing: -0.005em; }
-  .doc-card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .doc-card h3 { margin: 0 0 6px; font:var(--card-label); letter-spacing:-.02em; color: var(--ink); }
+  .doc-card p { margin: 0; color: var(--muted); font:var(--card-detail); }
 
   /* ── api reference (legacy, unused; retained for safety) ── */
   .ref-endpoint {
@@ -551,13 +542,13 @@ ${siteNav()}
         <button type="button" data-look="developer" aria-label="Developer"><img alt=""></button>
         <button type="button" data-look="nairobi-matatu" aria-label="Nairobi matatu"><img alt=""></button>
       </div>
-      <div class="name-field">
+      <div class="name-field site-field">
         <input id="avatar-name" aria-label="Name or user ID" placeholder="Name or ID" value="Aria" maxlength="64" autocomplete="off">
         <button id="shuffle" type="button">Randomize</button>
       </div>
       <div class="controls">
         <div class="style-field">
-          <select id="avatar-style" aria-label="Profession or pack">
+          <select id="avatar-style" class="site-field" aria-label="Profession or pack">
             <option value="">Classic</option>
             ${Object.entries(PROFESSION_GROUPS).map(([name, jobs]) =>
               `<optgroup label="${name}">${jobs.map(styleOption).join('')}</optgroup>`).join('')}

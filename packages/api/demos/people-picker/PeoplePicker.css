@@ -5,9 +5,7 @@
 }
 .pp:not([data-dark]) { font-size:15px; --blue:#6530de }
 .pp:not([data-dark]) label { font-size:15px; font-weight:500 }
-.pp:not([data-dark]) .pp-dept { font-weight:400 }
 .pp:not([data-dark]) .pp-mark { font-weight:500 }
-.pp:not([data-dark]) .pp-info small { font-size:13px }
 .pp[data-dark=true] { --paper:#252629; --base:#34353a; --edge:#424449; --fg:#f9fafb; --secondary:#bec1ca; --blue:#8ab4ff }
 .pp *, .pp { box-sizing:border-box }
 .pp button,.pp input { appearance:none; border:none; background:none; padding:0; color:inherit; font:inherit }
@@ -30,15 +28,17 @@
 .pp [data-highlight=true] { background:var(--base) }
 .pp-face { flex:none; width:34px; height:34px; overflow:hidden; border-radius:50%; background:var(--base) }
 .pp-face [data-slot],.pp-face img { display:block; width:100%; height:100%; object-fit:cover; border-radius:50% }
+.pp-info,.pp-identity { font-size:15px }
 .pp-info { flex:1; min-width:0; overflow-wrap:anywhere }
-.pp-info small { display:block; font:400 12px/1.5 Inter,system-ui,sans-serif; color:var(--secondary) }
-.pp-dept { font-size:12px; font-weight:450; color:var(--secondary); overflow-wrap:anywhere; max-width:27% }
+.pp-info small { display:block; font:400 13px/1.5 Inter,system-ui,sans-serif; color:var(--secondary) }
+.pp-dept { font-size:13px; font-weight:400; color:var(--secondary); overflow-wrap:anywhere; max-width:27% }
 .pp-mark { width:14px; color:var(--blue); font-size:17px; font-weight:600 }
 .pp [role=status]:not(:empty) { padding:28px 8px; color:var(--secondary); text-align:center }
 .pp-chosen { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 9px }
 .pp-chip { border:1px solid var(--edge); background:var(--paper); border-radius:9px; max-width:100% }
 .pp-chip button { padding:4px 9px 4px 5px; gap:6px; font-size:13px; min-width:0; min-height:34px; overflow-wrap:anywhere }
-.pp-chip small { display:block; font-size:11px; font-weight:400; color:var(--secondary) }
+.pp-chip button:not([aria-pressed]) { font-size:15px }
+.pp-chip small { display:block; font-size:13px; font-weight:400; color:var(--secondary) }
 .pp-chip button { text-align:left }
 .pp-chip button:hover { color:var(--blue) }
 .pp-chip .pp-face { width:24px; height:24px }

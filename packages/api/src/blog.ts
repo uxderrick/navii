@@ -1,5 +1,5 @@
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
-import { navAction } from './uiNav.js';
+import { backNav } from './uiNav.js';
 import { backLinkStyles, siteNav, siteNavStyles } from './siteNav.js';
 import { siteTheme } from './siteTheme.js';
 /**
@@ -285,22 +285,17 @@ ${siteNavStyles}
 ${backLinkStyles}
 ${siteFooterStyles}
 
+.trail + header.bl-header { padding-top:0 }
 header.bl-header {
-  padding: 36px 0 24px;
+  padding: var(--page-space) 0 24px;
   border-bottom: 1px solid var(--line);
   margin-bottom: 24px;
 }
-header.bl-header h1 {
-  margin: 0 0 8px;
-  font-size: var(--page-title);
-  line-height: 1.12;
-  font-weight: 600;
-  letter-spacing: -.045em;
-}
+header.bl-header h1 { font: var(--page-heading); letter-spacing: var(--page-tracking); margin: 0 0 var(--page-gap); }
 header.bl-header p {
   margin: 0;
   color: var(--muted);
-  font-size: 16px;
+  font-size: var(--page-intro); line-height: 1.5;
   max-width: 56ch;
 }
 
@@ -509,6 +504,7 @@ export function blogReleaseHtml(version: string): { ok: true; html: string } | {
   if (!r) return { ok: false };
 
   const content = `
+  ${backNav('/blog', 'Blog')}
   <header class="bl-header">
     <h1>v${r.version}</h1>
     <p>${formatDate(r.date)}${r.yanked ? ` · <span class="bl-yanked">${r.yankedReason}</span>` : ''}</p>
@@ -518,9 +514,6 @@ export function blogReleaseHtml(version: string): { ok: true; html: string } | {
     ${renderRelease(r, { permalink: true })}
   </section>
 
-  <p style="margin-top: 40px; color: var(--muted); font-size: 14px;">
-    ${navAction('back','/blog','All releases')}
-  </p>
   `;
 
   return {

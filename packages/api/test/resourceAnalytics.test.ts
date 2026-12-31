@@ -4,7 +4,7 @@ import { createApp } from '../src/app.js';
 import { copyScript } from '../src/codeBlock.js';
 import { resourceAnalytics } from '../src/resourceAnalytics.js';
 
-const paths = ['/resources/figma/people-components', '/resources', '/tools/mock-users', '/components/people-picker', '/builder'];
+const paths = ['/resources/templates/team-directory', '/resources/figma/people-components', '/resources', '/tools/mock-users', '/components/people-picker', '/builder'];
 const code = resourceAnalytics.replace('<script id="resource-metrics">', '').replace('</script>', '');
 const app = createApp();
 
@@ -15,10 +15,17 @@ function simulate(path: string, settings: Record<string, unknown> = {}, host = '
   const append = vi.fn();
   const tracker = { dataset: {}, onload: () => {} };
   const link = Object.assign(new EventTarget(), { dataset: { resource: 'people-components' } });
+  const source = Object.assign(new EventTarget(), { dataset: { resource: 'directory-source' } });
+  if (location.pathname === '/resources/templates/team-directory') link.dataset.resource = 'directory-demo';
   const document = Object.assign(new EventTarget(), {
     title: 'Navii', referrer,
     head: { append }, createElement: () => tracker,
-    querySelectorAll: (selector: string) => selector === (path.startsWith('/resources/figma/') ? 'main a.open[data-resource]' : '.kits a[data-resource]') ? [link] : [],
+    querySelectorAll(selector: string) {
+      if (location.pathname === '/resources/templates/team-directory') {
+        return selector === 'main a[data-resource]' ? [link, source] : [link];
+      }
+      return selector === (path.startsWith('/resources/figma/') ? 'main a.open[data-resource]' : 'main a[data-resource]') ? [link] : [];
+    },
   });
   runInNewContext(code, {
     window: { umami: { track } }, document, location, URL, URLSearchParams, navigator: settings,
@@ -26,7 +33,7 @@ function simulate(path: string, settings: Record<string, unknown> = {}, host = '
   function emit(name: string, detail: string) {
     document.dispatchEvent(new CustomEvent('navii:' + name, { detail }));
   }
-  return { track, append, tracker, link, emit, document };
+  return { track, append, tracker, link, source, emit, document };
 }
 
 it.each(paths)('serves one guarded tracker on %s with a single sanitized view', async path => {
@@ -87,7 +94,10 @@ it('excludes nonproduction pages, privacy opt-outs and unrelated routes', () => 
 it('counts resource links, including middle clicks, without cancelling navigation or duplicating page views', async () => {
   const html = await (await app.request('/resources')).text();
   const ids = Array.from(html.matchAll(/data-resource="([a-z-]+)"/g), m => m[1]);
-  expect(new Set(ids).size).toBe(19); // 18 cards, with separate demo and source links.
+  expect(new Set(ids).size).toBe(18);
+  expect(ids).toContain('team-directory');
+  const detail = await (await app.request('/resources/templates/team-directory')).text();
+  expect([...detail.matchAll(/data-resource="([a-z-]+)"/g)].map(m => m[1])).toEqual(['directory-demo', 'directory-source']);
   const { link, track, tracker } = simulate('/resources?type=components');
   expect(link.dispatchEvent(new Event('click', { cancelable: true }))).toBe(true);
   expect(track).not.toHaveBeenCalled();
@@ -149,4 +159,12 @@ it('records the Figma guide CTA without sending the query', () => {
   expect(track.mock.calls[1]?.[0]).toMatchObject({
     name: 'resource_click', data: { item: 'people-components' }, url: 'https://navii.dev' + path,
   });
+});
+
+it('counts the directory demo and repository as separate destinations', () => {
+  const { link, source, track, tracker } = simulate('/resources/templates/team-directory');
+  tracker.onload();
+  link.dispatchEvent(new Event('click'));
+  source.dispatchEvent(new Event('click'));
+  expect(track.mock.calls.slice(1).map(([p]) => p.data.item)).toEqual(['directory-demo', 'directory-source']);
 });
