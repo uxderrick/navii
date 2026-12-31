@@ -6,7 +6,6 @@ type Kit = {
   title: string;
   url: string;
   cover: string;
-  preview: { layout: 'dashboard' } | { layout: 'component' | 'devices'; background: string };
   example: string;
   category?: 'templates' | 'components';
   guide: readonly [string, string, string];
@@ -14,12 +13,14 @@ type Kit = {
 };
 
 export function kitCover(kit: Kit) {
-  return kit.category ? kit.cover : kit.cover + '?v=2';
+  return kit.cover + '?v=3';
 }
 
-export function kitLayouts(kit: Kit) {
-  return kit.category ? '' : 'Light and dark desktop layouts · 3 mobile screens';
+export function kitPreview(kit: Kit, size: 'desktop' | 'mobile') {
+  return kit.cover.replace(/\.png$/, '-' + size + '.png');
 }
+
+export const kitLayouts = 'Desktop and mobile layouts · Interactive prototype';
 
 export function kitPath(kit: Kit) {
   return '/resources/figma/' + kit.cover.replace(/\.png$/, '');
@@ -27,21 +28,19 @@ export function kitPath(kit: Kit) {
 
 export function figmaResource(kit: Kit) {
   const path = kitPath(kit);
-  const layouts = kitLayouts(kit);
+  const library = kit.cover === 'navii-ui.png';
   const [task, step, check] = kit.guide;
   const name = kit.title.replaceAll('&', '&amp;');
   const type = kit.category === 'templates' ? 'UI template' : kit.category ? 'Component library' : 'Avatar kit';
   const title = kit.title + (kit.category === 'templates' ? ' Template' : '') + ' for Figma';
-  const meta = pageMeta(path, title, kit.example + ' Get the free editable Figma file and see how to use it.', kitCover(kit), kit.title + ' preview');
+  const meta = pageMeta(path, title, kit.example + ' Get the free editable Figma file and see how to use it.', { file: kitCover(kit), width: 1440, height: 810 }, kit.title + ' preview');
   return resourceDetail(path, kit.title, meta, `
 .open svg { box-sizing:content-box; padding:4px; border-radius:7px; background:white }
-/* Frame the artwork within each 1920 × 1080 cover, omitting its printed title. */
-.kit-body img { object-fit:cover; object-position:right center }
-.kit-body.dashboard img { aspect-ratio:1920/784; object-position:center bottom }
-.kit-body.component img { box-sizing:content-box; width:62%; padding-inline:19%; aspect-ratio:864/1080 }
-.kit-body.devices img { box-sizing:content-box; width:94%; padding-left:6%; aspect-ratio:1036/1080 }
-@media(min-width:761px) {
-  .kit-body.devices { grid-template-columns:1.2fr 1fr }
+.kit-body picture { display:block; border-radius:20px; overflow:hidden; border:1px solid var(--line) }
+.kit-body picture img { border-radius:0 }
+@media(max-width:540px) {
+  .kit-body picture { max-width:390px; width:100%; margin:auto; border-radius:14px; mask-image:linear-gradient(black 86%,transparent) }
+  .kit-body picture img { aspect-ratio:4/5; object-fit:cover; object-position:top }
 }
 .more { display:flex; gap:22px; margin-top:22px; flex-wrap:wrap }
 @media(max-width:760px) {
@@ -57,19 +56,21 @@ ${resourceHeader(name, kit.example, `<a class="open" href="${kit.url}" data-reso
     <path fill="#0acf83" d="M12 16H8a4 4 0 1 0 4 4Z"/>
   </svg>
   Open in Figma</a>`)}
-<div class="kit-body ${kit.preview.layout}">
-<img src="/resources/${kitCover(kit)}" alt="${name} preview" width="1920" height="1080"
-  ${kit.preview.layout === 'dashboard' ? '' : `style="background-color:${kit.preview.background}"`}>
+<div class="kit-body">
+<picture>
+  <source media="(max-width:540px)" srcset="/resources/${kitPreview(kit, 'mobile')}">
+  <img src="/resources/${kitPreview(kit, 'desktop')}" alt="${name} layout preview" width="1360" height="960">
+</picture>
 <section class="notes">
 <div><h2>${task}</h2><p>${step}</p><p>${check}</p></div>
-<div><h2>Free Figma file</h2>${layouts ? `<small>${layouts}</small>` : ''}<p>${type} by <a href="https://www.figma.com/@uxderrick">Derrick Tsorme</a>.
+<div><h2>Free Figma file</h2><small>${kitLayouts}</small><p>${type} by <a href="https://www.figma.com/@uxderrick">Derrick Tsorme</a>.
 Duplicate it in Figma Community to edit your copy.</p>
 <p>Under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, credit the creator, link to the file and license, and note any changes.</p>
 ${kit.keywords.includes('boardui') ? '<p>UI inspired by <a href="https://www.boardui.com/">BoardUI</a>.</p>' : ''}</div>
 </section>
 </div>
 <div class="more"><a href="/resources?type=figma">All Figma resources</a>
-${kit.category ? '<a href="/components/people-picker">Try the React people picker</a>' : '<a href="/builder#professions">Build a profession avatar</a>'}
+${library ? '<a href="/ui">Explore Navii UI</a>' : kit.category ? '<a href="/components/people-picker">Try the React people picker</a>' : '<a href="/builder#professions">Build a profession avatar</a>'}
 <a href="/tools/mock-users">Generate mock users</a></div>
 `);
 }

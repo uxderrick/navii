@@ -94,7 +94,8 @@ it('excludes nonproduction pages, privacy opt-outs and unrelated routes', () => 
 it('counts resource links, including middle clicks, without cancelling navigation or duplicating page views', async () => {
   const html = await (await app.request('/resources')).text();
   const ids = Array.from(html.matchAll(/data-resource="([a-z-]+)"/g), m => m[1]);
-  expect(new Set(ids).size).toBe(18);
+  expect(new Set(ids).size).toBe(20);
+  expect(ids).toEqual(expect.arrayContaining(['navii-ui', 'corporate']));
   expect(ids).toContain('team-directory');
   const detail = await (await app.request('/resources/templates/team-directory')).text();
   expect([...detail.matchAll(/data-resource="([a-z-]+)"/g)].map(m => m[1])).toEqual(['directory-demo', 'directory-source']);

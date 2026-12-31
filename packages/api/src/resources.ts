@@ -1,17 +1,29 @@
 import { directoryPath, directoryCover } from './teamDirectory.js';
 import { pageMeta } from './pageMeta.js';
 import { resourceAnalytics } from './resourceAnalytics.js';
-import { kitPath, figmaResource, kitCover, kitLayouts } from './figmaResource.js';
+import { kitPath, figmaResource, kitCover, kitPreview, kitLayouts } from './figmaResource.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
 import { siteNav, siteNavStyles } from './siteNav.js';
 import { siteTheme } from './siteTheme.js';
 
 export const kits = [
   {
+    title: 'Navii UI • People Design System',
+    category: 'components',
+    cover: 'navii-ui.png',
+    guide: [
+      'Build a project board',
+      'Start with the desktop board. Swap the assignees and change the status of a task.',
+      'Compare the mobile layout, then try the prototype to see how moving a task works on a phone.',
+    ],
+    url: 'https://www.figma.com/community/file/1720473094811332651',
+    example: 'Design with 40 components, 20 page templates and four interactive flows.',
+    keywords: 'design system ui library people dashboard workspace teams prototypes tokens variables light dark',
+  },
+  {
     title: 'Avatar Components',
     category: 'components',
     cover: 'avatar-components.png',
-    preview: { layout: 'component', background: '#efeaff' },
     guide: [
       'Design an avatar stack',
       'Place three instances side by side and overlap their edges. Give each avatar a stroke that matches the surface behind it.',
@@ -25,35 +37,32 @@ export const kits = [
     title: 'People Components',
     category: 'components',
     cover: 'people-components.png',
-    preview: { layout: 'component', background: '#d6f5e9' },
     guide: [
       'Design an invite field',
       'Use the people picker inside an invite dialog. Swap the selected person for a compact chip and keep the search field available for another name.',
       'Give two people the same name but different emails. Check that the chosen account is still clear after the menu closes.',
     ],
     url: 'https://www.figma.com/community/file/1720019647368250510/navii-people-components',
-    example: 'Build a people picker, assign tasks and invite teammates with 18 light and dark variants.',
+    example: 'Build a people picker, assign tasks and invite teammates with 17 component sets.',
     keywords: 'component library auto layout profile cards account menu member rows assignee invitation field team settings',
   },
   {
     title: 'Collaboration Components',
     category: 'components',
     cover: 'collaboration-components.png',
-    preview: { layout: 'dashboard' },
     guide: [
       'Follow a comment through the inbox',
       'Start with a comment on a task. Add a reply that mentions a teammate, then use that reply to create an unread notification.',
       'Keep the author, avatar and task title consistent in the thread and inbox. Compare the unread and read states in both themes.',
     ],
     url: 'https://www.figma.com/community/file/1720032207991892140/navii-collaboration-components',
-    example: 'Design comment threads, mentions and notifications with 18 editable variants.',
+    example: 'Design comment threads, mentions and notifications with 13 component sets.',
     keywords: 'boardui component library reactions replies activity feed inbox auto layout',
   },
   {
     title: 'Team & User Management',
     category: 'templates',
     cover: 'team-user-management.png',
-    preview: { layout: 'dashboard' },
     guide: [
       'Test a change of access',
       'Invite a teammate with limited access. Show their pending invitation in the members list, then replace it with an active account.',
@@ -67,7 +76,6 @@ export const kits = [
     title: 'Project Management',
     category: 'templates',
     cover: 'project-management.png',
-    preview: { layout: 'dashboard' },
     guide: [
       'Trace a task from board to detail',
       'Pick one launch task. Carry its title, assignee and due date from the Kanban card into the detail view.',
@@ -80,20 +88,30 @@ export const kits = [
   {
     title: 'People Kit',
     cover: 'people.png',
-    preview: { layout: 'devices', background: '#eee9ff' },
     guide: [
       'Set project access',
       'Choose a teammate in the directory and open their project access panel. Give them a different role on a second project.',
       'Check that the mobile view shows which project and role you are changing.',
     ],
     url: 'https://www.figma.com/community/file/1719825594195339087/navii-people-kit-50-profession-avatars',
-    example: 'Build a team directory with 50 profession avatars and manage project access.',
+    example: 'Build a team directory with 56 profession avatars and manage project access.',
     keywords: 'boardui work colleagues staff employees jobs teams workplace professions',
+  },
+  {
+    title: 'Corporate Avatar Kit',
+    cover: 'corporate.png',
+    guide: [
+      'Schedule a one-on-one',
+      'Find a colleague in the team directory and check their position in the org chart.',
+      'Try the meeting prototype on mobile. Choose a colleague and confirm the time.',
+    ],
+    url: 'https://www.figma.com/community/file/1720471673970579494',
+    example: 'Build a company directory and org chart with 24 avatars.',
+    keywords: 'corporate business office hr employees staff workplace organization organisation chart team directory meetings',
   },
   {
     title: 'Healthcare Avatar Kit',
     cover: 'healthcare.png',
-    preview: { layout: 'devices', background: '#dcf6ea' },
     guide: [
       'Book a doctor',
       'Choose a doctor and an available time. Add the appointment to the calendar with the same name and avatar.',
@@ -106,7 +124,6 @@ export const kits = [
   {
     title: 'Education Avatar Kit',
     cover: 'education.png',
-    preview: { layout: 'devices', background: '#e9edff' },
     guide: [
       'Share a student report',
       'Choose a student in the gradebook and carry their name, avatar and scores into the report.',
@@ -119,7 +136,6 @@ export const kits = [
   {
     title: 'Fintech Avatar Kit',
     cover: 'fintech.png',
-    preview: { layout: 'devices', background: '#def6e6' },
     guide: [
       'Review a transfer',
       'Pick a recipient and enter a sample amount. Match the name and avatar on the transfer screen to the transaction history.',
@@ -132,7 +148,6 @@ export const kits = [
   {
     title: 'E-commerce Avatar Kit',
     cover: 'ecommerce.png',
-    preview: { layout: 'devices', background: '#ffe8d9' },
     guide: [
       'Assign a rider',
       'Open an order and choose a rider for the delivery. Show their avatar and name beside the order number.',
@@ -145,7 +160,6 @@ export const kits = [
   {
     title: 'Tech & Startups Avatar Kit',
     cover: 'tech.png',
-    preview: { layout: 'devices', background: '#eee9ff' },
     guide: [
       'Move a task into review',
       'Choose a task on the sprint board and assign a reviewer. Keep the original assignee visible on the task.',
@@ -158,7 +172,6 @@ export const kits = [
   {
     title: 'Creatives & Freelancers Avatar Kit',
     cover: 'creatives.png',
-    preview: { layout: 'devices', background: '#fbe3f0' },
     guide: [
       'Confirm a project deposit',
       'Choose a creative from the network. Carry their name and avatar into the project payment screen.',
@@ -171,7 +184,6 @@ export const kits = [
   {
     title: 'Home Services Avatar Kit',
     cover: 'home-services.png',
-    preview: { layout: 'devices', background: '#dcf2f7' },
     guide: [
       'Book a home visit',
       'Compare two professionals who offer the same service. Choose one and select a date for the visit.',
@@ -184,7 +196,6 @@ export const kits = [
   {
     title: 'Real Estate Avatar Kit',
     cover: 'real-estate.png',
-    preview: { layout: 'devices', background: '#faedda' },
     guide: [
       'Schedule a property viewing',
       'Choose a listing and open its floor plan. Keep the property address and agent visible as you select a viewing time.',
@@ -197,7 +208,6 @@ export const kits = [
   {
     title: 'Travel & Transport Avatar Kit',
     cover: 'travel.png',
-    preview: { layout: 'devices', background: '#dfefff' },
     guide: [
       'Choose a seat at check-in',
       'Pick a flight from the departures board. Carry its route and flight number into the passenger view.',
@@ -216,7 +226,9 @@ export function figmaPage(path: string) {
 }
 
 const filters = ['All', 'Tools', 'Components', 'Figma', 'Templates'];
-export const resourceCovers = new Set([...kits.map(kit => kit.cover), directoryCover, 'mock-users.png', 'people-picker.jpg']);
+export const resourceCovers = new Set([...kits.flatMap(kit => [
+  kit.cover, kitPreview(kit, 'desktop'), kitPreview(kit, 'mobile'),
+]), directoryCover, 'mock-users.png', 'people-picker.jpg']);
 
 const description = 'Free tools, components, Figma kits and templates for Navii avatars.';
 
@@ -258,6 +270,7 @@ main :focus-visible { outline:3px solid var(--accent); outline-offset:4px }
 .kit { display:flex; flex-direction:column; border-radius:18px; text-decoration:none; color:inherit }
 .kit[hidden] { display:none }
 .kit img { width:100%; height:auto; border-radius:18px }
+.kit[data-types~="figma"] img { outline:1px solid rgb(32 29 41 / 7%); outline-offset:-1px }
 .sample { container-type:inline-size; display:grid; grid-template-columns:repeat(4,1fr); align-content:center; gap:3%; padding:0 5%; aspect-ratio:16/9; background:#d6f5e9; border-radius:18px }
 .picker-cover { container-type:inline-size; aspect-ratio:16/9; display:grid; place-items:center; background:var(--preview); border-radius:18px }
 .picker-list { width:76%; background:white; color:#211e29; border-radius:4cqw; padding:2cqw; box-shadow:0 2cqw 4cqw #33188010; font-size:15px; font-weight:500; letter-spacing:-.02em }
@@ -314,8 +327,8 @@ ${siteNav()}
       </div></div>
       <h2>People Picker</h2>
     </a>
-    ${kits.map(kit => `<a class="kit" href="${kitPath(kit)}" data-resource="${kit.cover.slice(0, -4)}" data-types="figma${'category' in kit ? ' ' + kit.category : ''}" data-keywords="figma ${kit.keywords} svg editable kits ${kit.example} ${kitLayouts(kit)}">
-      <img src="/resources/${kitCover(kit)}" alt="" width="1920" height="1080">
+    ${kits.map(kit => `<a class="kit" href="${kitPath(kit)}" data-resource="${kit.cover.slice(0, -4)}" data-types="figma${'category' in kit ? ' ' + kit.category : ''}" data-keywords="figma ${kit.keywords} svg editable kits ${kit.example} ${kitLayouts}">
+      <img src="/resources/${kitCover(kit)}" alt="" width="1440" height="810" loading="lazy" decoding="async">
       <h2>${kit.title}</h2>
     </a>`).join('')}
     <a class="kit" href="${directoryPath}" data-resource="team-directory" data-types="templates" data-keywords="github live demo nextjs starter vercel supabase react source code fern studio profiles employees staff Build a searchable Next.js directory with team filters, profile photos and fallback avatars.">
@@ -341,7 +354,8 @@ ${resourceAnalytics}
     text: (card.textContent + ' ' + card.dataset.keywords + ' free avatars navii').toLowerCase(),
   }));
   function filterResources() {
-    const terms = input.value.trim().toLowerCase().split(/\\s+/);
+    const query = input.value.trim().toLowerCase().replace(/\\s+/g, ' ');
+    const terms = query.match(/\\bnavii ui\\b|\\S+/g) ?? [];
     const type = new URLSearchParams(location.search).get('type');
     const active = links.find(link => link.dataset.type === type) || links[0];
     const counts = new Map();

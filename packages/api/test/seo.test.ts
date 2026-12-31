@@ -10,7 +10,7 @@ it('serves crawlable HTML with consistent metadata across the public sitemap', a
   expect(new Set(urls).size).toBe(urls.length);
   const hub = await (await app.request('/resources')).text();
   const guides = urls.filter(url => url.startsWith(site + '/resources/figma/'));
-  expect(guides).toHaveLength(15);
+  expect(guides).toHaveLength(17);
   const titles = new Set<string>();
   const previews = new Set<string>();
   for (const url of urls) {
@@ -39,7 +39,10 @@ it('serves crawlable HTML with consistent metadata across the public sitemap', a
     expect(link?.startsWith('https://www.figma.com/community/file/'), path).toBe(true);
     expect(hub.includes('href="' + link + '"'), path).toBe(false);
     const image = head.match(/property="og:image" content="([^"]+)"/)![1]!;
-    expect(html.includes('src="' + image.slice(site.length) + '"'), path).toBe(true);
+    expect(hub.includes('src="' + image.slice(site.length) + '"'), path).toBe(true);
+    expect(head).toContain('property="og:image:width" content="1440"');
+    expect(head).toContain('property="og:image:height" content="810"');
+    expect(html).toContain(`src="/resources/${path.split('/').pop()}-desktop.png"`);
     const crumbs = JSON.parse(head.match(/type="application\/ld\+json">(.+?)<\/script>/)![1]!);
     expect(crumbs['@type']).toBe('BreadcrumbList');
     expect(crumbs.itemListElement.map((c: { item: string }) => c.item)).toEqual([site + '/resources', url]);
