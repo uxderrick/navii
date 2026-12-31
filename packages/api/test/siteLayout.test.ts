@@ -25,7 +25,7 @@ it('links directly to the parent without repeating the page heading', async () =
     const trail = html.split('<h1>')[0]?.match(/<div class="trail">([\s\S]*?)<\/div>/)?.[1];
     expect(html, path).not.toContain('aria-label="Breadcrumb"');
     expect(trail, path).toContain(`href="${parent}" data-back`);
-    expect(trail?.replace(/<[^>]*>/g, ''), path).toMatch(/^(Blog|Docs|Avatar guides|Navii UI|Integrations)$/);
+    expect(trail, path).toMatch(/^<a [^>]+><svg\b[^>]*><path [^>]+\/><\/svg>(Blog|Docs|Avatar guides|Navii UI|Integrations)<\/a>$/);
     expect(html.match(/<a [^>]* data-back/g), path).toHaveLength(1);
   }
 });

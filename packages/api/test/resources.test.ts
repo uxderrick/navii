@@ -151,7 +151,7 @@ it('gives every local resource one return link without repeating its title', asy
     const page = await (await app.request(path)).text();
     const trail = page.split('<h1>')[0]?.match(/<div class="trail">([\s\S]*?)<\/div>/)?.[1];
     expect(trail, path).toContain('href="/resources" data-back');
-    expect(trail?.replace(/<[^>]*>/g, ''), path).toBe('Resources');
+    expect(trail, path).toMatch(/^<a [^>]+><svg\b[^>]*><path [^>]+\/><\/svg>Resources<\/a>$/);
     const title = label.replaceAll('&amp;', '&');
     expect(page.replaceAll('&amp;', '&').match(/<h1>[^<]+<\/h1>/g), path).toEqual([`<h1>${title}</h1>`]);
   }

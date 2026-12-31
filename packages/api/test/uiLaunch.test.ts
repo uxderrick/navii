@@ -178,10 +178,9 @@ it('keeps one back action and puts both browse cards after the setup example', a
     const nav = html.split('<div class="trail">')[1]!.split('</div>')[0]!;
     expect(nav.match(/<a /g)).toHaveLength(1);
     expect(nav).toContain('href="/ui"');
-    expect(nav).toContain('</svg>Navii UI</a>');
+    expect(nav).toMatch(/^<a [^>]+><svg\b[^>]*><path [^>]+\/><\/svg>Navii UI<\/a>$/);
     if (html.includes('id="library"')) {
       const header = html.split('<main id="library">')[1]!.split('</header>')[0]!;
-      expect(nav.replace(/<[^>]*>/g, '')).toBe('Navii UI');
       expect(header).toContain('<h1>Components <span>&amp; pages</span></h1>');
       expect(header.match(/<a /g)).toHaveLength(1);
     }
