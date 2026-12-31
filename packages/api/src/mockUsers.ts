@@ -1,3 +1,4 @@
+import { toastRegion, toastStyles } from './toast.js';
 import { resourceHeader, resourceLayout } from './resourceLayout.js';
 import { pageMeta } from './pageMeta.js';
 import { resourceAnalytics } from './resourceAnalytics.js';
@@ -19,6 +20,7 @@ ${siteTheme}
 ${siteNavStyles}
 ${resourceLayout}
 ${siteFooterStyles}
+${toastStyles}
 * { box-sizing:border-box }
 body { margin:0; font:16px/1.5 Inter,system-ui,sans-serif; background:var(--bg); color:var(--ink) }
 main a { color:var(--accent); text-decoration:none; font-weight:550; font-size:14px }
@@ -40,15 +42,14 @@ input::-webkit-inner-spin-button { appearance:none }
 main button:enabled:hover { background:var(--bg-2) }
 #shuffle { display:flex; align-items:center; justify-content:center; gap:9px; color:white; background:var(--ink); border:0; border-radius:24px; padding:0 20px }
 #shuffle:enabled:hover { background:var(--accent-2) }
-#download { color:white; background:var(--ink); border:0; border-radius:24px }
+#download { color:white; background:var(--ink); border:0 }
 #download:enabled:hover { background:var(--accent-2) }
-.toolbar { justify-content:space-between; gap:12px; margin:44px 0 18px; flex-wrap:wrap; position:relative }
-.formats { background:var(--bg-2); border:1px solid var(--line); padding:3px; border-radius:12px }
+.toolbar { justify-content:space-between; gap:12px; margin:24px 0 18px; flex-wrap:wrap }
+.formats { flex-wrap:wrap; max-width:100%; background:var(--bg-2); border:1px solid var(--line); padding:3px; border-radius:12px }
 .formats button { border:0; background:transparent; color:var(--muted); min-height:var(--segment-height); padding:0 10px; font-size:13px; border-radius:8px }
 .formats [aria-pressed=true] { background:white; color:var(--ink); box-shadow:0 1px 4px #211e2929 }
-.actions { gap:6px }
-.actions button { min-height:var(--group-height); padding:0 10px; font-size:13px }
-#status { position:absolute; right:0; bottom:calc(100% + 4px); font-size:13px; color:var(--muted) }
+.actions { gap:6px; flex-wrap:wrap; max-width:100% }
+.actions button { border-radius:999px; min-height:var(--group-height); padding:0 10px; font-size:13px }
 #error { color:var(--bad); font-size:14px }
 #scroll:has(table:not([hidden])),pre { border:1px solid var(--line); border-radius:15px; overflow:auto; max-height:590px; background:white; margin:0 }
 pre { font:14px/1.6 ui-monospace,monospace; padding:22px }
@@ -106,9 +107,9 @@ td:last-child,th:last-child { text-align:right }
   .step { justify-content:space-between; padding:0 }
   .step label { position:absolute; clip-path:inset(50%) }
   #shuffle,.actions,.formats { width:100% }
-  .formats button,.actions button { flex:1; padding:0 3px; font-size:13px }
+  .formats button,.actions button { flex:1 0 auto; padding:0 3px; font-size:13px }
   .step input { width:32px }
-  .toolbar { gap:10px; margin:30px 0 12px }
+  .toolbar { gap:10px; margin:16px 0 12px }
   tr>:last-child { display:none }
   table { font-size:13px; table-layout:fixed }
   th:first-child { width:65% }
@@ -118,7 +119,6 @@ td:last-child,th:last-child { text-align:right }
   p { font-size:15px }
   .field { grid-column:1/-1; grid-row:1; width:100% }
   #shuffle { padding:0 6px; gap:6px }
-  #status { font-size:12px }
 }
 </style></head>
 <body id="top">
@@ -142,7 +142,7 @@ ${resourceHeader('Mock User Generator', 'Create sample users with matching avata
 <div class="formats" role="group" aria-label="Preview format">
 ${['Gallery','Table','JSON','CSV','React'].map(name => `<button data-format="${name.toLowerCase()}">${name}</button>`).join('')}
 </div>
-<div class="actions"><span id="status" role="status"></span>
+<div class="actions">
 <button id="copy">Copy JSON</button><button id="download">Download JSON</button></div>
 </div>
 <div id="gallery" aria-label="User gallery"></div>
@@ -153,7 +153,9 @@ ${['Gallery','Table','JSON','CSV','React'].map(name => `<button data-format="${n
 </div>
 <p>Use the sample profiles to <a href="/components/people-picker">test a React people picker</a> or
 <a href="/docs/professions">match avatars to job titles</a>.</p>
-</main>${siteFooter}
+</main>
+${toastRegion}
+${siteFooter}
 ${resourceAnalytics}
 <script src="/playgrounds/mockUsers.js"></script>
 </body></html>`;

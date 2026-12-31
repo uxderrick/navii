@@ -993,8 +993,10 @@ encoded: alice%40example.com</code></pre>
 
 function pagePacks(): string {
   return `
-    <h1>Packs</h1>
-    <p class="lede">A pack gives a group of avatars a shared look. <a href="/packs">Compare all ${BUILT_IN_PACKS.length} packs</a> with the same name or ID.</p>
+    <header class="page-head">
+      <h1>Packs</h1>
+      <p class="lede">A pack gives a group of avatars a shared look. <a href="/packs">Compare all ${BUILT_IN_PACKS.length} packs</a> with the same name or ID.</p>
+    </header>
     <h2 id="hosted">Use an image URL</h2>
     <p>Set <code>packs</code> to a pack ID. Use an opaque user ID as the seed. Change <code>.svg</code> to <code>.png</code> for a static PNG.</p>
     <pre class="code"><code>&lt;img src="https://api.navii.dev/avatar/u42.svg?packs=office-bright&amp;size=96" alt="" /&gt;</code></pre>
@@ -1759,11 +1761,13 @@ function pageChangelog(): string {
 // style block — kept inline to keep the route self-contained
 
 function styleBlock(): string {
+  const chevron = (stroke: string) => `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23${stroke}' stroke-width='2'/%3E%3C/svg%3E")`;
   return `<style>
 ${siteTheme}
 ${backLinkStyles}
 .content .trail { margin-top:0 }
 ${codeStyles}
+.content .code-toolbar .copy-icon { width:auto; min-width:96px; padding-inline:12px; white-space:nowrap }
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
 body {
@@ -1794,10 +1798,14 @@ html { scroll-padding-top: 84px; }
   width: 100%;
   min-width: 0;
   padding-right: 42px;
-  background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23211e29' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 18px center / 18px;
+  background: white ${chevron('211e29')} no-repeat right 18px center / 18px;
   color: var(--ink);
   text-overflow: ellipsis;
   cursor: pointer;
+}
+html.harbour-dark :is(#doc-page.ready, #sdk-picker:not([hidden])) {
+  background-image: ${chevron('fffdf6')};
+  background-color: var(--bg-2);
 }
 #sdk-picker { margin-bottom: 16px; }
 @media (max-width: 900px) {

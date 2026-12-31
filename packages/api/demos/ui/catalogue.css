@@ -170,7 +170,7 @@ body:has(.component-sheet[open],#code-reference:modal) { overflow:hidden }
   .toolbar { gap:6px; --inset:7px }
   .seg { flex:1; flex-wrap:wrap; gap:0 }
   .seg .control { white-space:normal; overflow-wrap:anywhere; flex:auto; justify-content:center; padding:0 3px; font-size:clamp(12px,3.7cqw,13px) }
-  .copy-all { width:40px; min-height:40px; position:relative; padding:0 }
+  .copy-all { width:44px; min-height:44px; flex:none; position:relative; padding:0 }
   .copy-all span { position:absolute; right:0; clip-path:inset(50%) }
   .copy-all[data-feedback=true] span { clip-path:none; top:44px; right:0; z-index:1; background:var(--ink); border-radius:8px; padding:6px 10px }
   #catalogue .prompt p { font-size:13px }
@@ -245,5 +245,5 @@ body:has(.component-sheet[open],#code-reference:modal) { overflow:hidden }
 }
 
 @media (pointer:coarse) {
-  .seg .control,.variants .control { min-height:44px }
+  .seg .control,.variants .control,.copy-all { min-height:44px }
 }

@@ -516,6 +516,18 @@ function start() {
 }
 window.addEventListener('hashchange', start);
 start();
+// Keep keyboard order aligned with the single-column layout.
+const singleColumn = matchMedia('(max-width: 740px)');
+function placeNameField() {
+  const field = $('.name');
+  const focused = document.activeElement;
+  if (singleColumn.matches) $('.tabs').after(field);
+  else $('#bar').prepend(field);
+  if (field.contains(focused)) focused.focus({ preventScroll: true });
+}
+singleColumn.addEventListener('change', placeNameField);
+placeNameField();
+
 $('#seed').oninput = (e) => useName(e.target.value.toWellFormed());
 $('#btn-random').onclick = () => {
   let options = ['Kofi', 'Nora', 'Kwame', 'Ama', 'Ivy', 'Fleur', 'Zoe', 'Alex', 'Aria', 'Leo', 'Remi'].filter(
