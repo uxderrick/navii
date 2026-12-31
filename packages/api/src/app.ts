@@ -1,3 +1,4 @@
+import { favicon, siteLogo, touchIcon } from './uiLogo.js';
 import { galleryCards, pageMeta } from './pageMeta.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
 import { siteTheme } from './siteTheme.js';
@@ -224,7 +225,7 @@ export function createApp(options: AppOptions = {}) {
 
   app.get('/million', async c => {
     const html = await readFile(new URL('../public/million.html', import.meta.url), 'utf8');
-    return c.html(html.replace('<!-- social -->', pageMeta('/million', 'Road to a million', 'Play the Navii mascot piano and follow the avatar request count.')));
+    return c.html(html.replace('<!-- brand -->', siteLogo).replace('<!-- social -->', pageMeta('/million', 'Road to a million', 'Play the Navii mascot piano and follow the avatar request count.')));
   });
   app.get('/partners', c => c.html(partnersHtml()));
   app.get('/ui/pages/:slug', c => {
@@ -466,8 +467,7 @@ export function createApp(options: AppOptions = {}) {
   }
 
   app.get('/favicon.svg', (c) => {
-    const svg = createAvatar('navii', { size: 64 });
-    return new Response(svg, {
+    return new Response(favicon, {
       status: 200,
       headers: {
         'content-type': 'image/svg+xml; charset=utf-8',
@@ -483,8 +483,7 @@ export function createApp(options: AppOptions = {}) {
     let png = pngCache.get(cacheKey);
     if (!png) {
       try {
-        const svg = createAvatar('navii', { size: 180, tileBg: '#0a0a0b' });
-        png = await svgToPng(svg, 180);
+        png = await svgToPng(touchIcon, 180);
         pngCache.set(cacheKey, png);
       } catch (err) {
         log.error({ err: (err as Error).message }, 'apple-touch-icon raster failed');

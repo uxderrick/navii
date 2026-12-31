@@ -1,4 +1,4 @@
-import { uiLogo } from './uiLogo.js';
+import { siteLogo, uiLogo } from './uiLogo.js';
 import { siteTheme } from './siteTheme.js';
 
 export function siteNav(docs = false, { ui = false } = {}): string {
@@ -16,10 +16,7 @@ export function siteNav(docs = false, { ui = false } = {}): string {
     <a href="/blog">Blog</a>
     <a href="https://github.com/uxderrick/navii">GitHub ↗</a>`;
   return `<nav class="top" aria-label="Main">
-    ${ui ? `<a class="brand" href="/ui">${uiLogo}</a>` : `<a class="brand" href="/">
-      <img src="/favicon.svg" alt="" width="32" height="32" />
-      navii
-    </a>`}
+    <a class="brand" href="${ui ? '/ui' : '/'}">${ui ? uiLogo : siteLogo}</a>
     <div class="nav-links">${links(false)}</div>
     <button type="button" class="menu-toggle" popovertarget="nav-menu" aria-label="Menu">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -43,8 +40,7 @@ nav.top {
 }
 nav.top a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--ink); font-size: 14px; font-weight: 500; }
 nav.top a:hover { color: var(--accent); }
-nav.top .brand { margin-right: auto; gap: 7px; font-size: 23px; font-weight: 750; letter-spacing: -.05em; }
-nav.top .brand img { border-radius: 50%; }
+nav.top .brand { margin-right: auto; flex: none; }
 .nav-links { display: flex; gap: 26px; }
 .menu-toggle, #nav-menu, #explore-menu { display: none; }
 nav.top .explore-toggle { anchor-name: --explore; display:inline-flex; align-items:center; gap:5px; background:none; padding:0; border:0; font:500 14px Inter,system-ui,sans-serif; cursor:pointer; color:var(--ink) }
