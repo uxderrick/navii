@@ -1,3 +1,4 @@
+import { toolCharacter } from './toolCharacters.js';
 import { laravelTeamsHtml } from './laravelTeams.js';
 import { pageMeta } from './pageMeta.js';
 import { starters } from './starterGuides.js';
@@ -46,7 +47,9 @@ export function partnersHtml() {
           <h3>Brand collections</h3><p>Explore a collection in your colors using Navii’s existing shapes, expressions and accessories.</p></article>
       </div>
     </section>
-    <section class="invite"><h2>What are you building?</h2>
+    <section class="invite">
+      <div class="invite-crew">${toolCharacter('artist')}${toolCharacter('sailor')}${toolCharacter('developer')}</div>
+      <h2>What are you building?</h2>
       <p>Send a link to your product and tell us where you’d like to use Navii.</p>
       <a class="pill" href="${contact}">${email} ↗</a>
     </section>`);
@@ -309,7 +312,9 @@ export function integrationsHtml() {
     <section><h2>SDKs and API</h2><div class="links">
       ${libraries.map(([title, slug]) => `<a href="/docs/${slug}">${title} <span>→</span></a>`).join('')}
     </div></section>
-    <section class="split figma"><div><h2>Navii for Figma</h2><p>Fill a design with avatars, then share the same faces with your developers.</p>
+    <section class="split figma"><div>
+      ${toolCharacter('artist')}
+      <h2>Navii for Figma</h2><p>Fill your designs with avatars and hand off the same faces to developers.</p>
       <a class="pill" href="/figma">Get the Figma plugin</a></div>
       <img loading="lazy" src="/logos/navii-figma-v5.png" alt="Navii’s avatar controls in Figma"></section>
     ${partnerLink}`);
@@ -375,7 +380,15 @@ article:nth-child(3) .scene { background:#ddf5ff }
 .stack img { border-radius:50%; background:white; border:4px solid white }
 .stack img + img { margin-left:-5% }
 .invite,.center { text-align:center }
-.invite,.figma { padding:clamp(26px,5vw,62px) }
+.invite,.figma { padding:clamp(24px,4vw,52px); overflow-wrap:anywhere; text-wrap:balance }
+.invite { background:linear-gradient(#f6f2ff,#ebe5ff) }
+.invite p { max-width:42ch; margin-inline:auto }
+.invite .pill,.figma .pill { max-width:100%; padding-block:10px; text-align:center }
+.invite-crew { display:flex; justify-content:center; align-items:end; margin-bottom:18px }
+.invite-crew svg { width:min(23%,64px) }
+.invite-crew svg:nth-child(2) { width:min(28%,80px) }
+.figma .tool-character { width:68px; margin-bottom:14px }
+.invite h2,.figma h2 { font:var(--page-heading); letter-spacing:var(--page-tracking) }
 .invite .pill,.figma .pill { margin-top:24px }
 header.center { padding-top:var(--page-space) }
 main > .catalog { margin-top:34px; align-items:start; gap:34px 24px }
@@ -449,8 +462,8 @@ main > .namespace { margin-top:48px; border-top:1px solid var(--line); padding-t
 .links a { display:flex; justify-content:space-between; padding:18px; color:var(--ink); font-weight:600; text-decoration:none; border:1px solid var(--line); border-radius:16px }
 .links a:hover { border-color:var(--accent) }
 .links span { color:var(--accent) }
-.figma { background:#dff9ef; margin-bottom:36px }
-.figma img { width:100%; max-height:360px; object-fit:contain }
+.figma { background:linear-gradient(125deg,#effbf4,#caf3e6); margin-bottom:36px; gap:32px }
+.figma img { width:min(100%,440px); justify-self:center; border-radius:16px; box-shadow:0 12px 32px #174f4215 }
 @media(max-width:800px) {
   .split,.ways { grid-template-columns:100%; gap:28px }
   .pitch { text-align:center }

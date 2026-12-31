@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
-import { BUILT_IN_PACKS, createAvatar, PROFESSION_IDS } from '@usenavii/core';
+import { BUILT_IN_PACKS, createAvatar, PROFESSION_IDS, selectAvatar } from '@usenavii/core';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { createApp } from '../src/app.js';
-import { examples, exampleTemplates } from '../src/landingTemplates.js';
+import { examples, exampleTemplates, fillTemplate } from '../src/landingTemplates.js';
+import { toolAvatar, toolOptions, toolSnippet } from '../src/toolAvatar.js';
 import { docSlugs } from '../src/docs.js';
 import { snippets } from './snippets.js';
 
@@ -32,6 +33,10 @@ describe('api', () => {
       expect(footer).toContain('srcset="/navii-harbour-tablet.webp"');
     }
     for (const [path, limit] of [
+      ['/navii-coast-760.webp', 35000],
+      ['/navii-coast-1440.webp', 75000],
+      ['/navii-bay-760.webp', 55000],
+      ['/navii-bay-1440.webp', 135000],
       ['/navii-harbour-mobile.webp', 60000],
       ['/navii-harbour-tablet.webp', 90000],
       ['/navii-harbour.webp', 125000],
@@ -97,50 +102,71 @@ describe('api', () => {
     expect(body).not.toContain('<a href="/blog">blog</a>\n      <a href="https://github.com/uxderrick/navii">github</a>');
   });
 
-  it('uses the light palette and places all 36 mascots in three rows inside the hero', async () => {
+  it('uses the light palette and frames the headline with selectable characters before the generator', async () => {
     for (const path of ['/', '/docs/professions', '/builder', '/blog', '/privacy', '/support']) {
       const html = await (await get(path)).text();
       expect(html, path).toContain('color-scheme: light');
       expect(html, path).not.toContain('color-scheme: dark');
       if (path === '/') {
-        expect(html.split('</header>')[0]!.match(/class="tile"/g)).toHaveLength(36);
-        expect(html.match(/viewBox%3D%22-8%20-8%20116%20116%22/g)).toHaveLength(36);
-        expect(html).toContain('left:54%;--center:22.5cqw;--size:15cqw;--lean:-5deg');
-        expect(html).toContain('left:67%;--center:13cqw;--size:14cqw;--lean:10deg');
-        expect(html).toContain('left:53%;--center:3.5cqw;--size:15cqw;--lean:-3deg');
+        const hero = html.split('</header>')[0]!;
+        expect(hero).toContain('<source media="(max-width:760px)" srcset="/navii-bay-760.webp">');
+        expect(hero).toMatch(/<img[^>]+src="\/navii-bay-1440.webp"[^>]+fetchpriority="high"/);
+        const styles = [...hero.matchAll(/class="tile"[^>]+data-style="([^"]+)"/g)].map(match => match[1]);
+        expect(styles).toHaveLength(8);
+        expect(styles.slice(0, 4)).toEqual(['developer', 'photographer', 'artist', 'chef']);
+        for (const style of styles) expect(hero).toContain(`<option value="${style}">`);
+        expect(hero).toMatch(/<h1>A face for <em>every user.<\/em><\/h1>[\s\S]*<h2>Meet your Navii<\/h2>[\s\S]*id="avatar-name"/);
         expect(html).not.toContain('class="eyebrow"');
       }
     }
   });
 
-  it('offers a free avatar preview, matching secondary actions and four documentation shortcuts', async () => {
+  it('offers a free avatar preview, a primary Builder action and four documentation shortcuts', async () => {
     const html = await (await get('/')).text();
-    expect(html).toContain('class="secondary" href="/builder"');
+    expect(html).toContain('class="primary" href="/builder"');
+    expect(html).toContain('class="secondary" href="/docs/quickstart"');
+    expect(html.split('</header>')[0]).not.toContain('class="secondary" href="/figma"');
     expect(html).toContain('class="secondary" href="/figma"');
-    expect(html.match(/class="doc-card"/g)).toHaveLength(4);
+    expect(html).toMatch(/\.bookshelf\s*\{[^}]*display:\s*grid/);
+    const shelf = html.split('id="reference"')[1]!.split('</section>')[0]!;
+    expect(shelf.match(/class="doc-card"/g)).toHaveLength(4);
+    expect([...shelf.matchAll(/href="([^"]+)"/g)].map(match => match[1])).toEqual([
+      '/docs/quickstart', '/docs/parts', '/docs/professions', '/docs/http-api', '/docs/overview',
+    ]);
     expect(html).toContain('id="copy-avatar" type="button" aria-label="Copy avatar URL"');
     expect(html).toContain('id="copy-status" role="status"></span>');
     expect(html).toContain('<path class="link"');
     expect(html).not.toContain('Open Builder');
     expect(html).toContain('data-builder>Try the Builder</a>');
+    const finish = html.split('<section class="home-finish">')[1]!.split('</section>')[0]!;
+    expect(finish).toContain('Ready to set sail?');
+    expect(finish).toContain('href="/builder" data-builder>Build your Navii</a>');
+    expect(finish).toContain('href="/docs/quickstart">Install Navii</a>');
     expect(html).not.toContain('logo-motion');
-    expect(html).toMatch(/<\/header>\s*<section id="trusted" aria-labelledby="trusted-title">/);
+    expect(html).toMatch(/<\/header>\s*<section id="install" aria-labelledby="examples"/);
     expect(html).toContain('<h2 id="trusted-title">Built with Navii</h2>');
-    expect(html.match(/<div class="sketch-heading">\s*<h2[^>]*>[^<]+<\/h2>\s*<svg aria-hidden="true"/g)).toHaveLength(2);
-    expect(html).toContain('class="logos-rows"');
-    expect(html).not.toContain('grayscale(');
-    expect(html.split('<section id="trusted"')[1]!.split('</section>')[0]!.match(/class="logo"/g)).toHaveLength(14);
+    const brands = html.split('<section id="trusted"')[1]!.split('</section>')[0]!;
+    expect(brands).toContain('class="brand-grid"');
+    const links = [...brands.matchAll(/<a class="logo" href="(https:[^"]+)"[^>]*aria-label="([^"]+)"/g)];
+    expect(links).toHaveLength(14);
+    expect(new Set(links.map(link => link[1])).size).toBe(14);
+    expect(new Set(links.map(link => link[2])).size).toBe(14);
+    expect(html).not.toContain('brandScroll');
     expect(html).toContain('<option value="developer">Developer</option>');
     expect((await get('/logos/navii-figma-v5.png')).headers.get('content-type')).toBe('image/png');
   });
 
-  it('credits Sentry between the customer showcase and installation examples', async () => {
+  it('credits Sentry after the customer showcase', async () => {
     const html = await (await get('/')).text();
     const sections = Array.from(html.matchAll(/<section id="([^"]+)"/g), match => match[1]);
-    expect(sections.slice(sections.indexOf('trusted'), sections.indexOf('install') + 1))
-      .toEqual(['trusted', 'sponsors', 'install']);
+    expect(sections.slice(sections.indexOf('trusted'), sections.indexOf('sponsors') + 1))
+      .toEqual(['trusted', 'sponsors']);
     const sponsors = html.split('<section id="sponsors"')[1]!.split('</section>')[0]!;
-    expect(sponsors).toContain('<h2 id="sponsors-title">Supported by</h2>');
+    expect(sponsors).toContain('<h2 id="sponsors-title">The people behind Navii</h2>');
+    expect(sponsors).toContain('<h3>Supported by</h3>');
+    expect(sponsors).toContain('href="mailto:partners@navii.dev?subject=Navii%20sponsorship"');
+    expect(sponsors).toContain('href="/docs/contributors">Meet our contributors</a>');
+    expect(sponsors).toContain('src="https://github.com/');
     expect(sponsors).toContain('<div class="logos-row">');
     expect(sponsors).toMatch(/<a class="logo" href="https:\/\/sentry\.io\/"[^>]*>\s*<img class="lg" src="\/logos\/sentry\.svg" alt="Sentry"/);
     const logo = await get('/logos/sentry.svg');
@@ -158,11 +184,16 @@ describe('api', () => {
     }
   });
 
-  it('offers a five-avatar randomizer and a compact navigation menu', async () => {
+  it('offers five quick styles, a labeled randomizer and a compact navigation menu', async () => {
     const home = await (await get('/')).text();
-    expect(home.match(/data-look="/g)).toHaveLength(4);
+    expect([...home.matchAll(/data-look="([^"]*)"/g)].map(match => match[1]))
+      .toEqual(['', 'chef', 'developer', 'artist', 'photographer']);
+    expect(home).toContain('data-builder>Customize');
+    expect(home).toContain('<label for="avatar-name">Name or user ID</label>');
+    expect(home).toContain('<label for="avatar-style">Style</label>');
     expect(home).toContain('id="mascot"');
-    expect(home).toContain('id="shuffle" type="button">Randomize');
+    expect(home).toMatch(/<h2>Meet your Navii<\/h2>[\s\S]*?id="mascot"[\s\S]*?id="avatar-name"[\s\S]*?aria-label="Quick styles"[\s\S]*?id="copy-avatar"/);
+    expect(home).toContain('id="shuffle" type="button" aria-label="Randomize name"');
     for (const html of [home, await (await get('/docs/overview')).text()]) {
       expect(html).toContain('popovertarget="nav-menu"');
       expect(html).toContain('id="nav-menu" popover');
@@ -176,32 +207,81 @@ describe('api', () => {
     }
   });
 
+  it('shares the generator artwork with the tool demos, including classic jobs and pack backgrounds', () => {
+    const seed = 'Jo "J" & 李';
+    const classic = { job: 'chef', professionParts: { classic: true } };
+    expect(toolAvatar(seed, toolOptions(new URLSearchParams()))).toEqual({ ...selectAvatar(seed), background: 'none' });
+    const options = toolOptions(new URLSearchParams('job=chef&identity=classic'));
+    expect(toolAvatar(seed, options)).toEqual({ ...selectAvatar(seed, classic), background: 'none' });
+    expect(toolSnippet(seed, options)).toContain(JSON.stringify(seed));
+    const pack = toolOptions(new URLSearchParams('packs=neon'));
+    expect(toolAvatar(seed, pack)).toEqual(selectAvatar(seed, { packs: ['neon'] }));
+    expect(toolSnippet(seed, pack)).not.toContain('face.background');
+  });
+
   it('pairs each app example with the same profession images in every copy format', async () => {
     const html = await (await get('/')).text();
     expect(html).not.toContain('Meet the team');
     expect(html.match(/id="usecases"/g)).toHaveLength(1);
-    expect(html).toContain('id="usecases">People Picker</div>');
-    expect(html).toContain('See how Navii fits into the interfaces you build.');
-    expect(html).toContain('Building something bigger?');
-    expect(html).toContain('Explore Navii UI');
-    expect(html.match(/src="\/avatar\/app-/g)).toHaveLength(3);
-    expect(html).toMatch(/<\/aside>\s*<\/section>\s*<hr class="rule" \/>\s*<section class="feature" id="pack-gallery"/);
+    const preview = html.slice(html.indexOf('id="preview-wrap"'), html.indexOf('id="app-demo"'));
+    expect(preview).toContain('id="usecases">Messaging Inbox</div>');
+    expect(preview).toContain('id="app-code"');
+    expect(preview).toContain('aria-label="Avatar code"');
+    expect(preview).toContain('<span>Avatar code</span>');
+    const panel = html.slice(html.indexOf('id="app-demo"'), html.indexOf('class="app-more"'));
+    expect(panel).toContain('<dialog id="app-drawer" aria-labelledby="app-title">');
+    expect(panel).toContain('aria-label="Close code"');
+    expect(html).toContain('aria-controls="app-drawer"');
+    expect(html).not.toContain('class="app-tabs"');
+    expect(fillTemplate('__NAME__', '<{&}>', false)).toBe('&#60;&#123;&#38;&#125;&#62;');
+    expect(html).toContain('More than avatars.');
+    const showcase = html.split('id="home-ui"')[1]!.split('</section>')[0]!;
+    expect(showcase.match(/<a /g)).toHaveLength(1);
+    expect(showcase).toContain('href="/ui">Explore Navii UI</a>');
+    expect(showcase).toMatch(/inert aria-hidden="true"[\s\S]*id="team-preview"/);
+    expect(html).toMatch(/id="install"[\s\S]*id="collection"[\s\S]*id="tools"[\s\S]*id="home-ui"[\s\S]*id="trusted"/);
+    for (const path of ['/ui/templates/messaging-inbox', '/ui/components/team-directory', '/ui/components/people-picker']) {
+      expect(html).toContain(`href="${path}"`);
+      expect((await get(path)).status).toBe(200);
+    }
+    expect(html).toContain('<pre><code>npm install @usenavii/core</code></pre>');
     expect(html).toContain('href="/ui"');
     expect(html).not.toContain('<select id="framework-select"');
     expect(html).toContain('/playgrounds/inApp.js');
     expect(html).toContain('/playgrounds/inApp.css');
     expect(html.indexOf('id="preview-wrap"')).toBeLessThan(html.indexOf('class="editor-card"'));
-    expect(examples.map(e => e.label)).toEqual(['People Picker', 'Team Directory', 'Reviewer Picker', 'Comment Thread', 'Profile Card', 'Avatar Group']);
+    expect(examples.map(e => e.label)).toEqual(['Messaging Inbox', 'Team Directory', 'People Picker', 'Project Board', 'Comment Thread', 'Profile Card']);
     const templates = exampleTemplates('https://api.navii.dev');
-    for (const { id, people, slug } of examples) {
-      expect(html).toContain('href="/ui/components/' + slug + '"');
-      expect((await get('/ui/components/' + slug)).status).toBe(200);
+    for (const { id, people, path } of examples) {
+      expect(html).toContain('href="/ui/' + path + '"');
+      expect((await get('/ui/' + path)).status).toBe(200);
       expect(html).toContain(`data-pv="${id}"`);
       const { urls, ...formats } = templates[id]!;
       expect(urls).toHaveLength(people.length);
       for (const [i, url] of urls.entries()) {
         expect(url).toContain(`job=${people[i]!.job}&identity=classic`);
         for (const snippet of Object.values(formats)) expect(snippet).toContain(url);
+      }
+    }
+  });
+
+  it('uses the selected profession for the profile without replacing comment text', () => {
+    const snippets = exampleTemplates('https://api.navii.dev', new URLSearchParams('job=chef'));
+    expect(snippets.profile!.html).toContain('<small>Chef</small>');
+    expect(snippets.profile!.react).not.toContain('Product designer');
+    expect(snippets.chat!.html).toContain('The new icons are ready.');
+    expect(snippets.team!.html).toContain('<small>Developer</small>');
+  });
+
+  it('carries the generated look into every example and copy format without restyling teammates', () => {
+    for (const params of ['', 'job=chef&identity=classic&', 'packs=accra-gallery&']) {
+      const templates = exampleTemplates('https://api.navii.dev', new URLSearchParams(params));
+      for (const { id, people } of examples) {
+        const { urls, ...snippets } = templates[id]!;
+        const image = fillTemplate(urls[0]!, "Jo's & Co", false);
+        expect(image).toContain(`/avatar/Jo%27s%20%26%20Co.svg?${params}size=`);
+        if (people.length > 1) expect(urls[1]).toContain('job=developer&identity=classic');
+        for (const code of Object.values(snippets)) expect(fillTemplate(code, "Jo's & Co", false)).toContain(image);
       }
     }
   });
@@ -216,8 +296,8 @@ describe('api', () => {
   it('shows the 56 profession samples and links the usage guide', async () => {
     const home = await (await get('/')).text();
     expect(home).not.toContain('id="job-form"');
-    expect(home.match(/class="tile"/g)).toHaveLength(36);
-    for (const path of ['builder#professions/chef', 'accra-packs', 'lagos-packs', 'nairobi-packs', 'command-center-packs']) {
+    expect(home).toContain('<option value="command-center">Command center</option>');
+    for (const path of ['builder#professions/chef', 'accra-packs', 'lagos-packs', 'nairobi-packs']) {
       expect(home).toContain(`class="tile" href="/${path}"`);
     }
     const builder = await (await get('/builder')).text();

@@ -1,0 +1,55 @@
+#tools article { position:relative; container-type:inline-size; padding:0 0 30px; min-width:0 }
+#figma { background:radial-gradient(#c3d5ec 1px, transparent 1.3px) 0 0/16px 16px,#eaf4ff }
+#tools #developer { background:#201e2a; color:#fbfaff }
+.tool-title { width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:4cqw 5cqw 0; margin-bottom:56px }
+#tools h3 { font-size:clamp(19px,5cqw,26px); line-height:1.2 }
+.tool-title a { display:inline-flex; align-items:center; min-height:44px; font-size:clamp(14px,3cqw,15px); color:inherit; font-weight:500; letter-spacing:-.025em }
+.tool-title a:hover { text-decoration:underline; text-underline-offset:4px }
+#tools :focus-visible { outline:2px solid #5933da; outline-offset:2px }
+.tool-character { position:absolute; width:64px; bottom:100%; right:18px; pointer-events:none }
+.figma-canvas,.terminal { position:relative; margin:auto; width:min(90%,500px); text-align:left; font-size:15px; line-height:1.4; letter-spacing:-.02em }
+.team-frame,.plugin-demo { position:relative; background:white; border:1px solid #211e291a; box-shadow:0 12px 22px -8px #183e6c25,0 2px 6px #183e6c0c }
+.team-frame { border-radius:18px; width:76%; padding:20px 24px 36px }
+.team-frame .tool-character { left:18px; right:auto }
+.team-frame strong { font-size:18px; font-weight:500; letter-spacing:-.04em }
+.team-layers { position:relative; display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin-top:16px; padding:4px }
+.layer { display:flex; align-items:center; gap:16px }
+.layer > span:last-child { min-width:0 }
+.layer b,.layer small { display:block; font-weight:500; white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+.layer small { font-size:13px; font-weight:400; color:#666273 }
+.layer-photo { flex:none; width:48px; height:48px; border-radius:50%; background:#eee8ff; overflow:hidden }
+.layer-photo:has([hidden]) { background:radial-gradient(circle at 50% 38%,#cbd0dd 20%,transparent 22%),radial-gradient(circle at 50% 99%,#cbd0dd 34%,transparent 36%),#eff1f6 }
+.layer-photo img { width:100%; height:100%; object-fit:contain }
+.layer-selection { position:absolute; inset:0 auto 0 0; width:56px; border:1.5px solid #007be6; pointer-events:none }
+.layer-selection i { position:absolute; width:7px; height:7px; border:1px solid #007be6; background:white; left:-4px; top:-4px }
+.layer-selection i:nth-child(even) { left:auto; right:-4px }
+.layer-selection i:nth-child(n+3) { top:auto; bottom:-4px }
+.plugin-demo { width:min(84%,288px); margin:-26px 0 0 auto; padding:12px; border-radius:24px 24px 37px 37px }
+.plugin-demo > div { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin:4px 8px 14px; color:var(--muted); font-size:13px }
+.plugin-demo > div svg { width:64px; height:auto }
+#fill-layers { display:flex; align-items:center; justify-content:center; gap:8px; min-height:48px; width:100%; padding:8px 12px; color:white; background:var(--ink); border:0; border-radius:32px; font:var(--card-label); cursor:pointer }
+#fill-layers:hover { background:var(--accent) }
+#layer-status { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+.terminal { --ink:#f7f6ff; --muted:#c1bfd0; --muted-2:#b7b2ca; --accent:#c8b7ff; --good:#83edc3; --bad:#ffabb3; --bg-2:#343240; --bg-3:#423e50; --line:#ffffff1c; background:#2a2836; border:1px solid var(--line); border-radius:18px }
+#developer :focus-visible { outline-color:#d5c1ff }
+#developer [data-code-block] { background:none; border:0; border-radius:0 }
+#developer .code-toolbar { padding-left:16px; font-size:14px; color:var(--muted); font-weight:500; border-block:1px solid var(--line) }
+#developer .terminal > div:first-of-type .code-toolbar { border-radius:17px 17px 0 0; border-top:0 }
+#developer .copy-icon { border-radius:20px; font-weight:500 }
+#developer pre { padding:14px 16px; line-height:1.55; color:var(--ink); text-align:left }
+.terminal :is(.tk-key,.tk-attr,.tk-host) { color:#8ad6ff }
+.terminal :is(.tk-str,.tk-val,.tk-path) { color:#ffca8d }
+.terminal .tk-tag { color:#ffadbd }
+.tool-result { display:flex; align-items:center; gap:16px; border-top:1px solid var(--line); padding:16px }
+.tool-result img { flex:none; border-radius:50%; background:#49435e }
+.tool-result label { display:grid; color:var(--muted); min-width:0; flex:1; gap:5px; font-size:14px }
+#tool-name { width:100%; min-width:0; border-radius:10px; padding:0 12px; font:400 16px Inter,system-ui,sans-serif; background:#211e2b; color:white; border:1px solid #ffffff30; min-height:44px }
+@container (max-width:430px) {
+  .team-frame { width:94%; padding:16px 16px 30px }
+  .plugin-demo { width:94%; margin-top:-10px }
+  .tool-result { padding:12px; gap:12px }
+  .tool-result img { width:54px; height:54px }
+  #developer pre { padding:12px; font-size:12px }
+  .tool-character { width:54px }
+  .tool-title { margin-bottom:50px }
+}

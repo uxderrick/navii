@@ -197,9 +197,9 @@ function renderRelease(r: Release): string {
     : '';
 
   return `<article class="bl-entry" id="v${r.version}">
-    <div class="bl-rail"><span class="bl-dot" aria-hidden="true"></span></div>
     <div class="bl-card">
       <header class="bl-head">
+        <img class="bl-avatar" src="${heroImgFor(r.version)}" alt="" width="44" height="44" loading="lazy" />
         <div class="bl-meta">
           <a class="bl-version" href="${versionHref}">v${r.version}</a>
           <span class="bl-date">${formatDate(r.date)}</span>
@@ -211,12 +211,9 @@ function renderRelease(r: Release): string {
         ${groupsHtml}
       </div>
       <footer class="bl-foot">
-        <a href="${ghHref}" rel="noopener" target="_blank">Full diff + release notes on GitHub →</a>
+        <a href="${ghHref}" rel="noopener" target="_blank">View release on GitHub ↗</a>
       </footer>
     </div>
-    <aside class="bl-hero" aria-hidden="true">
-      <img src="${heroImgFor(r.version)}" alt="" width="128" height="128" loading="lazy" />
-    </aside>
   </article>`;
 }
 
@@ -278,7 +275,7 @@ a:hover { color: var(--accent); }
 code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; }
 :not(pre) > code { background: var(--bg-2); border: 1px solid var(--line); padding: 1px 6px; border-radius: 4px; font-size: 12.5px; }
 
-.layout { max-width: 920px; margin: 0 auto; padding: 0 var(--gutter); }
+.layout { max-width: 800px; margin: 0 auto; padding: 0 var(--gutter); }
 
 ${siteNavStyles}
 ${backLinkStyles}
@@ -300,41 +297,9 @@ header.bl-header p {
 
 .bl-list { display: flex; flex-direction: column; gap: 16px; }
 
-.bl-entry {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 144px;
-  gap: 20px;
-  position: relative;
-  scroll-margin-top: 96px;
-}
-
-.bl-rail {
-  position: relative;
-  width: 28px;
-  display: flex;
-  justify-content: center;
-}
-.bl-rail::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: -8px;
-  width: 1px;
-  background: var(--line);
-  transform: translateX(-0.5px);
-}
-.bl-entry:last-child .bl-rail::before { bottom: 50%; }
-.bl-entry:first-child .bl-rail::before { top: 24px; }
-.bl-dot {
-  position: absolute;
-  top: 22px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 4px var(--bg);
-}
+.bl-entry { scroll-margin-top:96px }
+.bl-avatar { border-radius:50%; flex:none }
+.bl-header a { text-decoration:underline; text-underline-offset:3px }
 
 .bl-card {
   background: var(--bg-2);
@@ -348,9 +313,9 @@ header.bl-header p {
 .bl-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 6px;
+  margin-bottom: 16px;
 }
 .bl-meta { display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .bl-version {
@@ -411,25 +376,12 @@ header.bl-header p {
 
 .bl-foot {
   margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px dashed var(--line);
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
   font-size: 13px;
 }
-.bl-foot a { color: var(--muted); }
+.bl-foot a { display:inline-flex; align-items:center; min-height:44px; font:var(--card-label); color:var(--ink) }
 .bl-foot a:hover { color: var(--accent); }
-
-.bl-hero {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: 8px;
-}
-.bl-hero img {
-  border-radius: 24px;
-  background: var(--bg-2);
-  border: 1px solid var(--line);
-  filter: drop-shadow(0 8px 24px rgba(192, 132, 252, 0.08));
-}
 
 .bl-empty {
   padding: 40px 24px;
@@ -440,20 +392,15 @@ header.bl-header p {
   border-radius: var(--radius);
 }
 
-@media (max-width: 720px) {
-  .bl-entry { grid-template-columns: minmax(0, 1fr); }
-  .bl-hero { display: none; }
-  .bl-rail { display: none; }
-}
 </style>
 
 <script defer src="https://analytics.uxderrick.com/script.js" data-website-id="9adc73e7-ce4c-454c-bd2c-663eca5c9abe"></script>
 </head>
 <body id="top">
 ${siteNav()}
-<div class="layout">
+<main class="layout">
   ${opts.content}
-</div>
+</main>
 ${siteFooter}
 </body>
 </html>`;
@@ -469,7 +416,7 @@ export function blogIndexHtml(): string {
   const content = `
   <header class="bl-header">
     <h1>Blog</h1>
-    <p>Release notes, design decisions, and what's new in Navii. Minor and major versions only — patches live on <a href="https://github.com/uxderrick/navii/blob/main/CHANGELOG.md">CHANGELOG.md</a>.</p>
+    <p>What’s new in Navii. See every change in <a href="https://github.com/uxderrick/navii/blob/main/CHANGELOG.md">the changelog</a>.</p>
   </header>
 
   <section class="bl-list">

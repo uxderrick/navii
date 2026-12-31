@@ -1,14 +1,27 @@
 import { createRoot } from 'react-dom/client';
-import { examples, exampleTemplates, fillTemplate, formats } from '../src/landingTemplates.js';
+import { examples, examplePeople, exampleTemplates, fillTemplate, formats } from '../src/landingTemplates.js';
 import { ChoiceMenu } from './inApp/ChoiceMenu.js';
-import { Preview } from './inApp/Preview.js';
+import { TeamPage } from './ui/pages/TeamPage.js';
+import { renderAvatar } from '@usenavii/core';
+import { toolAvatar, toolOptions } from '../src/toolAvatar.js';
+import { Preview, previewPeople } from './inApp/Preview.js';
 import './inApp/playground.css';
+import { mountGenerator } from './inApp/generator.js';
+import { mountTools } from './inApp/tools.js';
 
 declare function highlightCode(target: HTMLElement, source: string): void;
 
 const section = document.getElementById('install')!;
-const templates = exampleTemplates(section.dataset.api!);
-const preview = createRoot(document.getElementById('app-demo')!);
+const mascot = document.querySelector<HTMLImageElement>('#mascot')!;
+const generatorName = document.querySelector<HTMLInputElement>('#avatar-name')!;
+mountGenerator(mascot, generatorName);
+mountTools(mascot, generatorName);
+let avatar = new URL(mascot.src).searchParams;
+let templates = exampleTemplates(section.dataset.api!, avatar);
+const stage = document.getElementById('app-demo')!;
+const preview = createRoot(stage);
+const drawer = section.querySelector<HTMLDialogElement>('#app-drawer')!;
+const trigger = document.getElementById('app-code')!;
 const menu = createRoot(document.getElementById('app-format')!);
 const seed = section.querySelector<HTMLInputElement>('#seed-input')!;
 const motion = section.querySelector<HTMLButtonElement>('#animated-toggle')!;
@@ -22,13 +35,17 @@ let example = examples[0]!;
 let format: keyof typeof formats = 'html';
 let timer: number;
 
+function currentName() {
+  return seed.value.trim() || generatorName.defaultValue;
+}
+
 function fill(template: string, animate = motion.getAttribute('aria-checked') === 'true') {
-  return fillTemplate(template, seed.value.trim() || seed.defaultValue, animate);
+  return fillTemplate(template, currentName(), animate);
 }
 
 function renderPreview() {
   const urls = templates[example.id]!.urls.map(url => reduced.matches ? fill(url, false) : fill(url));
-  preview.render(<Preview key={example.id} example={example} urls={urls}/>);
+  preview.render(<Preview key={example.id} example={{ ...example, people: examplePeople(example, avatar) }} urls={urls} seed={currentName()}/>);
 }
 
 function updateCode() {
@@ -39,7 +56,7 @@ function updateCode() {
 
 function chooseFormat(next: keyof typeof formats) {
   format = next;
-  menu.render(<ChoiceMenu label="Code format" options={formats} value={format} change={chooseFormat}/>);
+  menu.render(<ChoiceMenu label="Code format" container={drawer} options={formats} value={format} change={chooseFormat}/>);
   updateCode();
 }
 
@@ -48,7 +65,7 @@ function showExample(next: typeof example) {
   picker.render(<ChoiceMenu label="Example" options={choices} value={next.id}
     change={id => showExample(examples.find(item => item.id === id)!)}/>);
   for (const link of links) link.hidden = link.dataset.pv !== next.id;
-  section.style.setProperty('--app-tint', next.tint);
+  stage.dataset.example = next.id;
   updateCode();
   renderPreview();
 }
@@ -76,34 +93,54 @@ input.onscroll = () => {
   display.parentElement!.scrollLeft = input.scrollLeft;
 };
 
-const narrow = matchMedia('(max-width:840px)');
-const tabs = section.querySelectorAll<HTMLButtonElement>('[role=tab]');
-function showTab(active: number) {
-  tabs.forEach((tab, i) => {
-    const panel = document.getElementById(tab.getAttribute('aria-controls')!)!;
-    tab.setAttribute('aria-selected', String(i === active));
-    tab.tabIndex = i === active ? 0 : -1;
-    panel.hidden = narrow.matches && i !== active;
-    if (narrow.matches) {
-      panel.setAttribute('role', 'tabpanel');
-      panel.setAttribute('aria-labelledby', tab.id);
-    } else {
-      panel.removeAttribute('role');
-      panel.removeAttribute('aria-labelledby');
-    }
-  });
+const actions = section.querySelector<HTMLElement>('.app-actions')!;
+const closeCode = document.getElementById('app-close')!;
+function setCodeOpen(open: boolean) {
+  actions.inert = stage.inert = open;
+  trigger.setAttribute('aria-expanded', String(open));
+  // The close button starts offscreen during the slide. Native autofocus scrolls the page.
+  drawer.open = open;
+  if (open && matchMedia('(max-width:840px)').matches) {
+    const sheet = drawer.querySelector<HTMLElement>('.app-sheet')!;
+    sheet.scrollTop = 0;
+    const { top, bottom } = sheet.getBoundingClientRect();
+    if (top < 76 || bottom > innerHeight) window.scrollBy({ top: top - 80, behavior: 'instant' });
+  }
+  (open ? closeCode : trigger).focus({ preventScroll: true });
 }
-tabs.forEach((tab, i) => {
-  tab.onclick = () => showTab(i);
-  tab.onkeydown = event => {
-    const next = ({ArrowLeft:1-i, ArrowRight:1-i, Home:0, End:1} as Record<string, number>)[event.key];
-    if (next === undefined) return;
+
+trigger.onclick = () => setCodeOpen(true);
+closeCode.onclick = () => setCodeOpen(false);
+drawer.onclick = event => { if (event.target === drawer) setCodeOpen(false); };
+drawer.onkeydown = event => {
+  if (event.key === 'Escape' && !event.defaultPrevented && !drawer.querySelector('[role="menu"]')) {
     event.preventDefault();
-    showTab(next);
-    tabs[next]!.focus();
-  };
-});
-narrow.addEventListener('change', () => showTab(0));
-showTab(0);
+    setCodeOpen(false);
+  }
+};
+
+const teamPreview = createRoot(document.getElementById('team-preview')!);
+const directory = examples.find(item => item.id === 'team')!;
+function renderTeam() {
+  const name = generatorName.value.trim() || generatorName.defaultValue;
+  const urls = templates[directory.id]!.urls.map(url => fillTemplate(url, name, false));
+  urls[0] = 'data:image/svg+xml,' + encodeURIComponent(renderAvatar(toolAvatar(name, toolOptions(avatar))));
+  const users = previewPeople({
+    example: { ...directory, people: examplePeople(directory, avatar) }, urls, seed: name,
+  });
+  teamPreview.render(<TeamPage users={users}/>);
+}
+
+function syncAvatar() {
+  avatar = new URL(mascot.src).searchParams;
+  templates = exampleTemplates(section.dataset.api!, avatar);
+  seed.value = generatorName.value.trim() || generatorName.defaultValue;
+  updateCode();
+  renderPreview();
+  renderTeam();
+}
+renderTeam();
+mascot.addEventListener('avatar-change', syncAvatar);
+seed.value = generatorName.value.trim() || generatorName.defaultValue;
 chooseFormat(format);
 showExample(example);

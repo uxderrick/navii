@@ -2,7 +2,7 @@ body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 Inter,sys
 main { margin:auto; max-width:1144px; padding:var(--page-space) var(--gutter) 0 }
 main * { box-sizing:border-box }
 main header,.tools,.caption { display:flex; align-items:center; gap:14px }
-main header,.caption { justify-content:space-between }
+.caption { justify-content:space-between }
 main h1,main h2,main p { margin:0 }
 main h1 { font:var(--page-heading); letter-spacing:var(--page-tracking) }
 main sup { display:inline-block; margin-left:8px; font-size:13px; font-weight:500; letter-spacing:-.03em; color:var(--accent); vertical-align:top; margin-top:.15em }
@@ -11,12 +11,18 @@ main input,main select,main button { border:0; background:transparent; color:inh
 main select,main button { cursor:pointer }
 main a { color:inherit; text-decoration:none }
 main a:hover, main button:hover { color:var(--accent) }
-main header { margin-bottom:30px }
+main header { flex-direction:column; text-align:center; margin-bottom:30px; overflow-wrap:anywhere }
 .read-docs { display:inline-flex; gap:9px; align-items:center; justify-content:center; min-height:44px; padding:0 20px; border-radius:30px; background:var(--ink); color:white; font-size:15px; font-weight:500; white-space:nowrap }
 main .read-docs:hover { background:var(--accent-2); color:white }
-.tools { margin:0 0 22px; flex-wrap:wrap }
-.tools input,.tools select { width:min(248px,100%) }
-.tools select { appearance:none; padding-right:39px; background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23211e29' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center }
+.tools { margin:0 auto 22px; justify-content:center; gap:10px; flex-wrap:wrap }
+.tools .site-field { min-height:44px }
+.tools input { width:216px }
+.tools select { width:268px }
+@media (min-width:721px) and (pointer:fine) {
+  .tools .site-field { min-height:40px; font-size:14px }
+  .tools select { width:248px }
+}
+.tools select { appearance:none; padding-inline:12px 32px; background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23211e29' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 10px center }
 .catalog { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px 22px }
 [data-gallery=professions] .catalog { grid-template-columns:repeat(4,minmax(0,1fr)) }
 .picture { display:flex; justify-content:center; align-items:center; border-radius:28px; background:var(--wash); aspect-ratio:1.55; isolation:isolate }
@@ -44,9 +50,9 @@ main .read-docs:hover { background:var(--accent-2); color:white }
   [data-gallery=professions] .catalog { grid-template-columns:repeat(3,minmax(0,1fr)) }
 }
 @media(max-width:720px) {
-  main header { flex-wrap:wrap; gap:18px; margin-bottom:22px }
+  main header { margin-bottom:22px }
   .read-docs { min-height:46px; padding:0 18px }
-  .tools { margin:14px 0 18px; gap:10px; display:grid; grid-template-columns:1fr 1fr }
+  .tools { margin-bottom:18px; max-width:494px; display:grid; grid-template-columns:1fr 268px }
   .tools input,.tools select { width:100% }
   .catalog { gap:20px 12px }
   [data-gallery=professions] .catalog { grid-template-columns:repeat(2,minmax(0,1fr)) }

@@ -19,10 +19,13 @@ export function CommentThread({ users, compact, author = users[2] ?? users[0], i
   const log = useRef<HTMLDivElement>(null);
   return <div className="nv-social" data-small={compact}>
     <div ref={log} className="nv-log" role="log" aria-label="Comments" tabIndex={0}>
-      {messages.map(({ author: person, text }, i) => <div className="nv-note" key={i}>
-        {!compact && <span aria-hidden="true"><Avatar user={person} size={36}/></span>}
-        <span><strong title={person.email}>{person.name}</strong>{text}</span>
-      </div>)}
+      {messages.map(({ author: original, text }, i) => {
+        const person = users.find(user => user.id === original.id) ?? original;
+        return <div className="nv-note" key={i}>
+          {!compact && <span aria-hidden="true"><Avatar user={person} size={36}/></span>}
+          <span><strong title={person.email}>{person.name}</strong>{text}</span>
+        </div>;
+      })}
     </div>
     <form onSubmit={event => {
       event.preventDefault();

@@ -19,17 +19,20 @@ function source(last = '2026-12-27') {
 }
 
 describe('homepage numbers', () => {
-  it('renders lifetime counters after Figma and exposes only public fields', async () => {
+  it('renders lifetime counters after sponsors and exposes only public fields', async () => {
     const now = Date.now();
     const today = Math.floor(now / day) * day;
     const app = createApp({ numbers: () => ({ ...sample, updated: now, avatarUntil: now - 60000,
       end: today, npmEnd: today - day, privateField: 'internal' }) });
     const html = await (await app.request('/')).text();
-    expect(html).toMatch(/<h2>In Figma<\/h2>.*Navii in numbers.*802,084.*30,074.*>27<.*<h2>Documentation/s);
+    expect(html).toMatch(/<h3>In Figma<\/h3>.*<h2>Documentation.*id="sponsors".*Navii in numbers.*802,084.*30,074.*>27<.*class="home-finish"/s);
     const section = numbersSection(sample, updated);
     expect(section).toContain('Since May 23, 2026');
     expect(section).toContain('Across 8 packages');
     expect(section).not.toContain('30 days');
+    expect(section).not.toContain('Current total');
+    expect(section.match(/<svg [^>]*aria-hidden="true"/g)).toHaveLength(3);
+    expect(section).toContain('GitHub stars');
     const body = await (await app.request('/numbers.json')).json();
     expect(Object.keys(body)).toEqual(['updated', 'metrics']);
     expect(body.metrics.map((row: unknown[]) => row[1])).toEqual([802084, 30074, 27]);
