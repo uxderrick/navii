@@ -29,7 +29,8 @@ export const formats = {
 };
 
 export function fillTemplate(template: string, seed: string, animated: boolean) {
-  const encoded = encodeURIComponent(seed).replaceAll("'", '%27');
+  // Protect literal percent signs from the avatar route's second decode.
+  const encoded = encodeURIComponent(seed).replaceAll('%25', '%2525').replaceAll("'", '%27');
   // Encode template delimiters too, since the same text is copied into JSX, Vue and Svelte.
   const name = seed.replace(/[&<>{}]/g, ch => `&#${ch.charCodeAt(0)};`);
   return template.replace(/__ANIM__|__SEED__|__NAME__/g, token => {

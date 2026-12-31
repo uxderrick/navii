@@ -273,6 +273,13 @@ describe('api', () => {
     expect(snippets.team!.html).toContain('<small>Developer</small>');
   });
 
+  it.each(['ab%41', '100%', 'A%25 / 猫'])('keeps the literal avatar name %s in copied examples', async name => {
+    const url = exampleTemplates('', new URLSearchParams()).profile!.urls[0]!;
+    const image = await get(fillTemplate(url, name, false));
+    expect(image.status).toBe(200);
+    expect(await image.text()).toBe(createAvatar(name, { size: 76 }));
+  });
+
   it('carries the generated look into every example and copy format without restyling teammates', () => {
     for (const params of ['', 'job=chef&identity=classic&', 'packs=accra-gallery&']) {
       const templates = exampleTemplates('https://api.navii.dev', new URLSearchParams(params));

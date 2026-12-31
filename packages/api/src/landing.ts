@@ -558,6 +558,10 @@ ${copyScript}
   const jobs = ${JSON.stringify(PROFESSION_IDS)};
   let timer;
   let editedName = false;
+  // The avatar route decodes path parameters twice. Builder hashes decode once.
+  function avatarPathSeed(value) {
+    return encodeURIComponent(value).replaceAll('%25', '%2525');
+  }
   function showAvatar() {
     clearTimeout(timer);
     notice.textContent = '';
@@ -571,7 +575,7 @@ ${copyScript}
         params.set('fit', 'mascot');
       } else if (look) params.set('packs', look);
       if (!thumbnail && !motion.matches) params.set('animated', '1');
-      return API_BASE + '/avatar/' + encodeURIComponent(seed) + '.svg?' + params;
+      return API_BASE + '/avatar/' + avatarPathSeed(seed) + '.svg?' + params;
     }
     for (const button of previews) {
       const img = button.querySelector('img');
@@ -593,14 +597,14 @@ ${copyScript}
       const job = link.dataset.job;
       const name = !editedName && seed === avatarName.defaultValue ? link.dataset.sample : seed;
       const img = link.querySelector('img');
-      const url = '/avatar/' + encodeURIComponent(name) + '.svg?job=' + job + '&identity=classic&fit=mascot&background=none&size=320';
+      const url = '/avatar/' + avatarPathSeed(name) + '.svg?job=' + job + '&identity=classic&fit=mascot&background=none&size=320';
       if (img.getAttribute('src') !== url) img.src = url;
       link.hash = 'professions/' + job + '?' + new URLSearchParams({seed:name});
     }
     for (const link of document.querySelectorAll('#pack-gallery [data-pack]')) {
       const pack = link.dataset.pack;
       const img = link.querySelector('img');
-      const url = '/avatar/' + encodeURIComponent(seed) + '.svg?packs=' + pack + '&size=320';
+      const url = '/avatar/' + avatarPathSeed(seed) + '.svg?packs=' + pack + '&size=320';
       if (img.getAttribute('src') !== url) img.src = url;
       link.hash = 'packs/' + pack + '?' + new URLSearchParams({seed});
     }

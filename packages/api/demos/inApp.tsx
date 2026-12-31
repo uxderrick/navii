@@ -85,7 +85,7 @@ input.oninput = () => {
   highlightCode(display, input.value);
   const match = input.value.match(/\/avatar\/([^?\s'"<>]+?)\.svg\?/);
   if (!match) return;
-  try { seed.value = decodeURIComponent(match[1]!); } catch { return; }
+  try { seed.value = decodeURIComponent(match[1]!.replaceAll('%2525', '%25')); } catch { return; }
   schedulePreview();
 };
 input.onscroll = () => {
