@@ -55,10 +55,10 @@ body:has(.component-sheet[open],#code-reference:modal) { overflow:hidden }
 .browse .control { white-space:normal; text-align:left; width:100%; min-height:46px; font-size:15px; gap:12px; color:var(--muted); font-weight:400; border-radius:12px; margin-bottom:2px }
 .control:hover { background:var(--bg-2); color:var(--ink) }
 .browse .control[aria-pressed=true] { background:#f0ecff; color:var(--accent-2); font-weight:500 }
-.ui-guide a,#catalogue :is(.heading,.install,.ui-fallback,.example-footer) a {
+.ui-guide a,#catalogue :is(.heading,.install,.ui-fallback,.example-footer) a,.ui-doclinks a {
   color:var(--ink); font-weight:500; text-decoration:underline; text-decoration-color:var(--line-2); text-underline-offset:4px
 }
-.ui-guide a:hover,#catalogue :is(.heading,.install,.ui-fallback,.example-footer) a:hover { text-decoration-color:currentColor }
+.ui-guide a:hover,#catalogue :is(.heading,.install,.ui-fallback,.example-footer) a:hover,.ui-doclinks a:hover { text-decoration-color:currentColor }
 #catalogue .heading a { gap:8px; font-size:14px; min-height:44px; padding:0 14px; background:white;
   border-radius:24px; border:1px solid var(--ui-outline); box-sizing:border-box; text-decoration:none }
 #catalogue .heading a:hover { background:#f5f2fd; color:var(--accent-2) }
@@ -223,6 +223,12 @@ body:has(.component-sheet[open],#code-reference:modal) { overflow:hidden }
 #code-reference header { display:flex; align-items:center; justify-content:space-between; padding:6px 10px 6px 18px; border-bottom:1px solid var(--line) }
 #code-reference h3 { margin:0; font-size:20px; font-weight:500; letter-spacing:-.035em }
 #code-reference header button { width:40px; min-height:40px; border-radius:50%; padding:0; justify-content:center }
+.ui-doclinks { display:flex; flex-wrap:wrap; gap:0 20px; margin-top:16px }
+.ui-doclinks .ui-action {
+  display:inline-flex; align-items:center; gap:7px; min-height:44px;
+  font-size:14px; letter-spacing:-.015em; white-space:nowrap
+}
+.ui-doclinks .ui-action:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
 #code-reference .reference-body { overflow:auto; overscroll-behavior:contain; padding:0 14px; scrollbar-width:thin }
 #code-reference .ui-reference dl > div { grid-template-columns:minmax(0,1fr); gap:6px }
 #code-reference .ui-reference dt { font-weight:500 }
