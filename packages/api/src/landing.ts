@@ -1,3 +1,4 @@
+import { socialImage } from './socialImage.js';
 import { cove, meadow, sunset } from './collectionScenes.js';
 import { avatarPlatform } from './avatarPlatform.js';
 import { numbersSection, numbersStyles } from './numbers.js';
@@ -15,7 +16,7 @@ import { inApp } from './inApp.js';
 const initialName = 'Nora';
 const API_BASE = process.env['NAVII_API_BASE'] ?? 'https://api.navii.dev';
 const SITE_BASE = process.env['NAVII_SITE_BASE'] ?? 'https://navii.dev';
-const OG_IMAGE = `${SITE_BASE}/og/home.png`;
+const OG_IMAGE = socialImage(`${SITE_BASE}/og/home.png`);
 
 const cast = [
   { seed: 'pip', job: 'developer' }, { seed: 'Zee', job: 'photographer' },

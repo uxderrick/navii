@@ -1,24 +1,26 @@
+import { socialImage } from './socialImage.js';
 import { siteCards } from './og.js';
 import { site } from './registry.js';
 
 export const galleryCards = new Map([
   ['/packs', { file: 'packs.png', alt: 'Five Navii avatar packs, from Accra Gallery to Nairobi Matatu' }],
-  ['/professions', { file: 'professions.png', alt: 'Navii pilot, chef, developer, doctor and construction worker' }],
-  ['/docs/packs', { file: 'packs-guide.png', alt: 'Navii Packs guide with an Office Bright avatar and code example' }],
-  ['/docs/professions', { file: 'professions-guide.png', alt: 'Navii Professions guide with a pilot avatar and code example' }],
+  ['/professions', { file: 'professions.png', alt: 'Navii profession avatars with a developer in the center' }],
+  ['/docs/packs', { file: 'packs-guide.png', alt: 'Navii Packs guide with five avatar styles' }],
+  ['/docs/professions', { file: 'professions-guide.png', alt: 'Navii Professions guide with a pilot in the center' }],
 ]);
 
 function escape(value: string) {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 }
 
-export function pageMeta(path: string, title: string, summary: string, cover?: string | { file: string; width: number; height: number }, alt = 'Navii mascot avatars', socialImage?: string) {
+export function pageMeta(path: string, title: string, summary: string, cover?: string | { file: string; width: number; height: number }, alt = 'Navii mascot avatars', imagePath?: string) {
   const url = escape(site + path);
   const card = galleryCards.get(path);
   const preview = siteCards.get(path.slice(1));
   const file = card?.file ?? (preview ? path.slice(1) + '.png' : null);
   const artwork = typeof cover === 'string' ? { file: cover, width: 1920, height: 1080 } : cover;
-  const image = escape(site + (socialImage ?? (artwork ? '/resources/' + artwork.file : file ? '/og/' + file : '/og.png')));
+  const image = escape(site + (artwork ? '/resources/' + artwork.file :
+    socialImage(imagePath ?? (file ? '/og/' + file : '/og.png'))));
   const imageAlt = escape(card?.alt ?? (preview ? 'Navii mascots for ' + preview.title : alt));
   const label = escape(title + ' | Navii');
   const description = escape(summary);

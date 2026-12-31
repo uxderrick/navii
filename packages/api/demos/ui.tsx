@@ -1,3 +1,4 @@
+import { socialImage } from '../src/socialImage.js';
 import { screenUrl } from '../src/workspace.js';
 import { CodeView } from './ui/CodeView.js';
 import { useEffect, useState } from 'react';
@@ -139,7 +140,7 @@ function Catalogue() {
     document.title = title;
     const canonical = document.querySelector<HTMLLinkElement>('link[rel=canonical]')!;
     canonical.href = new URL('/ui/' + docKey(item), canonical.href).href;
-    const image = canonical.href.replace('/ui/', '/ui/og/ui-').replace(/(components|templates)\//, '$1-') + '.png';
+    const image = socialImage(canonical.href.replace('/ui/', '/ui/og/ui-').replace(/(components|templates)\//, '$1-') + '.png');
     for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name=description],meta[property^="og:"],meta[name^="twitter:"]')) {
       const key = (meta.name || meta.getAttribute('property')!).split(':').at(-1)!;
       const content = ({title, description:item.description, url:canonical.href, image, alt:title} as Record<string,string>)[key];

@@ -12,7 +12,7 @@ export function peoplePickerHtml() {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 ${pageMeta('/components/people-picker', 'React People Picker with Search & Multiple Selection',
   'Try five free React examples for assigning teammates, mentions, avatar stacks and roles. Search by name, email or team and copy the component and CSS.',
-  'people-picker.jpg', 'People Picker search results showing teammates and their Navii avatars')}
+  undefined, 'People Picker with five Navii teammates', '/og/people-picker.png')}
 <link rel="icon" href="/favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
 <style>${siteTheme}${siteNavStyles}${siteFooterStyles}${codeStyles}${resourceLayout}</style>

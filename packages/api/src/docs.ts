@@ -1,3 +1,4 @@
+import { socialImage } from './socialImage.js';
 import { backNav } from './uiNav.js';
 import { galleryCards } from './pageMeta.js';
 import { guideIndex, guidePage, guides, roleStrip } from './avatarGuides.js';
@@ -189,7 +190,7 @@ function shell(title: string, content: string, currentSlug: string, summary: str
   const url = `${SITE_BASE}/docs/${currentSlug}`;
   const card = galleryCards.get('/docs/' + currentSlug);
   const file = card?.file ?? (isDocSlug(currentSlug) ? 'docs-' + currentSlug + '.png' : null);
-  const ogImage = file ? `${SITE_BASE}/og/${file}` : `${API_BASE}/og.png`;
+  const ogImage = socialImage(file ? `${SITE_BASE}/og/${file}` : `${API_BASE}/og.png`);
   const ogAlt = escapeHtml(card?.alt ?? 'Navii documentation for ' + title);
   return `<!doctype html>
 <html lang="en">

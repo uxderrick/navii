@@ -19,7 +19,7 @@ it('serves a unique indexable document and share image for each library entry', 
     const html = await body(path);
     expect(sitemap).toContain('<loc>https://navii.dev' + path + '</loc>');
     expect(html).toContain('rel="canonical" href="https://navii.dev' + path + '"');
-    expect(html).toContain('property="og:image" content="https://navii.dev/ui/og/' + file + '"');
+    expect(html).toContain('property="og:image" content="https://navii.dev/ui/og/' + file + '?v=4"');
     if (!entries.has(path)) continue;
     const key = path.slice(4);
     expect(uiDocs[key]!.props.length).toBeGreaterThan(0);
