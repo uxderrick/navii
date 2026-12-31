@@ -4,7 +4,7 @@ const fields = ':is(.site-field, :where(#picker .stage) .pp-field, :where(#playg
 export const siteFields = `
 ${fields} {
   box-sizing:border-box; min-height:48px; border:1px solid var(--line-2); border-radius:12px;
-  background-color:var(--paper,var(--surface,white)); font:500 15px/1.4 Inter,system-ui,sans-serif; letter-spacing:-.015em;
+  background-color:var(--field,var(--paper,var(--surface,white))); font:500 15px/1.4 Inter,system-ui,sans-serif; letter-spacing:-.015em;
 }
 :where(input,select)${fields} { color:var(--ink); padding-inline:14px }
 :where(input).site-field { width:100% }
