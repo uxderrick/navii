@@ -205,12 +205,15 @@ export const siteFooter = `<footer class="bottom" id="footer">
       const { top, height } = photo.getBoundingClientRect();
       document.documentElement.classList.toggle('harbour-dark', top + height * 0.4 <= window.innerHeight);
     }
+    const layout = new ResizeObserver(updateTheme);
     const observer = new IntersectionObserver(entries => {
       if (entries[entries.length - 1].isIntersecting) {
+        layout.observe(document.body);
         window.addEventListener('scroll', updateTheme, { passive: true });
         window.addEventListener('resize', updateTheme);
         updateTheme();
       } else {
+        layout.disconnect();
         window.removeEventListener('scroll', updateTheme);
         window.removeEventListener('resize', updateTheme);
         document.documentElement.classList.remove('harbour-dark');
