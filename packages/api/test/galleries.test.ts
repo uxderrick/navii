@@ -31,13 +31,17 @@ it('replaces the hero link row with two galleries of editable avatar examples', 
   const home = await page('/');
   expect(home).not.toContain('browse-links');
   expect(home.split('</header>')[0]).not.toContain('data-gallery');
-  for (const [id, route, count] of [['pack', 'packs', 3], ['job', 'professions', 6]] as const) {
-    const section = home.split(`id="${id}-gallery"`)[1]!.split('</section>')[0]!;
+  for (const [id, route, count] of [['pack', 'packs', 5], ['job', 'professions', 6]] as const) {
+    const section = home.split(`id="${id}-gallery"`)[1]!.split('</article>')[0]!;
     expect(section).toContain(`data-gallery href="/${route}"`);
     const links = [...section.matchAll(/href="\/builder#(packs|professions)\/([^?]+)\?seed=([^"]+)"/g)];
     expect(links).toHaveLength(count);
     for (const [, target, item, seed] of links) {
       expect(target).toBe(route);
+      if (id === 'pack') {
+        expect(seed).toBe('Nora');
+        expect(section).toContain(`data-pack="${item}"`);
+      }
       expect(id === 'pack' ? BUILT_IN_PACKS.map(p => p.id) : PROFESSION_IDS).toContain(item);
       expect(section).toContain(`/avatar/${seed}.svg?${id === 'pack' ? 'packs' : 'job'}=${item}&amp;`);
     }

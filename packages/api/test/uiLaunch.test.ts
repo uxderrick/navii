@@ -91,17 +91,23 @@ it('restricts UI analytics to public paths and known actions, honoring privacy s
   }
 });
 
-it('links the Navii UI mark to the library and keeps the main site brand separate', async () => {
+it('links the Navii UI mark to the homepage and keeps the main site brand separate', async () => {
   for (const path of ['/ui', '/ui/agents', '/ui/getting-started', '/ui/components/avatar', '/ui/templates/team-management']) {
     const html = await body(path);
     const nav = html.split('<nav class="top"')[1]!.split('</nav>')[0]!;
-    expect(nav).toContain(`<a class="brand" href="/ui">${uiLogo}</a>`);
+    expect(nav).toContain(`<a class="brand" href="/">${uiLogo}</a>`);
     expect(html.split(uiLogo)).toHaveLength(2);
   }
   for (const path of ['/', '/resources', '/builder', '/docs/quickstart', '/blog']) {
     const site = await body(path);
     expect(site, path).toContain(`<a class="brand" href="/">${siteLogo}</a>`);
-    expect(site, path).not.toContain(uiLogo);
+    if (path === '/') {
+      const showcase = site.split('id="home-ui"')[1]!.split('</section>')[0]!;
+      expect(showcase.split(uiLogo)).toHaveLength(2);
+      expect(site.replace(showcase, '')).not.toContain(uiLogo);
+    } else {
+      expect(site, path).not.toContain(uiLogo);
+    }
   }
   expect(siteLogo).toContain('aria-label="Navii"');
   expect(siteLogo).not.toContain('rotate(-7');

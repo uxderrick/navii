@@ -1,67 +1,45 @@
+import { cove, meadow, sunset } from './collectionScenes.js';
+import { avatarPlatform } from './avatarPlatform.js';
 import { numbersSection, numbersStyles } from './numbers.js';
-import { contributorFaces } from './contributors.js';
+import { sailboat, sendOffStyles } from './sendOff.js';
+import { community, communityStyles } from './community.js';
 import { codeStyles, copyButton, copyScript, highlightScript } from './codeBlock.js';
 import { siteTheme } from './siteTheme.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
 import { siteNav, siteNavStyles } from './siteNav.js';
 import { BUILT_IN_PACKS, renderAvatarInner, selectAvatar, PROFESSION_GROUPS, PROFESSION_IDS, type Profession } from '@usenavii/core';
+import { bookshelf, bookshelfStyles } from './bookshelf.js';
+import { toolsAndUI } from './homeTools.js';
 import { inApp } from './inApp.js';
 
-// Back row first. Positions are percentages of the whole illustration.
-const cast = [
-  // seed, horizontal center, distance from original baseline, width, tilt
-  ['aya', 5, 14, 14, -10], ['ben', 13, 15, 14, 7], ['kofi', 21, 14, 15, -6],
-  ['nia', 29, 16, 13, 8], ['max', 37, 14, 14, -8], ['ami', 46, 15, 14, 5],
-  ['sol', 54, 15, 15, -5], ['jo', 62, 14, 14, 9], ['lily', 70, 16, 13, -8],
-  ['eli', 79, 14, 15, 7], ['bea', 87, 15, 14, -5], ['uma', 96, 14, 14, 9],
-  ['fox', 2, 5, 14, -12], ['nova', 10, 7, 14, -8], ['sage', 18, 5, 13, 7],
-  ['kai', 26, 6, 11, -6], ['leo', 34, 5, 14, -10], ['odi', 43, 4, 13, 8],
-  ['tava', 51, 5, 13, -4], ['iris', 59, 6, 11, 6], ['pip', 67, 6, 14, 10],
-  ['pax', 76, 4, 15, -7], ['cass', 85, 6, 10, 8], ['yumi', 95, 6, 15, 12],
-  ['eden', 1, -4, 15, -9], ['jin', 9, -3, 14, 6], ['luna', 17, -5, 16, -8],
-  ['hex', 26, -4, 14, 7], ['milo', 35, -4, 15, -6], ['aria', 44, -5, 16, 4],
-  ['roo', 53, -4, 15, -3], ['zane', 62, -5, 16, 8], ['rio', 71, -3, 12, -7],
-  ['fae', 79, -5, 16, -6], ['wren', 88, -3, 14, 5], ['rune', 97, -4, 16, 8],
-] as const;
-
+const initialName = 'Nora';
 const API_BASE = process.env['NAVII_API_BASE'] ?? 'https://api.navii.dev';
 const SITE_BASE = process.env['NAVII_SITE_BASE'] ?? 'https://navii.dev';
 const OG_IMAGE = `${SITE_BASE}/og/home.png`;
 
-const sponsors = [
-  { name: 'Sentry', href: 'https://sentry.io/', logo: '/logos/sentry.svg' },
-];
+const cast = [
+  { seed: 'pip', job: 'developer' }, { seed: 'Zee', job: 'photographer' },
+  { seed: 'ben', job: 'artist' }, { seed: 'milo', job: 'chef' },
+  { seed: 'kai', pack: 'accra-gallery', href: '/accra-packs' },
+  { seed: 'rio', pack: 'lagos-danfo', href: '/lagos-packs' },
+  { seed: 'iris', pack: 'nairobi-matatu', href: '/nairobi-packs' },
+  { seed: 'Jo', job: 'doctor' },
+] as const;
 
-const featuredJobs: Record<string, Profession> = {
-  ben: 'artist', nia: 'designer', ami: 'musician', jo: 'doctor', bea: 'mechanic',
-  milo: 'chef', sage: 'nurse', pip: 'developer', jin: 'construction-worker',
-  roo: 'customer-support', odi: 'photographer',
-};
-const featuredPacks: Record<string, [string, string]> = {
-  kai: ['accra-gallery', '/accra-packs'],
-  rio: ['lagos-danfo', '/lagos-packs'],
-  iris: ['nairobi-matatu', '/nairobi-packs'],
-  cass: ['command-center', '/command-center-packs'],
-};
-
-const tiles = cast.map(([seed, x, y, width, angle]) => {
-  const job = featuredJobs[seed];
-  const pack = featuredPacks[seed];
-  const label = (job ?? pack?.[0] ?? seed).replaceAll('-', ' ');
-  const href = job ? `/builder#professions/${job}` : pack?.[1] ?? `${API_BASE}/avatar/${seed}?size=192&animated=1`;
-  const spec = selectAvatar(seed, job ? { job } : pack ? { packs: [pack[0]] } : {});
-  // Let neighboring silhouettes overlap without their usual background plates.
+const tiles = cast.map(member => {
+  const { seed } = member;
+  const look = 'job' in member ? member.job : member.pack;
+  const href = 'job' in member ? `/builder#professions/${look}` : member.href;
+  const spec = selectAvatar(seed, 'job' in member
+    ? { job: member.job, professionParts: { classic: true } }
+    : { packs: [member.pack] });
   delete spec.bgColor;
   spec.background = 'none';
-  // Leave space around the standard avatar viewport for hats and antennae.
-  const art = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 116 116">${renderAvatarInner(spec)}</svg>`;
-  const src = 'data:image/svg+xml,' + encodeURIComponent(art);
-  return `<a class="tile" href="${href}" data-seed="${seed}" data-style="${job ?? pack?.[0] ?? ''}"
-    style="left:${x}%;--center:${y + width / 2}cqw;--size:${width}cqw;--lean:${angle}deg" title="${label}">
-    <img src="${src}" alt="${label}" width="240" height="240"></a>`;
+  return `<a class="tile" href="${href}" data-seed="${seed}" data-style="${look}" aria-label="Try ${look.replaceAll('-', ' ')}">
+    <svg aria-hidden="true" viewBox="-8 -8 116 116">${renderAvatarInner(spec)}</svg></a>`;
 }).join('');
 
-const packSamples = ['accra-gallery', 'pastel', 'neon'];
+const packSamples = ['halloween', 'pastel', 'accra-gallery', 'neon', 'earth'];
 const jobSamples: [Profession, string][] = [
   ['doctor', 'Jo'], ['developer', 'Pip'], ['chef', 'Milo'],
   ['pilot', 'Bea'], ['artist', 'Ben'], ['photographer', 'Odi'],
@@ -70,18 +48,18 @@ const jobSamples: [Profession, string][] = [
 function gallerySample(route: 'packs' | 'professions', id: string, seed: string) {
   const pack = route === 'packs';
   const label = pack ? BUILT_IN_PACKS.find(p => p.id === id)?.name : id[0]!.toUpperCase() + id.slice(1);
-  const params = pack ? 'packs=' + id : 'job=' + id + '&amp;identity=classic';
-  return `<a href="/builder#${route}/${id}?seed=${seed}" aria-label="Customize ${label} in Builder">
+  const params = pack ? 'packs=' + id : 'job=' + id + '&amp;identity=classic&amp;fit=mascot&amp;background=none';
+  return `<a ${pack ? `data-pack="${id}" ` : `data-job="${id}" data-sample="${seed}" `}href="/builder#${route}/${id}?seed=${seed}" aria-label="Customize ${label} in Builder">
+    ${pack ? '<span class="pack-tile">' : ''}
     <img src="/avatar/${seed}.svg?${params}&amp;size=320" width="320" height="320" loading="lazy" alt="">
     <span>${label}</span>
+    ${pack ? '</span>' : ''}
   </a>`;
 }
 
-const pluginLink = '<a class="secondary" href="/figma" target="_blank" rel="noopener">Get Figma Plugin ↗</a>';
-const actions = `<div class="hero-ctas">
-  <a class="primary" href="/docs/quickstart">Install Navii</a>
-  <a class="secondary" href="/builder" data-builder>Try the Builder</a>
-  ${pluginLink}
+const actions = (label: string) => `<div class="hero-ctas">
+  <a class="primary" href="/builder" data-builder>${label}</a>
+  <a class="secondary" href="/docs/quickstart">Install Navii</a>
 </div>`;
 const styleOption = (id: string) => `<option value="${id}">${id === 'dj' ? 'DJ' : id[0]!.toUpperCase() + id.slice(1).replaceAll('-', ' ')}</option>`;
 export function landingHtml(numbers?: unknown): string {
@@ -177,99 +155,60 @@ ${codeStyles}
   ${siteNavStyles}
 ${siteFooterStyles}
 
-  .feature { display: grid; grid-template-columns: 1fr 1.15fr; align-items: center; gap: 6%; }
-  .hero { text-align: center; padding-top: clamp(28px, 4vw, 56px); }
-  h1 { position: relative; width: fit-content; margin: auto; font-size: clamp(44px, 6vw, 78px); line-height: 1.04; letter-spacing: -.058em; font-weight: 650; }
-  h1 em { margin-left: .06em; font-style: normal; color: var(--accent); position: relative; }
-  h1 svg { position: absolute; width: 93%; left: 3%; top: 94%; height: .19em; overflow: visible; }
-  .hero .spark { position: absolute; width: .54em; height: .54em; top: -.14em; left: -7%; }
-  .hero .spark:last-child { width: .42em; top: .56em; left: 103%; transform: rotate(18deg); }
-  .lede, .feature p, .blurb { color: var(--muted); font-size: clamp(15px, 1.45vw, 18px); line-height: 1.5; max-width: 44ch; margin: 20px 0; }
-  .lede { margin: 24px auto 20px; text-wrap: balance; }
-  .feature .hero-ctas { justify-content: flex-start; }
-  .cast-section {
-    margin: 14px calc(50% - 50vw) 0; overflow-x: auto; scrollbar-width: none;
-    background: linear-gradient(var(--bg), transparent 28%, transparent 70%, var(--bg) 98%), var(--preview);
+  .hero { text-align:center }
+  .scene {
+    position:relative; isolation:isolate; overflow:clip; margin-inline:calc(50% - 50vw);
+    min-height:min(50vw,920px); padding:clamp(48px,5vw,112px) 16px min(20vw,380px);
   }
-  .cast-grid { position: relative; min-width: 1020px; aspect-ratio: 100 / 42; container-type: inline-size; }
-  /* Keep the original baseline above the bottom, including room for tilt and motion. */
+  .bay {
+    position:absolute; z-index:-2; inset:auto 0 0; width:100%; height:min(50vw,920px);
+    mask-image:linear-gradient(transparent,#000 12%); pointer-events:none;
+  }
+  h1 { margin:0; font-size:clamp(48px,5.25vw,84px); line-height:1.06; letter-spacing:-.042em; font-weight:600; overflow-wrap:anywhere }
+  h1 em { display:block; font-style:normal; color:var(--accent) }
+  .lede { color: var(--muted); font-size: clamp(15px, 1.45vw, 18px); line-height: 1.5; max-width: 44ch; margin: 20px 0; }
+  .lede { margin: 18px auto 22px; text-wrap: balance; }
+  #cast { position:absolute; inset:auto 0 0; height:min(50vw,920px); z-index:-1; pointer-events:none }
   .tile {
-    position: absolute; bottom: calc(8.5cqw + var(--center)); translate: -50% 50%;
-    width: 8%; aspect-ratio: 1;
+    position:absolute; bottom:1%; left:var(--x); translate:-50% 0; width:clamp(56px,9.5vw,168px);
+    pointer-events:auto; border-radius:50%;
   }
-  .tile img {
-    position: absolute; left: 50%; top: 50%; pointer-events: none;
-    width: calc(var(--size) * 1.16); height: auto; /* Match the padded 116-unit SVG viewport. */
-    transform: translate(-50%, -50%) rotate(var(--lean)); transition: transform .22s;
+  .tile svg { display:block; width:100%; pointer-events:none; filter:drop-shadow(0 3px 0 #321d4030) }
+  .tile:nth-child(1) { --x:29% }
+  .tile:nth-child(2) { --x:69% }
+  .tile:nth-child(3) { --x:39%; bottom:-1% }
+  .tile:nth-child(4) { --x:60%; bottom:-1% }
+  .tile:nth-child(5) { --x:8%; bottom:-1% }
+  .tile:nth-child(6) { --x:18% }
+  .tile:nth-child(7) { --x:81%; bottom:-1% }
+  .tile:nth-child(8) { --x:92% }
+  @media (prefers-reduced-motion:no-preference) {
+    .tile svg { animation:drift 4s ease-in-out infinite alternate; transition:scale .25s }
+    .scene:focus-within .tile :is(svg,.eyes) { animation-play-state:paused }
+    .tile:nth-child(even) svg { animation-delay:-3s; animation-duration:5s }
+    .tile:is(:hover,:focus-visible) svg { animation-play-state:paused; scale:1.06 }
+    .tile .eyes { transform-box:fill-box; transform-origin:center; animation:blink 6s infinite; translate:var(--dx,0px) var(--dy,0px) }
+    .tile:nth-child(2n) .eyes { animation-delay:-2s }
+    .tile:nth-child(3n) .eyes { animation-delay:-4s }
+    @keyframes drift { to { translate:0 -4%; rotate:4deg } }
+    @keyframes blink { 0%, 94%, 98%, 100% { scale:1 } 96% { scale:1 .08 } }
   }
-  .tile:is(:hover,:focus-visible) { z-index: 3; }
-  .tile:is(:hover,:focus-visible) img { transform: translate(-50%, -50%); filter: drop-shadow(0 5px 3px #422a5526); }
-  .tile:focus-visible { outline-offset: 4px; border-radius: 50%; }
-  @media (prefers-reduced-motion: no-preference) {
-    .tile:nth-child(4n+1) img { animation: peek 5s ease-in-out infinite alternate; }
-    .tile:nth-child(3n) img { animation: peek 4s -2s ease-in-out infinite alternate-reverse; }
-    @keyframes peek { to { translate: 0 3%; } }
+  @media (min-width:761px) and (max-width:1050px) {
+    .scene { padding-bottom:28vw }
+    .bay, #cast { height:58vw }
   }
-  .generator { --control-height: 48px; margin: 52px auto; width: min(100%, 520px); }
-  .fan { display: flex; align-items: flex-end; justify-content: center; margin: auto auto 22px; width: 96%; }
-  .fan > * {
-    position: relative; width: 18%; aspect-ratio: 1; padding: 0; background: #ece6ff;
-    border: clamp(4px, .55vw, 8px) solid white;
-    border-radius: 28%; overflow: hidden; transform: rotate(-13deg);
-  }
-  .fan button { cursor: pointer; flex: none; }
-  .fan button:hover { filter: brightness(1.06); }
-  .fan > :nth-child(2), .fan > :nth-child(4) { width: 25%; z-index: 1; background: #ffedca; transform: rotate(-7deg) translateY(-6%); }
-  .fan > :nth-child(4) { background: #ffe4ea; transform: rotate(7deg) translateY(-6%); }
-  .fan > :last-child { background: #e3edff; transform: rotate(13deg); }
-  .fan .current { width: 36%; flex: none; z-index: 2; background: #d5f8ee; transform: rotate(-2deg); }
-  .fan > * + * { margin-left: -6%; }
-  .fan img { display: block; width: 100%; height: 100%; object-fit: contain; }
-  .name-field { display:flex; padding:1px }
-  #avatar-name { background: transparent; flex: 1; min-width: 0; padding: 0 14px; border: none; color: inherit; font:inherit; outline:none; }
-  .generator button { font: inherit; font-weight: 600; cursor: pointer; }
-  #shuffle { padding: 0 18px; border-radius: 10px; font-size: 14px; }
-  .gallery-art {
-    display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: center;
-    width: 100%; max-width: 580px; justify-self: center; container-type: inline-size;
-  }
-  .gallery-art a {
-    display: grid; grid-template-columns:minmax(0,1fr); justify-items: center; text-align:center; overflow-wrap:anywhere; font-size: clamp(12px, 3.2cqw, 16px);
-    font-weight: 600; letter-spacing: -.025em; border-radius: 16px;
-  }
-  .gallery-art a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-  .gallery-art img { display: block; width: 100%; height: auto; border-radius: 20%; }
-  .pack-art { padding: 6% 3%; gap: 2%; }
-  .pack-art a { padding: 5% 5% 9%; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 4cqw; }
-  .pack-art a:first-child { transform: rotate(-9deg); background: #fff0cc; }
-  .pack-art a:nth-child(2) { transform: translateY(-9%); z-index: 1; background: #efe9ff; }
-  .pack-art a:last-child { transform: rotate(9deg); background: #def6ef; }
-  .job-art { background: #e5f7f1; border-radius: 32px; padding: 4% 3%; row-gap: 16px; }
-  .job-art img { width: 80%; }
-  @media (min-width: 1001px) {
-    #job-gallery { grid-template-columns: 1.15fr 1fr; }
-    .job-art { grid-row: 1; grid-column: 1; }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .gallery-art img { transition: transform .2s ease; }
-    .gallery-art a:is(:hover,:focus-visible) img { transform: translateY(-4px) rotate(-4deg); }
-  }
-  .controls { display: flex; gap: 10px; justify-content: center; align-items: center; margin-top: 12px; }
-  .controls > * { height: var(--control-height); border-radius: 48px; display: inline-flex; align-items: center; justify-content: center; }
-  #copy-avatar { background: var(--bg-3); color: var(--ink); border: none; padding: 0; flex: 0 0 var(--control-height); }
-  #copy-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  #copy-status:empty + svg .check, #copy-status:not(:empty) + svg .link { display: none; }
-  #copy-avatar .check { stroke: var(--good); }
-  #copy-avatar:hover { color: var(--accent); background: #ede6ff; }
-  .style-field { position: relative; flex: 1; min-width: 0; }
-  .style-field select { cursor: pointer; appearance: none; text-overflow: ellipsis; width: 100%; height: 100%; padding-right: 46px; color: inherit; }
-  .style-field svg { position: absolute; right: 22px; width: 18px; fill: none; stroke: currentColor; stroke-width: 2; pointer-events: none; }
-  @media (max-width: 540px) {
-    .generator { margin: 36px auto; }
-    .fan { width: 77%; margin-bottom: 16px; }
-    #avatar-name { padding-inline: 14px; }
-    .controls { margin-top: 18px; gap: 6px; }
-    .style-field svg { right: 18px; }
+  @media (max-width:760px) {
+    .scene { padding:38px 16px max(43vw, 190px) }
+    h1 { font-size:clamp(38px,10.8vw,56px) }
+    .scene .lede { margin:16px auto; max-width:28ch }
+    .bay, #cast { height:66vw }
+    .bay { mask-image:linear-gradient(transparent,#000 24%) }
+    .tile:nth-child(n+5) { display:none }
+    .tile { width:19%; bottom:-1% }
+    .tile:nth-child(1) { --x:13% }
+    .tile:nth-child(2) { --x:86% }
+    .tile:nth-child(3) { --x:33%; bottom:-2% }
+    .tile:nth-child(4) { --x:66%; bottom:-2% }
   }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .hero-ctas { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
@@ -281,140 +220,67 @@ ${siteFooterStyles}
     font-weight: 500;
     transition: border-color .15s, color .15s, background .15s;
   }
-  .hero-ctas a.primary, #shuffle {
+  .hero-ctas a.primary {
     background: var(--ink);
     color: white;
     border: 1px solid var(--ink);
   }
-  .hero-ctas a.primary:hover, #shuffle:hover { background: var(--accent-2); border-color: var(--accent-2); color: white; }
+  .hero-ctas a.primary:hover { background: var(--accent-2); border-color: var(--accent-2); color: white; }
   .hero-ctas a.secondary {
     background: white;
     color: var(--ink);
-    border: 1px solid var(--line-2);
+    border: 1px solid color-mix(in srgb, currentColor 10%, transparent);
   }
 
   .hero-ctas a.secondary:hover { color: var(--accent); border-color: var(--accent); }
   .hero-ctas a svg { width: 14px; height: 14px; }
 
   section h2 { overflow-wrap:anywhere; font-size: clamp(24px,2.5vw,32px); line-height: 1.1; letter-spacing: -.045em; font-weight: 600; margin: 0; }
-  .blurb a { color: var(--accent); }
-  .blurb { max-width: none; margin: 14px 0 22px; }
   #examples { scroll-margin-top: 80px; }
   ${numbersStyles}
-  .stage {
-    background: var(--preview);
-    padding: 8%; border-radius: 32px;
-  }
-  .plugin { box-shadow: 0 12px 26px #43286c15; }
-  .plugin { display: block; width: 100%; border-radius: 10px; }
-  .contributors-link { display: flex; flex-wrap: wrap; max-width: 100%; overflow-wrap: anywhere; text-align: center; align-items: center; justify-content: center; gap: 16px; margin: 44px auto; width: fit-content; color: var(--ink); font-weight: 600; }
-  .contributors-link span { display: flex; }
-  .contributors-link img { border-radius: 50%; border: 2px solid var(--bg); }
-  .contributors-link img + img { margin-left: -10px; }
-  #reference > a { color: var(--accent); font-size: 14px; }
-  @media (max-width: 1000px) {
-    .feature { grid-template-columns: 1fr; text-align: center; gap: 36px; }
-    .hero { padding-top: 54px; }
-    .feature .hero-ctas { justify-content: center; }
-    .feature p { margin: 18px auto; }
-    .stage { width: 100%; max-width: 500px; margin: auto; text-align: left; }
-    hr.rule { margin: 56px 0; }
-  }
-  @media (max-width: 600px) {
-    h1 { overflow-wrap:anywhere; width: 100%; max-width: 8ch; text-wrap: balance; }
-    .hero .spark { left: 0; width: .4em; }
-    .hero .spark:last-child { left: auto; right: 0; top: .5em; }
-  }
+  ${sendOffStyles}
   @media (max-width: 540px) {
+    .scene { padding-bottom:56vw }
     .container { padding: 0 16px; }
-    h1 { font-size: clamp(38px,12vw,60px); }
-    .hero { padding-top: 30px; }
-    .lede { margin: 24px auto 18px; }
-    .cast-section { margin-top: 26px; }
     .hero-ctas { gap: 8px; }
-    .hero-ctas a { font-size: 13px; padding-inline: 10px; }
-    .hero .primary { width: 100%; }
-    .hero .secondary { flex: 1 1 auto; white-space: normal; padding-inline: 6px; font-size: clamp(12px, 3.6vw, 13px); }
-
-
-    .stage { padding: 14px; }
-
+    .hero-ctas a { font-size: 14px; padding-inline: 14px; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .tile img { transition: none; }
-    .tile:is(:hover,:focus-visible) img { transform: translate(-50%, -50%) rotate(var(--lean)); }
+  #trusted { text-align:center; margin:clamp(56px,7vw,104px) auto; scroll-margin-top:90px }
+  .brand-grid {
+    --columns:7; display:flex; flex-wrap:wrap; justify-content:center; align-items:center;
+    max-width:1024px; margin:clamp(20px,3vw,36px) auto 0; row-gap:clamp(10px,2vw,24px);
   }
-  #trusted { margin-top: clamp(56px, 7vw, 88px); }
-  #sponsors { margin-block: 48px clamp(56px, 7vw, 88px); }
-  #sponsors .logos-row { flex-wrap: wrap; justify-content: center; }
-  .sketch-heading {
-    position: relative; text-align: center; margin-bottom: 32px;
-    font-size: clamp(22px, 2vw, 28px);
+  .logo { display:inline-flex; align-items:center; min-height:48px }
+  .logo:focus-visible { outline:3px solid var(--accent); outline-offset:2px }
+  .brand-grid .logo {
+    width:calc(100% / var(--columns)); justify-content:center; min-width:0; min-height:60px;
+    border-radius:14px; color:var(--muted); font:var(--card-label); overflow-wrap:anywhere;
+    filter:grayscale(1) contrast(.72); opacity:.78;
   }
-  .sketch-heading h2 { font-size: inherit; }
-  .sketch-heading svg {
-    position: absolute; top: -.8em; left: 50%; transform: translateX(-50%);
-    width: min(13em, 100%); pointer-events: none;
-    fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+  .brand-grid .logo[aria-label="Zelos"] { color:#693cde }
+  .brand-grid .logo[aria-label="Elorm UI"] { color:#2764d5 }
+  .brand-grid :is(img,svg) { display:block; width:auto; height:clamp(20px,2.5vw,26px); max-width:80%; object-fit:contain }
+  .brand-grid .lg { height:clamp(30px,4vw,40px) }
+  .brand-grid .logo[data-light] { filter:grayscale(1) brightness(.46) }
+  .brand-grid [data-light] img { padding:6px 9px; box-sizing:content-box; border-radius:10px; max-width:74% }
+  html.harbour-dark .brand-grid .logo { filter:grayscale(1) contrast(.6) brightness(2) }
+  @media (hover:hover) {
+    #trusted .logo:hover { filter:none; opacity:1 }
+    .brand-grid [data-light]:hover img { background:#211e29 }
   }
-  .logos-rows {
-    display: flex; overflow-x: auto; scrollbar-width: none;
-    mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+  #trusted .logo:is(:focus-visible,[data-pressed]) { filter:none; opacity:1 }
+  .brand-grid [data-light]:is(:focus-visible,[data-pressed]) img { background:#211e29 }
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .brand-grid .logo { transition:filter .18s ease, opacity .18s ease }
+    .brand-grid [data-light] img { transition:background-color .18s ease }
   }
-  .logos-row {
-    display: flex; align-items: center; justify-content: space-around; flex: none; min-width: 100%;
-    gap: clamp(32px, 4vw, 56px); padding: 8px clamp(16px, 2vw, 28px);
+  @media (max-width:900px) { .brand-grid { --columns:5 } }
+  @media (max-width:600px) {
+    .brand-grid { --columns:3 }
+    .brand-grid .logo { min-height:52px; font-size:13px }
   }
-  .logos-rows:focus-within { mask-image: none; }
-  .logos-row[aria-hidden] { display: none; }
-  @media (prefers-reduced-motion: no-preference) {
-    .logos-rows:has(.logos-row[aria-hidden]):not(:has(:focus-visible)) { overflow: clip; }
-    .logos-rows:not(:has(:focus-visible)) .logos-row[aria-hidden] { display: flex; }
-    .logos-rows:has(.logos-row[aria-hidden]):not(:has(:focus-visible)) .logos-row { animation: drift 46s linear infinite; }
-    .logos-rows:is(:hover, :active) .logos-row { animation-play-state: paused !important; }
-    @keyframes drift { to { transform: translateX(-100%); } }
-  }
-  .logo { display: inline-flex; align-items: center; min-height: 48px; }
-  .logo:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
-  .logo[aria-label="Zelos"] { color: #693cde; }
-  .logo[aria-label="Elorm UI"] { color: #2764d5; }
-  .logo:is([aria-label="Brand"], [aria-label="Golly Express"], [aria-label="Clerra"], [aria-label="JED Events"], [aria-label="The Skill Club"]) {
-    background: var(--ink); padding: 6px 12px; border-radius: 12px;
-  }
-  .logo svg { height: 22px; width: auto; display: block; fill: currentColor; }
-  .logo svg.lg { height: 36px; }
-  .logo img { height: 28px; width: auto; display: block; object-fit: contain; }
-  .logo img.lg { height: 36px; }
-
-  @media (max-width: 540px) {
-    .logo img.lg { height: 34px; max-width: 106px; }
-  }
-
-  /* ── docs cards (landing pointer) ── */
-  .docs-cards {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr); margin: 28px 0 18px;
-    gap: 14px;
-  }
-  @media (max-width: 880px) { .docs-cards { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 540px) {
-    .docs-cards { grid-template-columns: 1fr; }
-    .docs-cards .doc-card { padding: 14px; }
-    .docs-cards .doc-card img { float: left; margin: 0 12px 0 0; }
-  }
-  .doc-card img { display: block; margin-bottom: 12px; }
-  .doc-card {
-    background: white;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 20px 22px;
-    transition: border-color 0.18s ease, transform 0.18s ease;
-    display: block;
-    color: var(--ink);
-  }
-  .doc-card:hover { border-color: var(--accent); transform: translateY(-2px); color: var(--ink); }
-  .doc-card h3 { margin: 0 0 6px; font:var(--card-label); letter-spacing:-.02em; color: var(--ink); }
-  .doc-card p { margin: 0; color: var(--muted); font:var(--card-detail); }
+  ${communityStyles}
+  ${bookshelfStyles}
 
   /* ── api reference (legacy, unused; retained for safety) ── */
   .ref-endpoint {
@@ -524,173 +390,157 @@ ${siteFooterStyles}
 ${siteNav()}
 <div class="container">
   <header class="hero">
-    <h1>
-      <svg class="spark" aria-hidden="true" viewBox="0 0 48 48"><path d="M24 0Q26 21 48 24Q26 26 24 48Q21 26 0 24Q21 21 24 0" fill="#ffae20"/></svg>
-      A face for <em>every user.<svg aria-hidden="true" viewBox="0 0 320 16" preserveAspectRatio="none"><path d="M3 13Q140 -4 316 10Q149 6 72 14" fill="#ffc944" stroke="#ffc944" stroke-width="3" stroke-linejoin="round"/></svg></em>
-      <svg class="spark" aria-hidden="true" viewBox="0 0 48 48"><path d="M24 0Q26 21 48 24Q26 26 24 48Q21 26 0 24Q21 21 24 0" fill="#ff8064"/></svg>
-    </h1>
-    <p class="lede">Free mascot avatars for your app or design. Generate one from any name or string.</p>
-    ${actions}
-    <section id="cast" class="cast-section" aria-label="Choose a mascot">
-      <div class="cast-grid">${tiles}</div>
-    </section>
-    <div class="generator">
-      <div class="fan">
-        <button type="button" data-look="accra-gallery" aria-label="Accra gallery"><img alt=""></button>
-        <button type="button" data-look="chef" aria-label="Chef"><img alt=""></button>
-        <div class="current"><img id="mascot" alt="Your avatar" src="${API_BASE}/avatar/Aria.svg?size=320"></div>
-        <button type="button" data-look="developer" aria-label="Developer"><img alt=""></button>
-        <button type="button" data-look="nairobi-matatu" aria-label="Nairobi matatu"><img alt=""></button>
+    <div class="scene">
+      <picture>
+        <source media="(max-width:760px)" srcset="/navii-bay-760.webp">
+        <img class="bay" src="/navii-bay-1440.webp" width="1440" height="720" fetchpriority="high" alt="">
+      </picture>
+      <div>
+        <h1>A face for <em>every user.</em></h1>
+        <p class="lede">Free, playful avatars for your apps and designs.</p>
+        ${actions('Try the Builder')}
       </div>
-      <div class="name-field site-field">
-        <input id="avatar-name" aria-label="Name or user ID" placeholder="Name or ID" value="Aria" maxlength="64" autocomplete="off">
-        <button id="shuffle" type="button">Randomize</button>
-      </div>
-      <div class="controls">
-        <div class="style-field">
-          <select id="avatar-style" class="site-field" aria-label="Profession or pack">
-            <option value="">Classic</option>
-            ${Object.entries(PROFESSION_GROUPS).map(([name, jobs]) =>
-              `<optgroup label="${name}">${jobs.map(styleOption).join('')}</optgroup>`).join('')}
-            <optgroup label="Packs">${BUILT_IN_PACKS.map(({id}) => styleOption(id)).join('')}</optgroup>
-          </select>
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      <section id="cast" aria-label="Choose a mascot">${tiles}</section>
+    </div>
+    <div class="generator" id="generator">
+      <h2>Meet your Navii</h2>
+      <div class="avatar-cove">
+        ${cove}
+        <div class="podium">
+          <img id="mascot" alt="Your avatar" src="${API_BASE}/avatar/${initialName}.svg?size=320">
+          ${avatarPlatform()}
         </div>
-        <button id="copy-avatar" type="button" aria-label="Copy avatar URL" title="Copy avatar URL">
-          <span id="copy-status" role="status"></span>
-          <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path class="link" d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-            <path class="check" d="m5 12 4 4L19 6"/>
-          </svg>
-        </button>
+      </div>
+      <div class="setup">
+        <div class="fields">
+          <label for="avatar-name">Name or user ID</label>
+          <div class="name-field site-field">
+            <input id="avatar-name" placeholder="Name or ID" value="${initialName}" maxlength="64" autocomplete="off">
+            <button id="shuffle" type="button" aria-label="Randomize name" title="Randomize name">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3.5-1.4 5-3.5m4-5C15.5 7 17 6 19 6h2m-3-3 3 3-3 3"/>
+              </svg>
+            </button>
+          </div>
+          <div class="style-field">
+            <div class="style-heading">
+              <label for="avatar-style">Style</label>
+              <span id="active-style" aria-live="polite"></span>
+              <div id="style-menu"></div>
+            </div>
+            <select id="avatar-style" class="site-field" aria-label="Profession or pack">
+                <option value="">Classic</option>
+                ${Object.entries(PROFESSION_GROUPS).map(([name, jobs]) =>
+                  `<optgroup label="${name}">${jobs.map(styleOption).join('')}</optgroup>`).join('')}
+                <optgroup label="Packs">${BUILT_IN_PACKS.map(({id}) => styleOption(id)).join('')}</optgroup>
+            </select>
+            <div class="looks" role="group" aria-label="Quick styles">
+              ${[['', '#ede7ff'], ['chef', '#ffebc6'], ['developer', '#d7edff'], ['artist', '#e0f3c3'], ['photographer', '#ffe2ec']].map(([look,tint]) =>
+                `<button type="button" data-look="${look}" style="--tint:${tint}" title="${look || 'Classic'}" aria-label="${look || 'Classic'}"><img alt=""></button>`).join('')}
+            </div>
+          </div>
+          <div class="controls">
+            <button id="copy-avatar" type="button" aria-label="Copy avatar URL" title="Copy avatar URL">
+              <span id="copy-status" role="status"></span>
+              <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path class="link" d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                <path class="check" d="m5 12 4 4L19 6"/>
+              </svg>Copy URL
+            </button>
+            <a href="/builder" data-builder>Customize <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
       </div>
     </div>
   </header>
-  <section id="trusted" aria-labelledby="trusted-title">
-    <div class="sketch-heading">
-      <h2 id="trusted-title">Built with Navii</h2>
-      <svg aria-hidden="true" viewBox="0 0 300 90">
-        <path d="M91 53 Q159 43 225 50 Q199 49 161 56"/>
-        <path stroke="#ed9223" d="M48 11 Q50 28 63 28 Q50 31 47 45 Q46 31 33 29 Q46 27 48 11Z M25 10l-1 9m-4-5 9 1"/>
-        <path d="M252 21l7-12m2 20 15-6m-14 15 10 3"/>
-      </svg>
-    </div>
-    <div class="logos-rows">
-      <div class="logos-row">
-        <a class="logo" href="https://visitzelos.com/" target="_blank" rel="noopener" aria-label="Zelos">
-          <svg viewBox="0 0 128.7 43.7" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="currentColor" d="M0,39.93v-.87l16.24-22.79H1.48v-4.96h23.56v.9l-16.22,22.76h15.42v4.96H0Z"/><path fill="currentColor" d="M51.67,26.91h2.76c.21-3.43-.19-6.39-1.21-8.88-1.02-2.49-2.55-4.41-4.6-5.76-2.05-1.35-4.53-2.03-7.45-2.03s-5.24.63-7.34,1.88c-2.1,1.25-3.74,3.03-4.92,5.33-1.18,2.3-1.76,5.01-1.76,8.14,0,2.95.6,5.54,1.79,7.78,1.19,2.24,2.86,3.97,5.01,5.22,2.15,1.25,4.64,1.87,7.49,1.87s5.29-.7,7.55-2.11c2.26-1.4,3.95-3.39,5.06-5.95l-5.43-1.72c-.71,1.47-1.69,2.59-2.95,3.38-1.26.79-2.76,1.18-4.49,1.18-2.63,0-4.65-.86-6.04-2.58-1.15-1.42-1.82-3.34-2.02-5.74h18.56ZM35.14,17.77c1.4-1.75,3.48-2.62,6.25-2.62,2.51,0,4.38.79,5.6,2.38.92,1.2,1.51,2.88,1.76,5.06h-15.51c.29-1.99.92-3.6,1.9-4.82Z"/><path fill="currentColor" d="M60.89,39.66V.71h5.54v38.95h-5.54Z"/><path fill="currentColor" d="M117.1,40.19c-3.48,0-6.32-.77-8.51-2.31-2.19-1.54-3.53-3.7-4.03-6.49l5.67-.88c.35,1.48,1.17,2.65,2.45,3.51,1.28.86,2.87,1.28,4.78,1.28,1.73,0,3.09-.35,4.07-1.06.98-.71,1.47-1.68,1.47-2.91,0-.72-.17-1.31-.52-1.76-.34-.45-1.06-.88-2.16-1.28-1.1-.41-2.76-.91-5.01-1.51-2.46-.64-4.4-1.32-5.84-2.05-1.44-.73-2.46-1.59-3.07-2.57-.61-.98-.91-2.17-.91-3.56,0-1.73.46-3.24,1.38-4.53.92-1.29,2.21-2.29,3.88-2.99s3.63-1.06,5.87-1.06,4.14.34,5.86,1.03c1.71.69,3.1,1.67,4.16,2.93,1.06,1.26,1.7,2.74,1.91,4.44l-5.67,1.03c-.19-1.38-.84-2.46-1.93-3.26-1.1-.79-2.52-1.23-4.27-1.3-1.68-.07-3.04.21-4.08.83-1.04.63-1.56,1.49-1.56,2.58,0,.64.2,1.18.6,1.62.4.44,1.17.87,2.32,1.27,1.15.41,2.84.89,5.09,1.46,2.4.62,4.31,1.3,5.72,2.05,1.41.75,2.42,1.64,3.03,2.68.61,1.03.91,2.28.91,3.75,0,2.83-1.03,5.04-3.09,6.65-2.06,1.61-4.9,2.41-8.52,2.41Z"/><path fill="currentColor" d="M102.27,30.69v-.07s-6.48-19.38-6.48-19.38l-.03-.07c-.44-1-1.44-2.14-3.6-1.85h0c-.36.05-1.71.31-8.15,1.6-1.16.23-2.01.4-2.09.42l-.24.04c-1.16.18-2.92.46-3.89.78-1.32.43-1.78,1.56-2.16,2.47-1.09,2.64-2.04,5.43-2.96,8.12-.78,2.28-1.59,4.65-2.47,6.89l-.04.1v.1c-.09.75-.1,1.87.8,2.85l13.16,10.23.09.06c.59.34,1.14.47,1.64.47.78,0,1.45-.31,1.99-.63,2.35-1.39,4.66-3.06,6.9-4.68,2.07-1.5,4.21-3.05,6.36-4.35l.14-.11c.83-.83,1.16-1.8,1-2.98ZM74.14,30.12c.08-.59,1.39-2.04,2.25-3,.75-.84,1.46-1.63,1.84-2.25,0,0,0,0,0,0,.07-.01.11,0,.14,0l4.56,13.38s-.09-.06-.14-.09c-1.42-.93-2.84-2.13-4.22-3.3-1.29-1.09-2.63-2.23-4-3.16-.17-.15-.57-.55-.43-1.57ZM86.13,38.59l-4.62-13.96s.05-.04.07-.05c.03.01.09.03.13.05.04.02.09.04.13.05l15.58,7.2c.12.08.17.19.19.27.03.11.02.23-.02.34l-9.51,6.6c-.36.24-.77.31-1.13.2-.34-.1-.63-.35-.81-.71ZM98.28,28.81c-.16.11-.37.1-.59-.02-2.47-1.24-5.06-2.37-7.56-3.46-2.45-1.07-4.99-2.18-7.39-3.38-.08-.04-.17-.08-.26-.12-.19-.09-.54-.26-.62-.34.79-.64,4.56-3.33,7.36-5.32,2.02-1.44,3.33-2.37,4.18-2.99l5.08,15.23c0,.23-.12.34-.2.39ZM80.08,19.13c-.08.03-.14-.05-.15-.05h0c-.16-.37-.58-2.7-.61-3.2-.05-.64.09-.88.77-1.27l9.09-1.89-9.1,6.4ZM77.01,19.18l.03.17c.14.7.28,1.37.28,2l-1.91,2.38,1.59-4.54Z"/></svg>
-        </a>
-        <a class="logo" href="https://play.salifuandmaster.com/" target="_blank" rel="noopener" aria-label="Unwrapped">
-          <img src="https://play.salifuandmaster.com/ui/brand/unwrapped-logo.png" alt="Unwrapped" />
-        </a>
-        <a class="logo" href="https://sortagame.netlify.app/" target="_blank" rel="noopener" aria-label="Sorta">
-          <img class="lg" src="/logos/sorta.png" alt="Sorta" />
-        </a>
-        <a class="logo" href="https://piply.ai/" target="_blank" rel="noopener" aria-label="Piply">
-          <img class="lg" src="/logos/piply.png" alt="Piply" />
-        </a>
-        <a class="logo" href="https://stacx-creator.netlify.app/" target="_blank" rel="noopener" aria-label="Stacx">
-          <img class="lg" src="/logos/stacx.png" alt="Stacx" />
-        </a>
-        <a class="logo" href="https://geniusbudget.app/" target="_blank" rel="noopener" aria-label="Genius Budget">
-          <img class="lg" src="/logos/genius.png" alt="Genius Budget" />
-        </a>
-        <a class="logo" href="https://clerra.app/" aria-label="Clerra">
-          <img src="/logos/clerra.svg" alt="Clerra" />
-        </a>
-        <a class="logo" href="https://fleetlinq.online/" target="_blank" rel="noopener" aria-label="Fleetlinq">
-          <img class="lg" src="/logos/fleetlinq.png" alt="Fleetlinq" />
-        </a>
-        <a class="logo" href="https://soma-me-zeta.vercel.app/" aria-label="Brand">
-          <img class="lg" src="/logos/van.svg" alt="Brand" />
-        </a>
-        <a class="logo" href="https://jedevent.com/" aria-label="JED Events">
-          <img class="lg" src="/logos/jed.webp" alt="JED Events" />
-        </a>
-        <a class="logo" href="https://gollyexpress.com/" target="_blank" rel="noopener" aria-label="Golly Express">
-          <img class="lg" src="/logos/golly.png" alt="Golly Express" />
-        </a>
-        <a class="logo" href="https://ui.elorm.xyz/" target="_blank" rel="noopener" aria-label="Elorm UI">
-          <svg class="lg" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 22L22 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        </a>
-        <a class="logo" href="https://theskill.club/" target="_blank" rel="noopener" aria-label="The Skill Club">
-          <img class="lg" src="/logos/theskillclub.svg" alt="The Skill Club" />
-        </a>
-        <a class="logo" href="https://www.getforyu.com/" target="_blank" rel="noopener" aria-label="ForYu">
-          <img class="lg" src="/logos/foryu.png" alt="ForYu" />
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <section id="sponsors" aria-labelledby="sponsors-title">
-    <div class="sketch-heading">
-      <h2 id="sponsors-title">Supported by</h2>
-      <svg aria-hidden="true" viewBox="0 0 300 90">
-        <path d="M92 53 Q142 46 208 51 M111 57 Q144 52 178 54"/>
-        <path stroke="#e55677" d="M67 43C56 36 36 17 49 13Q58 10 63 24C65 9 80 9 79 21Q78 30 67 43Z" transform="translate(-12 0) rotate(-13 62 28)"/>
-        <path d="M236 23C275 15 286 49 264 49C246 49 266 18 273 45Q278 69 225 81M240 68l-17 14 22 2"/>
-      </svg>
-    </div>
-    <div class="logos-row">
-      ${sponsors.map(({ name, href, logo }) => `
-        <a class="logo" href="${href}" target="_blank" rel="noopener sponsored">
-          <img class="lg" src="${logo}" alt="${name}" />
-        </a>`).join('')}
-    </div>
-  </section>
-
   ${inApp(API_BASE, copyButton)}
 
-  <hr class="rule" />
-
-  <section class="feature" id="pack-gallery" aria-labelledby="pack-title">
-    <div>
-      <h2 id="pack-title">Avatar packs</h2>
-      <p>Give your whole team a shared look, from the colors of Accra to the glow of Neon.</p>
-      <div class="hero-ctas"><a class="secondary" data-gallery href="/packs">Explore all ${BUILT_IN_PACKS.length} packs</a></div>
-    </div>
-    <div class="gallery-art pack-art">
-      ${packSamples.map(id => gallerySample('packs', id, 'Aria')).join('')}
+  <section id="collection" class="home-block" aria-labelledby="collection-title">
+    <h2 id="collection-title">Explore the collection</h2>
+    <div class="home-pair">
+      <article id="pack-gallery">
+        ${sunset}
+        <div class="collection-title">
+          <h3>Avatar packs</h3>
+          <a data-gallery href="/packs">All ${BUILT_IN_PACKS.length} packs →</a>
+        </div>
+        <div class="pack-art">
+          ${packSamples.map(id => gallerySample('packs', id, initialName)).join('')}
+        </div>
+      </article>
+      <article id="job-gallery">
+        ${meadow}
+        <div class="collection-title">
+          <h3>Professions</h3>
+          <a data-gallery href="/professions">All ${PROFESSION_IDS.length} professions →</a>
+        </div>
+        <div class="job-art">
+          ${[0, 3].map(start => `<div class="job-row">
+            ${avatarPlatform(true)}
+            ${jobSamples.slice(start, start + 3).map(([job, seed]) => gallerySample('professions', job, seed)).join('')}
+          </div>`).join('')}
+        </div>
+      </article>
     </div>
   </section>
-  <hr class="rule" />
 
-  <section class="feature" id="job-gallery" aria-labelledby="job-title">
-    <div>
-      <h2 id="job-title">Professions</h2>
-      <p>From a chef’s hat to a pilot’s cap, give each person the gear that fits their job.</p>
-      <div class="hero-ctas"><a class="secondary" data-gallery href="/professions">Explore all ${PROFESSION_IDS.length} professions</a></div>
-    </div>
-    <div class="gallery-art job-art">
-      ${jobSamples.map(([job, seed]) => gallerySample('professions', job, seed)).join('')}
+  ${toolsAndUI}
+  ${bookshelf}
+  <section id="trusted" aria-labelledby="trusted-title">
+    <h2 id="trusted-title">Built with Navii</h2>
+    <div class="brand-grid">
+      <a class="logo" href="https://visitzelos.com/" target="_blank" rel="noopener" aria-label="Zelos">
+        <svg viewBox="0 0 128.7 43.7" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="currentColor" d="M0,39.93v-.87l16.24-22.79H1.48v-4.96h23.56v.9l-16.22,22.76h15.42v4.96H0Z"/><path fill="currentColor" d="M51.67,26.91h2.76c.21-3.43-.19-6.39-1.21-8.88-1.02-2.49-2.55-4.41-4.6-5.76-2.05-1.35-4.53-2.03-7.45-2.03s-5.24.63-7.34,1.88c-2.1,1.25-3.74,3.03-4.92,5.33-1.18,2.3-1.76,5.01-1.76,8.14,0,2.95.6,5.54,1.79,7.78,1.19,2.24,2.86,3.97,5.01,5.22,2.15,1.25,4.64,1.87,7.49,1.87s5.29-.7,7.55-2.11c2.26-1.4,3.95-3.39,5.06-5.95l-5.43-1.72c-.71,1.47-1.69,2.59-2.95,3.38-1.26.79-2.76,1.18-4.49,1.18-2.63,0-4.65-.86-6.04-2.58-1.15-1.42-1.82-3.34-2.02-5.74h18.56ZM35.14,17.77c1.4-1.75,3.48-2.62,6.25-2.62,2.51,0,4.38.79,5.6,2.38.92,1.2,1.51,2.88,1.76,5.06h-15.51c.29-1.99.92-3.6,1.9-4.82Z"/><path fill="currentColor" d="M60.89,39.66V.71h5.54v38.95h-5.54Z"/><path fill="currentColor" d="M117.1,40.19c-3.48,0-6.32-.77-8.51-2.31-2.19-1.54-3.53-3.7-4.03-6.49l5.67-.88c.35,1.48,1.17,2.65,2.45,3.51,1.28.86,2.87,1.28,4.78,1.28,1.73,0,3.09-.35,4.07-1.06.98-.71,1.47-1.68,1.47-2.91,0-.72-.17-1.31-.52-1.76-.34-.45-1.06-.88-2.16-1.28-1.1-.41-2.76-.91-5.01-1.51-2.46-.64-4.4-1.32-5.84-2.05-1.44-.73-2.46-1.59-3.07-2.57-.61-.98-.91-2.17-.91-3.56,0-1.73.46-3.24,1.38-4.53.92-1.29,2.21-2.29,3.88-2.99s3.63-1.06,5.87-1.06,4.14.34,5.86,1.03c1.71.69,3.1,1.67,4.16,2.93,1.06,1.26,1.7,2.74,1.91,4.44l-5.67,1.03c-.19-1.38-.84-2.46-1.93-3.26-1.1-.79-2.52-1.23-4.27-1.3-1.68-.07-3.04.21-4.08.83-1.04.63-1.56,1.49-1.56,2.58,0,.64.2,1.18.6,1.62.4.44,1.17.87,2.32,1.27,1.15.41,2.84.89,5.09,1.46,2.4.62,4.31,1.3,5.72,2.05,1.41.75,2.42,1.64,3.03,2.68.61,1.03.91,2.28.91,3.75,0,2.83-1.03,5.04-3.09,6.65-2.06,1.61-4.9,2.41-8.52,2.41Z"/><path fill="currentColor" d="M102.27,30.69v-.07s-6.48-19.38-6.48-19.38l-.03-.07c-.44-1-1.44-2.14-3.6-1.85h0c-.36.05-1.71.31-8.15,1.6-1.16.23-2.01.4-2.09.42l-.24.04c-1.16.18-2.92.46-3.89.78-1.32.43-1.78,1.56-2.16,2.47-1.09,2.64-2.04,5.43-2.96,8.12-.78,2.28-1.59,4.65-2.47,6.89l-.04.1v.1c-.09.75-.1,1.87.8,2.85l13.16,10.23.09.06c.59.34,1.14.47,1.64.47.78,0,1.45-.31,1.99-.63,2.35-1.39,4.66-3.06,6.9-4.68,2.07-1.5,4.21-3.05,6.36-4.35l.14-.11c.83-.83,1.16-1.8,1-2.98ZM74.14,30.12c.08-.59,1.39-2.04,2.25-3,.75-.84,1.46-1.63,1.84-2.25,0,0,0,0,0,0,.07-.01.11,0,.14,0l4.56,13.38s-.09-.06-.14-.09c-1.42-.93-2.84-2.13-4.22-3.3-1.29-1.09-2.63-2.23-4-3.16-.17-.15-.57-.55-.43-1.57ZM86.13,38.59l-4.62-13.96s.05-.04.07-.05c.03.01.09.03.13.05.04.02.09.04.13.05l15.58,7.2c.12.08.17.19.19.27.03.11.02.23-.02.34l-9.51,6.6c-.36.24-.77.31-1.13.2-.34-.1-.63-.35-.81-.71ZM98.28,28.81c-.16.11-.37.1-.59-.02-2.47-1.24-5.06-2.37-7.56-3.46-2.45-1.07-4.99-2.18-7.39-3.38-.08-.04-.17-.08-.26-.12-.19-.09-.54-.26-.62-.34.79-.64,4.56-3.33,7.36-5.32,2.02-1.44,3.33-2.37,4.18-2.99l5.08,15.23c0,.23-.12.34-.2.39ZM80.08,19.13c-.08.03-.14-.05-.15-.05h0c-.16-.37-.58-2.7-.61-3.2-.05-.64.09-.88.77-1.27l9.09-1.89-9.1,6.4ZM77.01,19.18l.03.17c.14.7.28,1.37.28,2l-1.91,2.38,1.59-4.54Z"/></svg>
+      </a>
+      <a class="logo" href="https://play.salifuandmaster.com/" target="_blank" rel="noopener" aria-label="Unwrapped">
+        <img src="https://play.salifuandmaster.com/ui/brand/unwrapped-logo.png" alt="Unwrapped" />
+      </a>
+      <a class="logo" href="https://sortagame.netlify.app/" target="_blank" rel="noopener" aria-label="Sorta">
+        <img class="lg" src="/logos/sorta.png" alt="Sorta" />
+      </a>
+      <a class="logo" href="https://piply.ai/" target="_blank" rel="noopener" aria-label="Piply">
+        <img class="lg" src="/logos/piply.png" alt="Piply" />
+      </a>
+      <a class="logo" href="https://stacx-creator.netlify.app/" target="_blank" rel="noopener" aria-label="Stacx">
+        <img class="lg" src="/logos/stacx.png" alt="Stacx" />
+      </a>
+      <a class="logo" href="https://geniusbudget.app/" target="_blank" rel="noopener" aria-label="Genius Budget">
+        <img class="lg" src="/logos/genius.png" alt="Genius Budget" />
+      </a>
+      <a class="logo" href="https://clerra.app/" aria-label="Clerra" data-light>
+        <img src="/logos/clerra.svg" alt="Clerra" />
+      </a>
+      <a class="logo" href="https://fleetlinq.online/" target="_blank" rel="noopener" aria-label="Fleetlinq">
+        <img class="lg" src="/logos/fleetlinq.png" alt="Fleetlinq" />
+      </a>
+      <a class="logo" href="https://soma-me-zeta.vercel.app/" aria-label="Brand" data-light>
+        <img class="lg" src="/logos/van.svg" alt="Brand" />
+      </a>
+      <a class="logo" href="https://jedevent.com/" aria-label="JED Events" data-light>
+        <img class="lg" src="/logos/jed.webp" alt="JED Events" />
+      </a>
+      <a class="logo" href="https://gollyexpress.com/" target="_blank" rel="noopener" aria-label="Golly Express" data-light>
+        <img class="lg" src="/logos/golly.png" alt="Golly Express" />
+      </a>
+      <a class="logo" href="https://ui.elorm.xyz/" target="_blank" rel="noopener" aria-label="Elorm UI">
+        <svg class="lg" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 22L22 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </a>
+      <a class="logo" href="https://theskill.club/" target="_blank" rel="noopener" aria-label="The Skill Club" data-light>
+        <img class="lg" src="/logos/theskillclub.svg" alt="The Skill Club" />
+      </a>
+      <a class="logo" href="https://www.getforyu.com/" target="_blank" rel="noopener" aria-label="ForYu">
+        <img class="lg" src="/logos/foryu.png" alt="ForYu" />
+      </a>
     </div>
   </section>
-  <hr class="rule" />
 
-  <section class="feature" id="figma">
-    <div>
-      <h2>In Figma</h2>
-      <p>Pick a pack, match your brand colors and fill a whole selection of layers at once.</p>
-      <div class="hero-ctas">${pluginLink}</div>
-    </div>
-    <div class="stage"><img class="plugin" loading="lazy" src="/logos/navii-figma-v5.png" alt="Navii plugin with the Professions pack enabled in Figma"></div>
-  </section>
-  <hr class="rule" />
+  ${community(API_BASE)}
   ${numbersSection(numbers)}
-  <section id="reference">
-    <h2>Documentation</h2>
-    <div class="docs-cards">
-      <a class="doc-card" href="/docs/quickstart"><img src="${API_BASE}/avatar/artist.svg?job=artist&amp;size=120" width="48" height="48" loading="lazy" alt=""><h3>Quickstart ↗</h3><p>Render your first avatar.</p></a>
-      <a class="doc-card" href="/docs/parts"><img src="${API_BASE}/avatar/designer.svg?job=designer&amp;size=120" width="48" height="48" loading="lazy" alt=""><h3>Customization ↗</h3><p>Explore shapes and colors.</p></a>
-      <a class="doc-card" href="/docs/professions"><img src="${API_BASE}/avatar/nurse.svg?job=nurse&amp;size=120" width="48" height="48" loading="lazy" alt=""><h3>Professions ↗</h3><p>Match avatars to job titles.</p></a>
-      <a class="doc-card" href="/docs/http-api"><img src="${API_BASE}/avatar/developer.svg?job=developer&amp;size=120" width="48" height="48" loading="lazy" alt=""><h3>API reference ↗</h3><p>Build an avatar URL.</p></a>
-    </div>
-    <a href="/docs/overview">View all documentation →</a> · <a href="/docs/guides">Avatar guides →</a>
+  <section class="home-finish">
+    ${sailboat}
+    <h2>Ready to set sail?</h2>
+    ${actions('Build your Navii')}
   </section>
-  <a class="contributors-link" href="/docs/contributors">
-    <span>${contributorFaces(API_BASE)}</span> Meet our contributors →
-  </a>
 </div>
 
 ${siteFooter}
@@ -707,45 +557,64 @@ ${copyScript}
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const jobs = ${JSON.stringify(PROFESSION_IDS)};
   let timer;
+  let editedName = false;
+  // The avatar route decodes path parameters twice. Builder hashes decode once.
+  function avatarPathSeed(value) {
+    return encodeURIComponent(value).replaceAll('%25', '%2525');
+  }
   function showAvatar() {
     clearTimeout(timer);
     notice.textContent = '';
-    const seed = avatarName.value.trim() || 'aria';
+    const seed = avatarName.value.trim() || avatarName.defaultValue;
     const isJob = jobs.includes(style.value);
-    function avatarUrl(look) {
-      const params = new URLSearchParams({size: '320'});
+    function avatarUrl(look, thumbnail = false) {
+      const params = new URLSearchParams({size: thumbnail ? '112' : '320'});
       if (jobs.includes(look)) {
         params.set('job', look);
         params.set('identity', 'classic');
+        params.set('fit', 'mascot');
       } else if (look) params.set('packs', look);
-      if (!motion.matches) params.set('animated', '1');
-      return API_BASE + '/avatar/' + encodeURIComponent(seed) + '.svg?' + params;
+      if (!thumbnail && !motion.matches) params.set('animated', '1');
+      return API_BASE + '/avatar/' + avatarPathSeed(seed) + '.svg?' + params;
     }
     for (const button of previews) {
       const img = button.querySelector('img');
-      const look = button.dataset.look === style.value ? '' : button.dataset.look;
-      button.setAttribute('aria-label', (look || 'Classic').replaceAll('-', ' '));
-      const url = avatarUrl(look);
+      const look = button.dataset.look;
+      button.setAttribute('aria-pressed', String(look === style.value));
+      const url = avatarUrl(look, true);
       if (img.getAttribute('src') !== url) img.src = url;
     }
     const src = avatarUrl(style.value);
+    mascot.alt = style.selectedOptions[0].text + ' avatar for ' + seed;
     if (src !== mascot.getAttribute('src')) {
       mascot.src = src;
-      if (!motion.matches) mascot.animate([
-        { transform: 'scale(.88) rotate(-7deg)' },
-        { transform: 'scale(1.06) rotate(3deg)' },
-        { transform: 'none' }
-      ], { duration: 340, easing: 'ease-out' });
+      mascot.dispatchEvent(new Event('avatar-change'));
     }
-    mascot.alt = (style.value || 'Classic').replaceAll('-', ' ') + ' avatar for ' + seed;
     const settings = new URLSearchParams({ seed, identity: 'classic' });
     if (!motion.matches) settings.set('animated', '1');
     document.querySelectorAll('[data-gallery]').forEach(a => a.hash = new URLSearchParams({seed}));
+    for (const link of document.querySelectorAll('#job-gallery [data-job]')) {
+      const job = link.dataset.job;
+      const name = !editedName && seed === avatarName.defaultValue ? link.dataset.sample : seed;
+      const img = link.querySelector('img');
+      const url = '/avatar/' + avatarPathSeed(name) + '.svg?job=' + job + '&identity=classic&fit=mascot&background=none&size=320';
+      if (img.getAttribute('src') !== url) img.src = url;
+      link.hash = 'professions/' + job + '?' + new URLSearchParams({seed:name});
+    }
+    for (const link of document.querySelectorAll('#pack-gallery [data-pack]')) {
+      const pack = link.dataset.pack;
+      const img = link.querySelector('img');
+      const url = '/avatar/' + avatarPathSeed(seed) + '.svg?packs=' + pack + '&size=320';
+      if (img.getAttribute('src') !== url) img.src = url;
+      link.hash = 'packs/' + pack + '?' + new URLSearchParams({seed});
+    }
+    const route = isJob ? 'professions/' + style.value : style.value ? 'packs/' + style.value : 'parts';
     document.querySelectorAll('[data-builder]').forEach(link => {
-      link.href = isJob ? '/builder#professions/' + style.value + '?' + settings : style.value ? '/builder#packs/' + style.value + '?' + settings : '/builder';
+      link.href = '/builder#' + route + '?' + settings;
     });
   }
   avatarName.addEventListener('input', () => {
+    editedName = true;
     clearTimeout(timer);
     notice.textContent = '';
     timer = setTimeout(showAvatar, 180);
@@ -753,16 +622,16 @@ ${copyScript}
   avatarName.addEventListener('change', showAvatar);
   style.addEventListener('change', showAvatar);
   motion.addEventListener('change', showAvatar);
-  const previews = document.querySelectorAll('.fan button');
+  const previews = document.querySelectorAll('.looks button');
   for (const button of previews) {
     button.onclick = () => {
-      style.value = button.dataset.look === style.value ? '' : button.dataset.look;
+      style.value = button.dataset.look;
       showAvatar();
     };
   }
-  const names = ${JSON.stringify(cast.map(([name]) => name[0]!.toUpperCase() + name.slice(1)))};
+  const names = 'Aya Ben Kofi Nia Max Ami Sol Jo Lily Eli Bea Uma Fox Nova Sage Kai Leo Odi Tava Iris Pip Pax Cass Yumi Eden Jin Luna Hex Milo Aria Roo Zane Rio Fae Wren Rune'.split(' ');
   document.getElementById('shuffle').onclick = () => {
-    const current = avatarName.value.trim() || 'aria';
+    const current = avatarName.value.trim() || avatarName.defaultValue;
     const choices = names.filter(name => name !== current);
     avatarName.value = choices[Math.floor(Math.random() * choices.length)];
     showAvatar();
@@ -775,10 +644,19 @@ ${copyScript}
       timer = setTimeout(() => notice.textContent = '', 1800);
     } catch { prompt('Copy avatar URL', mascot.src); }
   };
-  const crowd = document.getElementById('cast');
-  if (crowd.clientWidth < crowd.firstElementChild.clientWidth) {
-    crowd.scrollLeft = (crowd.scrollWidth - crowd.clientWidth) / 2;
-  }
+  const scene = document.querySelector('.scene');
+  scene.addEventListener('pointermove', event => {
+    if (motion.matches || event.pointerType !== 'mouse') return;
+    const rect = scene.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width;
+    const y = (event.clientY - rect.top) / rect.height;
+    scene.style.setProperty('--dx', (x * 3 - 1.5) + 'px');
+    scene.style.setProperty('--dy', (y * 2 - 1) + 'px');
+  });
+  scene.addEventListener('pointerleave', () => {
+    scene.style.removeProperty('--dx');
+    scene.style.removeProperty('--dy');
+  });
   document.querySelectorAll('.tile').forEach(el => {
     el.addEventListener('click', e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -786,6 +664,7 @@ ${copyScript}
       style.value = el.dataset.style;
       avatarName.value = el.dataset.seed;
       showAvatar();
+      if (e.detail === 0) avatarName.focus({preventScroll:true});
       const generator = document.querySelector('.generator');
       const bounds = generator.getBoundingClientRect();
       if (bounds.bottom > innerHeight || bounds.top < 76) generator.scrollIntoView({block:'center'});
@@ -793,11 +672,15 @@ ${copyScript}
   });
   showAvatar();
 
-  const logos = document.querySelector('#trusted .logos-row');
-  const repeat = logos.cloneNode(true);
-  repeat.setAttribute('aria-hidden', 'true');
-  repeat.querySelectorAll('a').forEach(link => link.tabIndex = -1);
-  logos.after(repeat);
+  document.querySelectorAll('.brand-grid .logo').forEach(link => {
+    link.addEventListener('pointerdown', event => {
+      if (event.pointerType === 'touch') link.setAttribute('data-pressed', '');
+    });
+    const release = () => link.removeAttribute('data-pressed');
+    link.addEventListener('pointerup', release);
+    link.addEventListener('pointercancel', release);
+  });
+
   document.querySelectorAll('.logo[aria-label="Unwrapped"] img').forEach(img => {
     img.onerror = () => img.replaceWith(img.alt);
     if (img.complete && !img.naturalWidth) img.onerror();
@@ -811,6 +694,7 @@ ${copyScript}
 
 })();
 ${highlightScript}
+document.querySelectorAll('.terminal code').forEach(code => highlightCode(code, code.textContent));
 </script>
 <script defer src="/playgrounds/inApp.js"></script>
 </body>

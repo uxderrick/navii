@@ -42,7 +42,11 @@ async function contributors() {
 
 export function contributorFaces(api: string) {
   return people.slice(0, 3).map(({ login }) =>
-    `<img src="https://github.com/${login}.png?size=96" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${api}/avatar/${login}.svg?size=96'"  width="48" height="48" loading="lazy" alt="">`
+    `<button type="button" aria-label="${names.get(login) ?? login}" onclick="this.focus({preventScroll:true})">
+      <img src="https://github.com/${login}.png?size=144" referrerpolicy="no-referrer" alt=""
+        onerror="this.onerror=null;this.src='${api}/avatar/${login}.svg?size=144'" width="68" height="68" loading="lazy">
+      <span>${names.get(login) ?? login}</span>
+    </button>`
   ).join('');
 }
 
