@@ -130,7 +130,7 @@
 #pack-gallery { background:linear-gradient(#ffe3cb,#ffbd98 46%,#ffd89f 73%) }
 #job-gallery { background:linear-gradient(#d6f3ff,#addefc 42%,#fff7c1 75%) }
 .collection-scene { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none }
-.collection-title { width:100%; display:flex; align-items:center; flex-direction:column; padding:5cqw 5cqw 0; text-align:center; overflow-wrap:anywhere }
+.collection-title { width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:4cqw 5cqw 0; overflow-wrap:anywhere }
 .collection-title h3 { font-size:clamp(19px,5cqw,26px); line-height:1.2 }
 #collection a { color:#211e29; font-weight:500; letter-spacing:-.025em }
 #collection a:focus-visible { outline:3px solid #5723ce; outline-offset:3px }
