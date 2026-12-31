@@ -175,13 +175,12 @@ it('features six distinct components and six page templates with their own docum
 it('keeps one back action and puts both browse cards after the setup example', async () => {
   for (const path of ['/ui/getting-started', '/ui/agents', '/ui/components/avatar', '/ui/templates/team-management']) {
     const html = await body(path);
-    const nav = html.split('<nav class="ui-doclinks"')[1]!.split('</nav>')[0]!;
+    const nav = html.split('<div class="trail">')[1]!.split('</div>')[0]!;
     expect(nav.match(/<a /g)).toHaveLength(1);
     expect(nav).toContain('href="/ui"');
-    expect(nav).toContain('</svg>Navii UI</a>');
+    expect(nav).toMatch(/^<a [^>]+><svg\b[^>]*><path [^>]+\/><\/svg>Navii UI<\/a>$/);
     if (html.includes('id="library"')) {
       const header = html.split('<main id="library">')[1]!.split('</header>')[0]!;
-      expect(header).toContain('aria-label="Navii UI"');
       expect(header).toContain('<h1>Components <span>&amp; pages</span></h1>');
       expect(header.match(/<a /g)).toHaveLength(1);
     }

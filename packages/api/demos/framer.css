@@ -16,9 +16,8 @@
 #nv-team .nt-next {position:absolute;bottom:9px;right:9px;background:var(--field,white);display:grid;place-items:center;color:var(--ink);width:44px;padding:0;box-shadow:0 1px 4px #211e2914}
 #nv-team .nt-next:hover {color:var(--accent);background:var(--bg)}
 #nv-team .nt-fields {padding:12px 6px 6px;min-width:0}
-#nv-team input {border:1px solid transparent;border-radius:8px;width:100%;min-height:44px;background:transparent;color:var(--muted);padding:6px 8px;font-size:16px;display:block}
-#nv-team input:first-child {font-size:20px;letter-spacing:-.03em;color:var(--ink);font-weight:650}
-#nv-team input:hover,#nv-team input:focus {border-color:var(--line);background:var(--bg)}
+#nv-team input {width:100%;display:block}
+#nv-team input + input {margin-top:8px}
 #nv-team .nt-export {text-align:center;margin:clamp(36px,6vw,80px) auto 0}
 #nv-team .nt-export h2 {font-size:clamp(28px,4vw,48px);line-height:1.1}
 #nv-team .nt-export p {font-size:16px;margin:14px auto 20px;max-width:46ch}
@@ -32,6 +31,5 @@
  #nv-team img {max-width:100px}
  #nv-team .nt-next {bottom:2px;right:2px}
  #nv-team .nt-fields {padding:0 0 0 6px}
- #nv-team input {padding:6px;font-size:16px}
  #nv-team .nt-copy {width:100%}
 }

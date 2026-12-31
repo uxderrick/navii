@@ -1,5 +1,5 @@
 import { agentStack, crew } from './uiIdentity.js';
-import { browseCards, uiNav } from './uiNav.js';
+import { browseCards, backNav } from './uiNav.js';
 import { copyButton } from './codeBlock.js';
 import { site } from './registry.js';
 import { escapeHtml } from './uiReference.js';
@@ -50,6 +50,6 @@ function agents() {
 }
 
 export function uiGuide(path:string) {
-  return `<main class="ui-guide">${uiNav()}
+  return `<main class="ui-guide">${backNav('/ui', 'Navii UI')}
   ${path === '/ui/agents' ? agents() : setup()}</main>`;
 }

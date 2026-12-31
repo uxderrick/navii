@@ -1,8 +1,8 @@
+import { resourceHeader, resourceLayout } from './resourceLayout.js';
 import { pageMeta } from './pageMeta.js';
 import { resourceAnalytics } from './resourceAnalytics.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
-import { navAction } from './uiNav.js';
-import { backLinkStyles, siteNav, siteNavStyles } from './siteNav.js';
+import { siteNav, siteNavStyles } from './siteNav.js';
 import { siteTheme } from './siteTheme.js';
 
 export function mockUsersHtml() {
@@ -17,28 +17,25 @@ ${pageMeta('/tools/mock-users', 'Free Mock User Generator with Avatars',
 <style>
 ${siteTheme}
 ${siteNavStyles}
-${backLinkStyles}
+${resourceLayout}
 ${siteFooterStyles}
 * { box-sizing:border-box }
 body { margin:0; font:16px/1.5 Inter,system-ui,sans-serif; background:var(--bg); color:var(--ink) }
-main { max-width:1192px; margin:auto; padding:0 var(--gutter) }
 main a { color:var(--accent); text-decoration:none; font-weight:550; font-size:14px }
 main a:not(.ui-action):hover { text-decoration:underline }
-header { margin:var(--page-space) 0 28px; text-align:center }
-h1 { font-size:var(--page-title); font-weight:600; letter-spacing:-.045em; line-height:1.06; margin:14px 0 }
 p { margin:0; color:var(--muted); font-size:var(--page-intro) }
 .controls,.toolbar,.actions,.formats,.step,td:first-child { display:flex; align-items:center }
-.controls { justify-content:center; gap:12px; flex-wrap:wrap }
+.controls { gap:12px; flex-wrap:wrap }
 label { font-size:14px; font-weight:500; color:var(--muted) }
 .field { position:relative; width:300px }
-main button,input,.step { font:inherit; font-size:14px; font-weight:550; background:white; color:var(--ink); border:1px solid var(--line-2); border-radius:10px; min-height:48px; padding:0 15px }
+main button { font:inherit; font-size:14px; font-weight:550; background:white; color:var(--ink); border:1px solid var(--line-2); border-radius:10px; min-height:48px; padding:0 15px }
 main button { cursor:pointer }
 button:disabled { opacity:.5; cursor:default }
 
 .step { padding:0 2px 0 14px; gap:4px }
-.step button,.step input { border:0; min-height:42px; text-align:center; width:44px; padding:0 }
+.step button,.step input { border:0; min-height:44px; text-align:center; width:44px; padding:0 }
 .step button { font-size:20px; font-weight:400 }
-input[type=number] { appearance:textfield; border-radius:0; font-size:16px }
+input[type=number] { appearance:textfield; font:inherit; color:inherit; background:transparent; border-radius:0; font-size:16px }
 input::-webkit-inner-spin-button { appearance:none }
 main button:enabled:hover { background:var(--bg-2) }
 #shuffle { display:flex; align-items:center; justify-content:center; gap:9px; color:white; background:var(--ink); border:0; border-radius:24px; padding:0 20px }
@@ -59,16 +56,16 @@ pre { font:14px/1.6 ui-monospace,monospace; padding:22px }
 table { border-spacing:0; width:100%; font-size:14px; text-align:left }
 th,td { padding:10px 20px; color:var(--muted) }
 th { background:var(--bg-2); position:sticky; top:0; font-size:13px; font-weight:550 }
-td { border-top:1px solid var(--line) }
+td { border-top:1px solid var(--line); font-size:13px }
 td:first-child { gap:14px; color:var(--ink) }
-strong { font-weight:600 }
-strong span { display:none; font-weight:400; color:var(--muted) }
+td strong,#gallery strong { font:var(--card-label); letter-spacing:-.02em; overflow-wrap:anywhere }
+td strong span { display:none; font:var(--card-detail); color:var(--muted) }
 td img { border-radius:50%; background:#eee9ff }
 tr:nth-child(4n+2) img { background:#d9f5ea }
 tr:nth-child(4n+3) img { background:#ffefd9 }
 tr:nth-child(4n+4) img { background:#e3f3ff }
 td:last-child,th:last-child { text-align:right }
-#profession { padding-right:36px; width:100%; text-overflow:ellipsis }
+#profession { padding-right:36px; text-overflow:ellipsis }
 .field input[aria-expanded=true] + svg { transform:rotate(180deg) }
 .field svg { position:absolute; pointer-events:none; right:14px; top:15px }
 #choices { position:absolute; top:calc(100% + 6px); z-index:4; background:white; border:1px solid var(--line); border-radius:15px; padding:6px; width:100%; box-shadow:0 12px 36px #2313471c }
@@ -87,16 +84,13 @@ td:last-child,th:last-child { text-align:right }
 #gallery a:nth-child(5n+3) img { background:#fff0d7 }
 #gallery a:nth-child(5n+4) img { background:#ffe8ee }
 #gallery a:nth-child(5n) img { background:#e2f1ff }
-#gallery strong { font-size:17px; letter-spacing:-.03em }
 #gallery a:hover strong { color:var(--accent) }
-#gallery span { display:block; color:var(--muted); font-weight:400; font-size:14px }
+#gallery span { display:block; color:var(--muted); font:var(--card-detail) }
 #scroll:has(table[hidden]):has(pre[hidden]) { display:none }
 #error { text-align:center }
 @media(max-width:940px) { #gallery:not([hidden]) { grid-template-columns:repeat(4,minmax(0,1fr)) } }
 @media(max-width:760px) {
   #gallery:not([hidden]) { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 12px }
-  #gallery strong { font-size:15px }
-  #gallery span { font-size:13px }
   .formats button { padding:0 8px }
   .step { gap:0 }
   .field { max-width:100% }
@@ -104,8 +98,7 @@ td:last-child,th:last-child { text-align:right }
 :focus-visible { outline:3px solid var(--accent); outline-offset:2px }
 @media(max-width:850px) {
   tr>:nth-child(3) { display:none }
-  strong span { display:block; font-size:12px; overflow-wrap:anywhere }
-  header { margin:32px 0 24px }
+  td strong span { display:block }
   th,td { padding:10px }
 }
 @media(max-width:740px) {
@@ -125,26 +118,20 @@ td:last-child,th:last-child { text-align:right }
   p { font-size:15px }
   .field { grid-column:1/-1; grid-row:1; width:100% }
   #shuffle { padding:0 6px; gap:6px }
-  header h1 { font-size:clamp(29px,9vw,40px) }
-  #profession {font-size:16px}
   #status { font-size:12px }
 }
 </style></head>
 <body id="top">
 ${siteNav()}
-<main>
-<header>
-${navAction('back','/resources','Resources')}
-<h1>Mock User Generator</h1>
-<p>Create sample users with matching avatars. Export JSON, CSV or React.</p>
-</header>
+<main class="resource-detail">
+${resourceHeader('Mock User Generator', 'Create sample users with matching avatars. Export JSON, CSV or React.')}
 <noscript>Enable JavaScript to generate and export users.</noscript>
 <div class="controls">
-<div class="step"><label for="count">Users</label><button id="minus" aria-label="Remove one user">−</button>
+<div class="step site-field"><label for="count">Users</label><button id="minus" aria-label="Remove one user">−</button>
 <input type="number" id="count" min="5" max="100" required value="10" aria-describedby="error">
 <button id="plus" aria-label="Add one user">+</button></div>
 <div class="field">
-<input id="profession" role="combobox" aria-label="Search professions" aria-autocomplete="list" aria-controls="options" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="Search professions">
+<input id="profession" class="site-field" role="combobox" aria-label="Search professions" aria-autocomplete="list" aria-controls="options" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="Search professions">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
 <div id="choices" hidden><div id="options" role="listbox" aria-label="Professions"></div>
 <p id="no-match" role="status" hidden>No matching professions</p></div></div>

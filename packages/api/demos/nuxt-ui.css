@@ -7,10 +7,10 @@
   .members {display:grid;gap:6px}
   .members button {
     display:flex;align-items:center;gap:14px;text-align:left;padding:12px;
-    background:white;color:var(--ink);font-size:17px;border-radius:18px;
+    background:white;color:var(--ink);font:var(--card-label); letter-spacing:-.02em;border-radius:18px;
   }
   .members button[aria-pressed=true] {background:var(--tint);color:var(--action)}
-  .members small {display:block;font-size:14px;font-weight:500}
+  .members small {display:block;font:var(--card-detail)}
   .members button[aria-pressed=true] small {color:inherit}
   button:focus-visible {outline:3px solid var(--accent);outline-offset:2px}
 }

@@ -47,16 +47,18 @@ it('links the published kits to their guides before Community, with search and r
   expect(await (await app.request('/sitemap.xml')).text()).toContain('<loc>https://navii.dev/resources</loc>');
 });
 
-it('keeps resource cards to a preview, heading and action links', async () => {
+it('gives every card a single local destination and keeps actions on detail pages', async () => {
   const html = await (await app.request('/resources')).text();
   const grid = html.split('<section class="kits"')[1]?.split('</section>')[0] ?? '';
-  const cards = grid.split(/<(?:a|article) class="kit[ "]/).slice(1);
+  const cards = grid.match(/<a class="kit" [^>]*>[\s\S]*?<\/a>/g) ?? [];
   expect(cards).toHaveLength(18);
   for (const card of cards) {
     expect(card).toContain('<img ');
-    expect(card).toMatch(/<h2>[^<]+<\/h2>\s*<(?:span>|div class="template-links">)/);
+    expect(card).toMatch(/<h2>[^<]+<\/h2>\s*<\/a>$/);
     expect(card).not.toMatch(/<(?:p|small)\b/);
   }
+  expect(grid).not.toContain('href="https://');
+  expect(grid.match(/<a /g)).toHaveLength(18);
 });
 
 it('serves the full-size PNG previews and rejects unknown files', async () => {
@@ -94,12 +96,21 @@ it('serves the full-size PNG previews and rejects unknown files', async () => {
 
 it('offers the Team Directory template with its demo, source and real preview', async () => {
   const html = await (await app.request('/resources')).text();
-  const card = html.split('<article class="kit template"')[1]?.split('</article>')[0];
+  const path = '/resources/templates/team-directory';
+  const card = html.split(`<a class="kit" href="${path}"`)[1]?.split('</a>')[0];
   expect(card).toContain('Team Directory Template');
-  expect(card).toContain('href="https://navii-team-directory.vercel.app/"');
-  expect(card).toContain('href="https://github.com/uxderrick/navii-team-directory"');
   expect(card).toContain('src="/resources/team-directory.png"');
-  expect(card).not.toContain('Open in Figma');
+  const response = await app.request(path);
+  expect(response.status).toBe(200);
+  const detail = await response.text();
+  expect(detail).toContain('<h1>Team Directory Template</h1>');
+  expect(detail).toContain('href="https://navii-team-directory.vercel.app/"');
+  expect(detail).toContain('href="https://github.com/uxderrick/navii-team-directory"');
+  expect(detail).toContain('src="/resources/team-directory.png"');
+  expect(detail).not.toContain('Open in Figma');
+  expect(detail).toContain('property="og:image:width" content="1440"');
+  expect(detail).toContain('property="og:image:height" content="920"');
+  expect(await (await app.request('/sitemap.xml')).text()).toContain(`<loc>https://navii.dev${path}</loc>`);
   const preview = await app.request('/resources/team-directory.png');
   expect(preview.status).toBe(200);
   expect(preview.headers.get('content-type')).toBe('image/png');
@@ -127,4 +138,21 @@ it('links each category and indexes shared libraries and templates once in the f
   expect(titles('figma')).toEqual(expect.arrayContaining([
     'Avatar Components', 'People Components', 'Collaboration Components', 'Team & User Management', 'Project Management',
   ]));
+});
+
+it('gives every local resource one return link without repeating its title', async () => {
+  const index = await (await app.request('/resources')).text();
+  const cards = [...index.matchAll(/<a class="kit" href="(\/[^"]+)"[^>]*>[\s\S]*?<h2>([^<]+)<\/h2>/g)];
+  expect(cards.map(match => match[1])).toEqual(expect.arrayContaining([
+    '/tools/mock-users', '/components/people-picker', '/resources/figma/avatar-components',
+  ]));
+  for (const [, path, label] of cards) {
+    if (!path || !label) throw new Error('Missing resource destination or title');
+    const page = await (await app.request(path)).text();
+    const trail = page.split('<h1>')[0]?.match(/<div class="trail">([\s\S]*?)<\/div>/)?.[1];
+    expect(trail, path).toContain('href="/resources" data-back');
+    expect(trail, path).toMatch(/^<a [^>]+><svg\b[^>]*><path [^>]+\/><\/svg>Resources<\/a>$/);
+    const title = label.replaceAll('&amp;', '&');
+    expect(page.replaceAll('&amp;', '&').match(/<h1>[^<]+<\/h1>/g), path).toEqual([`<h1>${title}</h1>`]);
+  }
 });

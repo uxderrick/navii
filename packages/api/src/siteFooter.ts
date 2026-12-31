@@ -24,7 +24,7 @@ html.harbour-dark nav.top :is(#nav-menu,#explore-menu):popover-open,
 html.harbour-dark nav.top #doc-page { background-color:var(--bg-2) }
 html.harbour-dark .brand g[stroke="#211e29"] { stroke:currentColor }
 html.harbour-dark .brand g[fill="#211e29"] { fill:currentColor }
-html.harbour-dark :is(.doc-card,.hero-ctas .secondary,.pager-link,.ui-action,.ui-browse-cards a,
+html.harbour-dark :is(.doc-card,.hero-ctas .secondary,.pager-link,.ui-action:not([data-back]),.ui-browse-cards a,
   .ui-browse-cards svg,.search,.panel,.step,.step input,.step button,.formats [aria-pressed=true],
   #profession,#copy,#scroll:has(table:not([hidden])),.studio .name,.studio .tabs button.active,
   .choices button:not([aria-pressed=true]),.pill.outline,#catalogue .heading a,#catalogue .browse-toggle,
@@ -199,8 +199,25 @@ export const siteFooter = `<footer class="bottom" id="footer">
   <script>
   (() => {
     const footer = document.currentScript.closest('footer');
+    const photo = footer.querySelector('.footer-screen picture img');
+    function updateTheme() {
+      // Keep the theme dark after the photo scrolls past the top on short screens.
+      const { top, height } = photo.getBoundingClientRect();
+      document.documentElement.classList.toggle('harbour-dark', top + height * 0.4 <= window.innerHeight);
+    }
+    const layout = new ResizeObserver(updateTheme);
     const observer = new IntersectionObserver(entries => {
-      document.documentElement.classList.toggle('harbour-dark', entries[entries.length - 1].isIntersecting);
+      if (entries[entries.length - 1].isIntersecting) {
+        layout.observe(document.body);
+        window.addEventListener('scroll', updateTheme, { passive: true });
+        window.addEventListener('resize', updateTheme);
+        updateTheme();
+      } else {
+        layout.disconnect();
+        window.removeEventListener('scroll', updateTheme);
+        window.removeEventListener('resize', updateTheme);
+        document.documentElement.classList.remove('harbour-dark');
+      }
     });
     observer.observe(footer);
 

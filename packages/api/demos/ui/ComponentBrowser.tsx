@@ -23,7 +23,7 @@ function ComponentList({ current, choose, query, setQuery }: Props & {
     choose(item);
   }
   return <>
-    <label className="search"><Icon name="Search"/><input type="search" aria-label={'Search ' + label}
+    <label className="search site-field"><Icon name="Search"/><input type="search" aria-label={'Search ' + label}
       placeholder={'Search ' + label} value={query} onChange={e => setQuery(e.target.value)}
       onKeyDown={event => {
         if (event.key !== 'Enter' || event.nativeEvent.isComposing || !matches[0]) return;

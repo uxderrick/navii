@@ -1,3 +1,4 @@
+import { directoryPath, directoryCover } from './teamDirectory.js';
 import { pageMeta } from './pageMeta.js';
 import { resourceAnalytics } from './resourceAnalytics.js';
 import { kitPath, figmaResource, kitCover, kitLayouts } from './figmaResource.js';
@@ -10,6 +11,7 @@ export const kits = [
     title: 'Avatar Components',
     category: 'components',
     cover: 'avatar-components.png',
+    preview: { layout: 'component', background: '#efeaff' },
     guide: [
       'Design an avatar stack',
       'Place three instances side by side and overlap their edges. Give each avatar a stroke that matches the surface behind it.',
@@ -23,6 +25,7 @@ export const kits = [
     title: 'People Components',
     category: 'components',
     cover: 'people-components.png',
+    preview: { layout: 'component', background: '#d6f5e9' },
     guide: [
       'Design an invite field',
       'Use the people picker inside an invite dialog. Swap the selected person for a compact chip and keep the search field available for another name.',
@@ -36,6 +39,7 @@ export const kits = [
     title: 'Collaboration Components',
     category: 'components',
     cover: 'collaboration-components.png',
+    preview: { layout: 'dashboard' },
     guide: [
       'Follow a comment through the inbox',
       'Start with a comment on a task. Add a reply that mentions a teammate, then use that reply to create an unread notification.',
@@ -49,6 +53,7 @@ export const kits = [
     title: 'Team & User Management',
     category: 'templates',
     cover: 'team-user-management.png',
+    preview: { layout: 'dashboard' },
     guide: [
       'Test a change of access',
       'Invite a teammate with limited access. Show their pending invitation in the members list, then replace it with an active account.',
@@ -62,6 +67,7 @@ export const kits = [
     title: 'Project Management',
     category: 'templates',
     cover: 'project-management.png',
+    preview: { layout: 'dashboard' },
     guide: [
       'Trace a task from board to detail',
       'Pick one launch task. Carry its title, assignee and due date from the Kanban card into the detail view.',
@@ -74,6 +80,7 @@ export const kits = [
   {
     title: 'People Kit',
     cover: 'people.png',
+    preview: { layout: 'devices', background: '#eee9ff' },
     guide: [
       'Set project access',
       'Choose a teammate in the directory and open their project access panel. Give them a different role on a second project.',
@@ -86,6 +93,7 @@ export const kits = [
   {
     title: 'Healthcare Avatar Kit',
     cover: 'healthcare.png',
+    preview: { layout: 'devices', background: '#dcf6ea' },
     guide: [
       'Book a doctor',
       'Choose a doctor and an available time. Add the appointment to the calendar with the same name and avatar.',
@@ -98,6 +106,7 @@ export const kits = [
   {
     title: 'Education Avatar Kit',
     cover: 'education.png',
+    preview: { layout: 'devices', background: '#e9edff' },
     guide: [
       'Share a student report',
       'Choose a student in the gradebook and carry their name, avatar and scores into the report.',
@@ -110,6 +119,7 @@ export const kits = [
   {
     title: 'Fintech Avatar Kit',
     cover: 'fintech.png',
+    preview: { layout: 'devices', background: '#def6e6' },
     guide: [
       'Review a transfer',
       'Pick a recipient and enter a sample amount. Match the name and avatar on the transfer screen to the transaction history.',
@@ -122,6 +132,7 @@ export const kits = [
   {
     title: 'E-commerce Avatar Kit',
     cover: 'ecommerce.png',
+    preview: { layout: 'devices', background: '#ffe8d9' },
     guide: [
       'Assign a rider',
       'Open an order and choose a rider for the delivery. Show their avatar and name beside the order number.',
@@ -134,6 +145,7 @@ export const kits = [
   {
     title: 'Tech & Startups Avatar Kit',
     cover: 'tech.png',
+    preview: { layout: 'devices', background: '#eee9ff' },
     guide: [
       'Move a task into review',
       'Choose a task on the sprint board and assign a reviewer. Keep the original assignee visible on the task.',
@@ -146,6 +158,7 @@ export const kits = [
   {
     title: 'Creatives & Freelancers Avatar Kit',
     cover: 'creatives.png',
+    preview: { layout: 'devices', background: '#fbe3f0' },
     guide: [
       'Confirm a project deposit',
       'Choose a creative from the network. Carry their name and avatar into the project payment screen.',
@@ -158,6 +171,7 @@ export const kits = [
   {
     title: 'Home Services Avatar Kit',
     cover: 'home-services.png',
+    preview: { layout: 'devices', background: '#dcf2f7' },
     guide: [
       'Book a home visit',
       'Compare two professionals who offer the same service. Choose one and select a date for the visit.',
@@ -170,6 +184,7 @@ export const kits = [
   {
     title: 'Real Estate Avatar Kit',
     cover: 'real-estate.png',
+    preview: { layout: 'devices', background: '#faedda' },
     guide: [
       'Schedule a property viewing',
       'Choose a listing and open its floor plan. Keep the property address and agent visible as you select a viewing time.',
@@ -182,6 +197,7 @@ export const kits = [
   {
     title: 'Travel & Transport Avatar Kit',
     cover: 'travel.png',
+    preview: { layout: 'devices', background: '#dfefff' },
     guide: [
       'Choose a seat at check-in',
       'Pick a flight from the departures board. Carry its route and flight number into the passenger view.',
@@ -200,7 +216,6 @@ export function figmaPage(path: string) {
 }
 
 const filters = ['All', 'Tools', 'Components', 'Figma', 'Templates'];
-const directoryCover = 'team-directory.png';
 export const resourceCovers = new Set([...kits.map(kit => kit.cover), directoryCover, 'mock-users.png', 'people-picker.jpg']);
 
 const description = 'Free tools, components, Figma kits and templates for Navii avatars.';
@@ -226,13 +241,12 @@ a { color:var(--accent); text-underline-offset:4px }
 .skip:not(:focus),.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
 header { text-align:center; padding-top:var(--page-space) }
 h1,h2,p { margin:0 }
-h1 { overflow-wrap:anywhere; font-size:var(--page-title); font-weight:600; letter-spacing:-.045em; line-height:1.06 }
+h1 { overflow-wrap:anywhere; font:var(--page-heading); letter-spacing:var(--page-tracking) }
 p { color:var(--muted); text-wrap:pretty }
-header p { margin:14px auto 24px; font-size:var(--page-intro) }
+header p { margin:var(--page-gap) auto 24px; font-size:var(--page-intro) }
 search { position:relative; max-width:450px; margin:auto }
-search svg { position:absolute; top:15px; left:18px; color:var(--muted); pointer-events:none }
-input { font:inherit; background:white; color:inherit; width:100%; border:1px solid var(--line-2); border-radius:32px; padding:11px 18px 11px 48px }
-input::placeholder { color:var(--muted-2) }
+search .site-field { padding-left:46px }
+search svg { position:absolute; top:14px; left:14px; color:var(--muted); pointer-events:none }
 main :focus-visible { outline:3px solid var(--accent); outline-offset:4px }
 .filters:not([hidden]) { display:flex; justify-content:safe center; gap:6px; overflow-x:auto; scrollbar-width:none; mask-image:linear-gradient(to right,transparent,#000 15px,#000 calc(100% - 15px),transparent); padding:8px var(--gutter); margin:18px calc(-1 * var(--gutter)) 0 }
 .filters a { display:flex; align-items:center; gap:6px; min-height:var(--group-height); padding:0 calc((var(--group-height) - 20px) / 2) 0 11px; font-size:13px; font-weight:500; text-decoration:none; color:var(--muted); border-radius:24px }
@@ -246,27 +260,22 @@ main :focus-visible { outline:3px solid var(--accent); outline-offset:4px }
 .kit img { width:100%; height:auto; border-radius:18px }
 .sample { container-type:inline-size; display:grid; grid-template-columns:repeat(4,1fr); align-content:center; gap:3%; padding:0 5%; aspect-ratio:16/9; background:#d6f5e9; border-radius:18px }
 .picker-cover { container-type:inline-size; aspect-ratio:16/9; display:grid; place-items:center; background:var(--preview); border-radius:18px }
-.picker-list { width:76%; background:white; color:#211e29; border-radius:4cqw; padding:2cqw; box-shadow:0 2cqw 4cqw #33188010; font-size:4cqw; font-weight:500 }
+.picker-list { width:76%; background:white; color:#211e29; border-radius:4cqw; padding:2cqw; box-shadow:0 2cqw 4cqw #33188010; font-size:15px; font-weight:500; letter-spacing:-.02em }
 .picker-list div { display:flex; align-items:center; gap:3cqw; padding:1.5cqw 2cqw; border-radius:2.5cqw }
 .picker-list div:first-child { background:#f1edff }
 .picker-list div:first-child::after { content:'✓'; margin-left:auto; color:#683be1 }
 .kit .picker-list img { width:10cqw; border-radius:50% }
 .sample img { background:#fffefb; border-radius:5cqw }
-.kit h2 { margin:18px 0 7px; font-size:20px; font-weight:500; letter-spacing:-.035em; line-height:1.3 }
-.kit span { margin-top:auto; padding-bottom:9px; color:var(--accent); font-weight:600 }
-.kit:is(:hover,:focus-visible) span { text-decoration:underline }
-.template { position:relative }
-.template img { aspect-ratio:16/9; object-fit:contain; background:white; border:1px solid var(--line) }
-.template-links { display:flex; flex-wrap:wrap; gap:0 22px; margin-top:auto }
-.template-links a { display:inline-flex; align-items:center; gap:4px; min-height:44px; font-weight:600; text-decoration:none }
-.template-links a:first-child::after { content:""; position:absolute; inset:0; border-radius:18px }
-.template-links a:last-child { position:relative }
-.template-links a:is(:hover,:focus-visible) { text-decoration:underline }
+.kit h2 { margin:14px 0 0; font:var(--card-label); letter-spacing:-.02em }
+a.kit:is(:hover,:focus-visible) h2 { color:var(--accent-2); text-decoration:underline; text-underline-offset:4px }
+.kit[data-resource="team-directory"] img { aspect-ratio:16/9; object-fit:contain; background:white; border:1px solid var(--line) }
 #empty { text-align:center; padding:26px 0 }
 #empty button { font:inherit; color:var(--accent); background:none; border:0; min-height:44px; cursor:pointer; text-decoration:underline }
 .credit { margin-top:42px; padding-top:22px; border-top:1px solid var(--line); font-size:15px }
 @media(max-width:940px) { .kits { grid-template-columns:repeat(2,minmax(0,1fr)) } }
-@media(max-width:640px) { .kits { grid-template-columns:1fr; margin-top:18px } }
+@media(max-width:640px) {
+  .kits { grid-template-columns:1fr; row-gap:28px; margin-top:18px }
+}
 </style>
 </head>
 <body id="top">
@@ -278,7 +287,7 @@ ${siteNav()}
     <p>${description}</p>
     <search hidden>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-      <input type="search" aria-label="Search resources" placeholder="Search resources">
+      <input class="site-field" type="search" aria-label="Search resources" placeholder="Search resources">
     </search>
     <nav class="filters" aria-label="Resource categories" hidden>
       ${filters.map(label => {
@@ -293,7 +302,6 @@ ${siteNav()}
       <div class="sample" aria-hidden="true">${['pilot','developer','doctor','chef','designer','teacher','photographer','student'].map(job =>
         `<img width="128" height="128" alt="" src="/avatar/sample-${job}?job=${job}&amp;size=128&amp;fit=mascot">`).join('')}</div>
       <h2>Mock User Generator</h2>
-      <span>Open generator <b aria-hidden="true">→</b></span>
     </a>
     <a class="kit" href="/components/people-picker" data-resource="people-picker" data-types="components" data-keywords="react component combobox multi-select dropdown assignee mentions permissions roles team shadcn code Search and select teammates in five examples, then copy the React component.">
       <div class="picker-cover" aria-hidden="true"><div class="picker-list">
@@ -301,21 +309,15 @@ ${siteNav()}
           `<div><img width="128" height="128" alt="" src="/avatar/sample-${job}?job=${job}&amp;size=128&amp;fit=mascot">${name}</div>`).join('')}
       </div></div>
       <h2>People Picker</h2>
-      <span>Try picker <b aria-hidden="true">→</b></span>
     </a>
     ${kits.map(kit => `<a class="kit" href="${kitPath(kit)}" data-resource="${kit.cover.slice(0, -4)}" data-types="figma${'category' in kit ? ' ' + kit.category : ''}" data-keywords="figma ${kit.keywords} svg editable kits ${kit.example} ${kitLayouts(kit)}">
       <img src="/resources/${kitCover(kit)}" alt="" width="1920" height="1080">
       <h2>${kit.title}</h2>
-      <span>View details <b aria-hidden="true">→</b></span>
     </a>`).join('')}
-    <article class="kit template" data-types="templates" data-keywords="nextjs starter vercel supabase react source code fern studio profiles employees staff Build a searchable Next.js directory with team filters, profile photos and fallback avatars.">
+    <a class="kit" href="${directoryPath}" data-resource="team-directory" data-types="templates" data-keywords="github live demo nextjs starter vercel supabase react source code fern studio profiles employees staff Build a searchable Next.js directory with team filters, profile photos and fallback avatars.">
       <img src="/resources/${directoryCover}" alt="" width="1440" height="920">
       <h2>Team Directory Template</h2>
-      <div class="template-links">
-        <a href="https://navii-team-directory.vercel.app/" data-resource="directory-demo">Live demo <b aria-hidden="true">↗</b></a>
-        <a href="https://github.com/uxderrick/navii-team-directory" data-resource="directory-source">View on GitHub <b aria-hidden="true">↗</b></a>
-      </div>
-    </article>
+    </a>
   </section>
   <div id="empty" hidden><p>No matching resources.</p><button type="button">Clear search</button></div>
   <p class="credit">Figma kits by <a href="https://www.figma.com/@uxderrick">Derrick Tsorme</a> under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Credit the creator and link to the kit and license. Note any changes. Avatar kit UI inspired by <a href="https://www.boardui.com/">BoardUI</a>.</p>

@@ -174,28 +174,22 @@
     width: min(100%, 398px);
   }
   .name {
-    height: 64px;
-    border: 2px solid;
+    height: 48px;
     display: flex;
-    padding: 6px;
-    border-radius: 40px;
-    background: white;
+    padding: 1px;
   }
   .name input {
     background: transparent;
     border: 0;
     outline: 0;
-    padding: 0 0 0 17px;
-    font-size: 19px;
-    font-weight: 670;
+    padding: 0 0 0 13px;
     min-width: 0;
     flex: 1;
   }
-  .name:focus-within {
-    border-color: var(--purple);
-  }
   .name button {
-    font-size: 15px;
+    height: 44px;
+    border-radius: 10px;
+    font-size: 14px;
   }
   .actions {
     display: grid;
@@ -209,10 +203,8 @@
   }
   #customize h1 {
     margin: 0 0 10px;
-    font-size: clamp(30px, 8cqi, 40px);
-    line-height: 1.125;
-    letter-spacing: -.045em;
-    font-weight: 600;
+    font: var(--page-heading);
+    letter-spacing: var(--page-tracking);
   }
   .tabs {
     flex-wrap: wrap;
@@ -580,15 +572,7 @@
     grid-template-columns: repeat(5, 1fr);
     row-gap: 20px;
   }
-  .search {
-    border: 1.5px solid;
-    width: 100%;
-    height: 48px;
-    border-radius: 50px;
-    padding: 0 20px;
-    background: white;
-    margin: 0 0 22px;
-  }
+  .search { width:100%; margin:0 0 22px }
   @media (max-width: 920px) {
     main {
       gap: 4%;
@@ -652,20 +636,8 @@
       height: 35px;
       width: 35px;
     }
-    .name {
-      height: 54px;
-      padding: 4px;
-      width: 100%;
-    }
-    .name button {
-      height: 42px;
-      font-size: 14px;
-      padding: 0 16px;
-    }
-    .name input {
-      font-size: 17px;
-      padding-left: 12px;
-    }
+    .name { width:100% }
+    .name button { padding:0 16px }
     .actions {
       width: 100%;
       position: fixed;
@@ -690,7 +662,6 @@
     }
     #customize h1 {
       margin: 18px 0 0;
-      font-size: 24px;
     }
     .tabs {
       margin: 0 auto 14px;
@@ -792,15 +763,6 @@
   }
   #jobs a {
     color: var(--purple);
-  }
-  select {
-    font: inherit;
-    color: inherit;
-    border-radius: 24px;
-    padding: 8px 16px;
-    background: white;
-    border: 1px solid var(--line-2);
-    min-height: 44px;
   }
   #implementation {
     margin: 0 auto;
@@ -916,7 +878,7 @@
 .studio #pack-options {
   margin-top:24px;
   label:not(.motion) { display:grid; gap:8px; font-size:18px; font-weight:500 }
-  select { border:2px solid var(--ink); background:white; border-radius:30px; padding:12px 18px; color:inherit; font:inherit; width:100% }
+  select { width:100% }
   .pack-moods { display:grid; grid-template-columns:repeat(3,1fr); gap:6px }
   .pack-moods button { background:var(--soft); height:var(--group-height); font-size:13px }
   .pack-moods [aria-pressed=true] { color:white; background:var(--ink) }

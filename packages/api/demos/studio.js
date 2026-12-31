@@ -204,7 +204,7 @@ function render() {
     q('#Details', '');
     const packs = BUILT_IN_PACKS.map(({id, name}) =>
       `<option value="${id}" ${id === state.pack ? 'selected' : ''}>${name}</option>`).join('');
-    q('#pack-options', `<label>Pack<select>${packs}</select></label>` +
+    q('#pack-options', `<label>Pack<select class="site-field">${packs}</select></label>` +
       group('Expression', '', '<div class="pack-moods">' +
         options('packMood', ['auto', 'happy', 'wink', 'neutral', 'sleepy', 'serious']) + '</div>') +
       outputControls() + '<a href="/packs">Browse packs →</a>');

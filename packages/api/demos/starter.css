@@ -20,8 +20,8 @@
   .options {flex-wrap:wrap;justify-content:center;gap:6px}
   .options button {min-height:var(--group-height);font-size:13px;padding-inline:11px}
   .rename,select,input[type=text] {margin-top:9px}
-  input:not([type=file],[type=checkbox]),select,button {border-radius:99px;min-height:46px;padding:0 17px}
-  input:not([type=file],[type=checkbox]),select {width:100%;min-width:0;border:1.5px solid var(--line-2);background:white;font-size:16px;font-weight:500}
+  button {border-radius:99px;min-height:46px;padding:0 17px}
+  input:not([type=file],[type=checkbox]),select {width:100%;min-width:0}
   button {background:var(--action);color:white;border:none;font-size:15px;font-weight:600}
   button:disabled {opacity:.5;cursor:default}
   button:hover:not(:disabled) {filter:brightness(.94)}
@@ -35,7 +35,7 @@
   .trigger {min-height:0}
   .identity .portrait {box-shadow:0 0 0 5px white;margin-bottom:10px;font-size:54px}
   .portrait img {display:block;height:100%;width:100%;object-fit:cover}
-  .portrait span {height:100%;width:100%;display:grid;place-items:center}
+  .portrait span {font-weight:500;height:100%;width:100%;display:grid;place-items:center}
   small {color:var(--muted)}
 }
 .account-popup {background:white;padding:6px;border-radius:18px;border:1px solid var(--line);box-shadow:0 6px 22px #211e291a}

@@ -12,12 +12,13 @@ function escape(value: string) {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 }
 
-export function pageMeta(path: string, title: string, summary: string, cover?: string, alt = 'Navii mascot avatars', socialImage?: string) {
+export function pageMeta(path: string, title: string, summary: string, cover?: string | { file: string; width: number; height: number }, alt = 'Navii mascot avatars', socialImage?: string) {
   const url = escape(site + path);
   const card = galleryCards.get(path);
   const preview = siteCards.get(path.slice(1));
   const file = card?.file ?? (preview ? path.slice(1) + '.png' : null);
-  const image = escape(site + (socialImage ?? (cover ? '/resources/' + cover : file ? '/og/' + file : '/og.png')));
+  const artwork = typeof cover === 'string' ? { file: cover, width: 1920, height: 1080 } : cover;
+  const image = escape(site + (socialImage ?? (artwork ? '/resources/' + artwork.file : file ? '/og/' + file : '/og.png')));
   const imageAlt = escape(card?.alt ?? (preview ? 'Navii mascots for ' + preview.title : alt));
   const label = escape(title + ' | Navii');
   const description = escape(summary);
@@ -31,8 +32,8 @@ export function pageMeta(path: string, title: string, summary: string, cover?: s
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${image}">
 <meta property="og:image:alt" content="${imageAlt}">
-<meta property="og:image:width" content="${cover ? 1920 : 1200}">
-<meta property="og:image:height" content="${cover ? 1080 : 630}">
+<meta property="og:image:width" content="${artwork?.width ?? 1200}">
+<meta property="og:image:height" content="${artwork?.height ?? 630}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${label}">
 <meta name="twitter:description" content="${description}">

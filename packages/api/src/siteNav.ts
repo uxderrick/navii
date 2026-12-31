@@ -27,7 +27,7 @@ export function siteNav(docs = false, { ui = false } = {}): string {
       </svg>
     </button>
     <div id="nav-menu" popover>${links(true)}</div>
-    ${docs ? '<select id="doc-page" aria-label="Documentation page"></select>' : ''}
+    ${docs ? '<select id="doc-page" aria-label="Documentation page" class="site-field"></select>' : ''}
   </nav>`;
 }
 
@@ -41,13 +41,13 @@ nav.top {
   padding: 12px 24px; background: var(--bg);
   box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax);
 }
-nav.top a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--ink); font-size: 14px; font-weight: 550; }
+nav.top a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--ink); font-size: 14px; font-weight: 500; }
 nav.top a:hover { color: var(--accent); }
 nav.top .brand { margin-right: auto; gap: 7px; font-size: 23px; font-weight: 750; letter-spacing: -.05em; }
 nav.top .brand img { border-radius: 50%; }
 .nav-links { display: flex; gap: 26px; }
 .menu-toggle, #nav-menu, #explore-menu { display: none; }
-nav.top .explore-toggle { anchor-name: --explore; display:inline-flex; align-items:center; gap:5px; background:none; padding:0; border:0; font:550 14px system-ui; cursor:pointer; color:var(--ink) }
+nav.top .explore-toggle { anchor-name: --explore; display:inline-flex; align-items:center; gap:5px; background:none; padding:0; border:0; font:500 14px Inter,system-ui,sans-serif; cursor:pointer; color:var(--ink) }
 nav.top .explore-toggle:hover { color:var(--accent) }
 #nav-menu, #explore-menu { max-height:calc(100dvh - 90px); overflow:auto }
 @media (min-width:821px) {
@@ -72,11 +72,14 @@ nav.top .explore-toggle:hover { color:var(--accent) }
 }`;
 
 export const backLinkStyles = `
-a.ui-action {
-  display: inline-flex; align-items: center; gap: 7px; box-sizing: border-box;
-  padding: 0 16px 0 12px; min-height: 44px; border-radius: 24px;
-  border: 1px solid var(--line-2); background: white; color: var(--ink);
-  font-size: 15px; font-weight: 500; text-decoration: none;
+.trail { margin:clamp(8px,1.5vw,20px) 0 12px }
+@media(max-width:680px) { .trail { margin-bottom:8px } }
+a.ui-action[data-back] {
+  font: 500 15px/1.4 Inter, system-ui, sans-serif;
+  display: inline-flex; align-items: center; gap: 7px; min-height: 44px;
+  color: var(--ink);
+  text-decoration: underline; text-decoration-color: #211e2933; text-underline-offset: 4px;
 }
-a.ui-action:hover { color: var(--accent-2); background: #f5f2fd; text-decoration: none; }
-a.ui-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }`;
+html.harbour-dark a.ui-action[data-back] { text-decoration-color: var(--line-2); }
+a.ui-action[data-back]:is(:hover, :focus-visible) { color: var(--accent-2); text-decoration-color: currentColor; }
+a.ui-action[data-back]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }`;

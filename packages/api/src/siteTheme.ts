@@ -1,3 +1,5 @@
+import { siteFields } from './siteFields.js';
+
 export const siteTheme = `:root {
   color-scheme: light;
   --bg: #fffefb;
@@ -17,12 +19,24 @@ export const siteTheme = `:root {
   --radius: 14px;
   --segment-height: 32px;
   --group-height: 34px;
-  --page-title: clamp(32px, 5vw, 48px);
-  --page-intro: clamp(15px, 1.45vw, 18px);
-  --page-space: clamp(28px, 4vw, 56px);
+  --page-title: 26px;
+  --page-tracking: -.04em;
+  --page-heading: 500 var(--page-title)/1.12 Inter, system-ui, sans-serif;
+  --card-label: 500 15px/1.3 Inter, system-ui, sans-serif;
+  --card-detail: 400 13px/1.5 Inter, system-ui, sans-serif;
+  --page-intro: 15px;
+  --page-gap: 8px;
+  --page-space: clamp(32px, 3vw, 44px);
   --selected: #f0ecff;
   --preview: #f5f5f6 radial-gradient(#28213b14 .8px, transparent .9px) center / 14px 14px;
 }
+@media (max-width: 820px) {
+  :root { --page-tracking: -.045em; --page-gap: 10px; --page-space: 28px; }
+}
+@media (max-width: 680px) {
+  :root { --page-title: 24px; --page-space: 22px; }
+}
 @media (pointer: coarse) {
   :root { --segment-height: 44px; --group-height: 44px; }
-}`;
+}
+${siteFields}`;

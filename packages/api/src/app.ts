@@ -22,6 +22,7 @@ import * as ui from './uiIndex.js';
 import { uiHtml } from './ui.js';
 import { peoplePickerHtml } from './peoplePicker.js';
 import { mockUsersHtml } from './mockUsers.js';
+import { directoryPath, teamDirectoryHtml } from './teamDirectory.js';
 import { resourcesHtml, resourceCovers, figmaPaths, figmaPage } from './resources.js';
 import { landingHtml } from './landing.js';
 import { builderHtml, parseBuildQuery, parseProfessionParts, parseMood, buildSpecToSvg } from './builder.js';
@@ -248,6 +249,7 @@ export function createApp(options: AppOptions = {}) {
     app.get('/' + path, c => c.html(galleryHtml(path)));
   }
   app.get('/resources', c => c.html(resourcesHtml()));
+  app.get(directoryPath, c => c.html(teamDirectoryHtml()));
   app.get('/resources/figma/:slug', c => {
     const html = figmaPage(c.req.path);
     return html ? c.html(html) : c.text('Not found', 404);
@@ -614,6 +616,7 @@ export function createApp(options: AppOptions = {}) {
     '/integrations',
     '/resources',
     ...figmaPaths,
+    directoryPath,
     '/tools/mock-users',
     ...ui.paths,
     '/components/people-picker',
@@ -985,7 +988,7 @@ function thanksHtml(checkoutId: string, customerSessionToken: string): string {
   ${siteTheme}
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
   .card { max-width: 600px; margin: 48px auto; padding-inline: var(--gutter); text-align: center; }
-  h1 { font-size: var(--page-title); font-weight: 600; line-height: 1.1; margin: 12px 0; letter-spacing: -.045em; }
+  h1 { font: var(--page-heading); letter-spacing: var(--page-tracking); margin: 12px 0 var(--page-gap); }
   .sub, .checkout-id { color: var(--muted); }
   .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 28px; }
   .btn { padding: 12px 20px; border-radius: 999px; font-weight: 600; text-decoration: none; }
@@ -1059,8 +1062,8 @@ function galleryStyles(size: number): string {
     body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 system-ui, sans-serif; }
     .shell { max-width: 1192px; margin: auto; padding: 36px var(--gutter); }
     .shell > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 24px; }
-    h1 { margin: 0; font-size: var(--page-title); font-weight: 600; line-height: 1.1; letter-spacing: -.045em; }
-    .meta { margin: 10px 0 0; color: var(--muted); font-size: 16px; max-width: 58ch; }
+    h1 { margin: 0; font: var(--page-heading); letter-spacing: var(--page-tracking); }
+    .meta { margin: var(--page-gap) 0 0; color: var(--muted); font-size: var(--page-intro); max-width: 58ch; }
     .controls, .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
     .controls a { display: flex; align-items: center; justify-content: center; padding: 0 10px; min-height: var(--group-height); font-size: 13px;
       border-radius: 999px; border: 1px solid var(--line-2); font-weight: 600; color: var(--ink); text-decoration: none; }

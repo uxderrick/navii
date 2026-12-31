@@ -227,9 +227,9 @@ ${siteFooterStyles}
 .skip-link:focus { transform: translateY(0); outline: none; }
 
 .content { min-height: 60vh; }
-.content .page-head { margin-bottom: 36px; }
-.content .page-head h1 { font-size: var(--page-title); font-weight: 600; line-height: 1.12; letter-spacing: -.045em; margin: 0 0 12px; }
-.content .page-head .lede { color: var(--muted); font-size: 16px; margin: 0; }
+.content .page-head { margin-bottom: 28px; }
+.content .page-head h1 { font: var(--page-heading); letter-spacing: var(--page-tracking); margin: 0 0 var(--page-gap); }
+.content .page-head .lede { color: var(--muted); font-size: var(--page-intro); line-height: 1.5; margin: 0; }
 .content section { margin-bottom: 32px; }
 .content section h2 { font-size: 20px; font-weight: 500; letter-spacing: -.035em; margin: 0 0 12px; }
 .content section h3 { font-size: 15px; margin: 20px 0 8px; color: var(--muted); font-weight: 600; }

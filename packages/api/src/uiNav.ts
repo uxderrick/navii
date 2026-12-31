@@ -12,11 +12,11 @@ function iconSvg(icon:keyof typeof paths) {
 }
 
 export function navAction(icon:keyof typeof paths, href:string, label:string) {
-  return `<a class="ui-action" href="${href}">${iconSvg(icon)}${label}</a>`;
+  return `<a class="ui-action" href="${href}"${icon === 'back' ? ' data-back' : ''}>${iconSvg(icon)}${label}</a>`;
 }
 
-export function uiNav() {
-  return `<nav class="ui-doclinks" aria-label="Navii UI">${navAction('back','/ui','Navii UI')}</nav>`;
+export function backNav(href: string, parent: string) {
+  return `<div class="trail">${navAction('back', href, parent)}</div>`;
 }
 
 export function browseCards() {
