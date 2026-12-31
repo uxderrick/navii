@@ -188,7 +188,7 @@ function renderGroup(g: ReleaseGroup): string {
   </div>`;
 }
 
-function renderRelease(r: Release, opts: { permalink: boolean }): string {
+function renderRelease(r: Release): string {
   const groupsHtml = r.groups.map(renderGroup).join('');
   const versionHref = `/blog/v${r.version}`;
   const ghHref = `https://github.com/uxderrick/navii/releases/tag/v${r.version}`;
@@ -205,7 +205,6 @@ function renderRelease(r: Release, opts: { permalink: boolean }): string {
           <span class="bl-date">${formatDate(r.date)}</span>
           ${yankedBadge}
         </div>
-        ${opts.permalink ? '' : `<a class="bl-permalink" href="${versionHref}" aria-label="Permalink">#</a>`}
       </header>
       <h2 class="bl-headline">${renderInline(r.headline)}</h2>
       <div class="bl-body">
@@ -381,18 +380,6 @@ header.bl-header p {
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
-.bl-permalink {
-  color: var(--muted-2);
-  font-family: ui-monospace, monospace;
-  font-size: 14px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  opacity: 0;
-  transition: opacity 0.12s, color 0.12s;
-}
-.bl-entry:is(:hover,:focus-within) .bl-permalink { opacity: 1; }
-.bl-permalink:hover { color: var(--accent); }
-
 .bl-headline {
   margin: 6px 0 18px;
   font-size: 20px;
@@ -476,7 +463,7 @@ ${siteFooter}
 export function blogIndexHtml(): string {
   const releases = parseChangelog(readChangelog()).filter((r) => isMinor(r.version));
   const items = releases.length
-    ? releases.map((r) => renderRelease(r, { permalink: false })).join('')
+    ? releases.map(renderRelease).join('')
     : '<div class="bl-empty">No releases yet. Check back soon.</div>';
 
   const content = `
@@ -511,7 +498,7 @@ export function blogReleaseHtml(version: string): { ok: true; html: string } | {
   </header>
 
   <section class="bl-list">
-    ${renderRelease(r, { permalink: true })}
+    ${renderRelease(r)}
   </section>
 
   `;

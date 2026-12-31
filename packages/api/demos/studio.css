@@ -202,7 +202,7 @@
     aspect-ratio: 1;
   }
   #customize h1 {
-    margin: 0 0 10px;
+    margin: 0 0 16px;
     font: var(--page-heading);
     letter-spacing: var(--page-tracking);
   }
@@ -584,9 +584,6 @@
     .entry label {
       font-size: 11px;
     }
-    .swatches {
-      gap: 10px;
-    }
     .actions > * {
       padding-inline: 15px;
     }
@@ -636,7 +633,7 @@
       height: 35px;
       width: 35px;
     }
-    .name { width:100% }
+    .name { width:100%; margin-bottom: 22px; }
     .name button { padding:0 16px }
     .actions {
       width: 100%;
@@ -655,16 +652,18 @@
       min-width: 0;
       white-space: normal;
       overflow-wrap: anywhere;
-      min-height: 46px;
+      height: auto;
+      min-height: 48px;
+      padding-block: 5px;
     }
     .actions .icon {
       width: 46px;
     }
     #customize h1 {
-      margin: 18px 0 0;
+      margin-top: 16px;
     }
     .tabs {
-      margin: 0 auto 14px;
+      margin: 0 auto 16px;
       gap: 0;
       justify-content: space-between;
     }
@@ -695,10 +694,6 @@
     .shapes .thumb {
       border-radius: 12px;
     }
-    .swatches {
-      gap: 9px;
-      grid-template-columns: repeat(9, 1fr);
-    }
     .actions:empty {
       height: auto;
       min-height: var(--action-height);
@@ -723,9 +718,6 @@
     dialog .thumbs {
       grid-template-columns: repeat(3, 1fr);
     }
-    dialog .swatches {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-    }
   }
   @media (max-width: 365px) {
     .actions {
@@ -745,10 +737,24 @@
     .name button {
       padding-inline: 12px;
     }
-    .thumbs,
-    .swatches {
+    .thumbs {
       gap: 6px;
     }
+  }
+  @media (pointer: coarse), (max-width: 920px) {
+    .swatches {
+      grid-template-columns: repeat(auto-fit, 44px);
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0;
+    }
+    #choices .swatches { grid-template-columns: repeat(5, 44px); }
+    .swatch {
+      border: 5px solid transparent;
+      background-clip: padding-box;
+      box-shadow: inset 0 0 0 1px #0000000a;
+    }
+    .swatch.selected { outline-offset: -2px; }
   }
   #jobs {
     display: flex;
@@ -915,21 +921,6 @@
       background: var(--soft);
       color: var(--purple);
     }
-  }
-  #notice:not(:empty) {
-    position: fixed;
-    z-index: 8;
-    inset: auto auto calc(var(--action-height, 0px) + 14px) 50%;
-    transform: translateX(-50%);
-    width: max-content;
-    max-width: 90vw;
-    height: auto;
-    clip-path: none;
-    pointer-events: none;
-    border-radius: 24px;
-    background: var(--ink);
-    color: var(--bg);
-    padding: 10px 16px;
   }
   @media (max-width: 400px), (min-width: 741px) and (max-width: 980px) {
     .actions .ink svg { display: none; }

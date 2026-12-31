@@ -236,7 +236,7 @@ ${siteNavStyles}
 ${siteFooterStyles}
 * { box-sizing:border-box }
 body { margin:0; font:16px/1.55 Inter,system-ui,sans-serif; color:var(--ink); background:var(--bg) }
-main { max-width:1192px; margin:auto; padding:0 var(--gutter) }
+main { min-height:calc(100dvh - 68px); max-width:1192px; margin:auto; padding:0 var(--gutter) }
 a { color:var(--accent); text-underline-offset:4px }
 .skip:not(:focus),.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
 header { text-align:center; padding-top:var(--page-space) }
@@ -245,12 +245,12 @@ h1 { overflow-wrap:anywhere; font:var(--page-heading); letter-spacing:var(--page
 p { color:var(--muted); text-wrap:pretty }
 header p { margin:var(--page-gap) auto 24px; font-size:var(--page-intro) }
 search { position:relative; max-width:450px; margin:auto }
-search .site-field { padding-left:46px }
+search .site-field { padding-left:46px; background-color:var(--bg) }
 search svg { position:absolute; top:14px; left:14px; color:var(--muted); pointer-events:none }
 main :focus-visible { outline:3px solid var(--accent); outline-offset:4px }
-.filters:not([hidden]) { display:flex; justify-content:safe center; gap:6px; overflow-x:auto; scrollbar-width:none; mask-image:linear-gradient(to right,transparent,#000 15px,#000 calc(100% - 15px),transparent); padding:8px var(--gutter); margin:18px calc(-1 * var(--gutter)) 0 }
+.filters:not([hidden]) { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding-block:8px; margin:18px auto 0 }
 .filters a { display:flex; align-items:center; gap:6px; min-height:var(--group-height); padding:0 calc((var(--group-height) - 20px) / 2) 0 11px; font-size:13px; font-weight:500; text-decoration:none; color:var(--muted); border-radius:24px }
-.filters span { text-align:center; line-height:18px; font-size:12px; font-variant-numeric:tabular-nums; min-width:21px; padding:1px 6px; border-radius:12px; background:var(--bg-3); color:var(--muted) }
+.filters span { text-align:center; line-height:1.5; font-size:12px; font-variant-numeric:tabular-nums; min-width:21px; padding:1px 6px; border-radius:12px; background:var(--bg-3); color:var(--muted) }
 .filters a:hover { background:var(--bg-2); color:var(--ink) }
 .filters a[aria-current] { color:var(--accent-2); background:var(--selected) }
 .filters a[aria-current] span { color:var(--accent-2); background:var(--bg) }
@@ -273,6 +273,10 @@ a.kit:is(:hover,:focus-visible) h2 { color:var(--accent-2); text-decoration:unde
 #empty button { font:inherit; color:var(--accent); background:none; border:0; min-height:44px; cursor:pointer; text-decoration:underline }
 .credit { margin-top:42px; padding-top:22px; border-top:1px solid var(--line); font-size:15px }
 @media(max-width:940px) { .kits { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media(max-width:600px) {
+  .filters:not([hidden]) { max-width:300px; column-gap:2px }
+  .filters a { min-height:44px; padding-inline:8px; gap:4px }
+}
 @media(max-width:640px) {
   .kits { grid-template-columns:1fr; row-gap:28px; margin-top:18px }
 }
@@ -357,34 +361,25 @@ ${resourceAnalytics}
     empty.hidden = count > 0;
     statusText.textContent = count === 1 ? '1 resource' : count + ' resources';
   }
-  function showCategory() {
-    filterResources();
-    const active = filters.querySelector('[aria-current]');
-    const left = active.offsetLeft - filters.offsetLeft;
-    const right = left + active.offsetWidth;
-    if (left < filters.scrollLeft + 16) filters.scrollLeft = left - 16;
-    else if (right > filters.scrollLeft + filters.clientWidth - 16) filters.scrollLeft = right - filters.clientWidth + 16;
-  }
   for (const link of links) {
     link.addEventListener('click', event => {
       if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       if (link.hasAttribute('aria-current')) return;
       history.pushState(null, '', link.href);
-      showCategory();
+      filterResources();
     });
   }
   search.hidden = filters.hidden = false;
-  showCategory();
-  window.addEventListener('popstate', showCategory);
-  window.addEventListener('resize', showCategory);
+  filterResources();
+  window.addEventListener('popstate', filterResources);
   input.addEventListener('input', filterResources);
   empty.querySelector('button').addEventListener('click', () => {
     input.value = '';
     filterResources();
     input.focus();
   });
-  window.addEventListener('pageshow', showCategory);
+  window.addEventListener('pageshow', filterResources);
 </script>
 </body></html>`;
 }

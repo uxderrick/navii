@@ -1,3 +1,4 @@
+import { mountToast } from '../src/toast.js';
 import { createRng, type Profession } from '@usenavii/core';
 import { professionPicker } from './professionPicker.js';
 import { serialize, shuffleSeed, users } from './mockData.js';
@@ -9,7 +10,7 @@ let roles: readonly Profession[] | undefined;
 const table = byId<HTMLTableElement>('data');
 const body = byId<HTMLTableSectionElement>('people');
 const code = byId<HTMLPreElement>('code');
-const status = byId<HTMLElement>('status');
+const notify = mountToast();
 const selectors = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-format]'));
 // Seed the demo's local generator once. Its draws are only for fictional profiles.
 const rng = createRng(crypto.getRandomValues(new Uint32Array(4)).join('-'));
@@ -50,7 +51,7 @@ function render() {
   gallery.hidden = !showGallery;
   table.hidden = !showTable;
   code.hidden = showTable || showGallery;
-  status.textContent = '';
+  notify('');
   const output = exportFormat();
   byId('copy').textContent = 'Copy ' + (output === 'react' ? 'React' : output.toUpperCase());
   byId('download').textContent = 'Download ' + (output === 'react' ? 'JSX' : output.toUpperCase());
@@ -94,7 +95,7 @@ function refresh() {
   byId('plus').disabled = valid && count.valueAsNumber >= 100;
   for (const id of ['copy', 'download', 'shuffle']) byId(id).disabled = !valid;
   byId<HTMLElement>('error').hidden = valid;
-  if (!valid) { status.textContent = ''; return; }
+  if (!valid) { notify(''); return; }
   rows = users(seed, count.valueAsNumber, roles);
   render();
 }
@@ -103,16 +104,20 @@ for (const button of selectors) button.onclick = () => { format = button.dataset
 count.oninput = refresh;
 byId('minus').onclick = () => { count.stepDown(); refresh(); };
 byId('plus').onclick = () => { count.stepUp(); refresh(); };
-byId('shuffle').onclick = () => { seed = shuffleSeed(seed, draw); refresh(); status.textContent = 'Generated ' + rows.length + ' new users'; };
+byId('shuffle').onclick = () => {
+  seed = shuffleSeed(seed, draw);
+  refresh();
+  notify('Generated ' + rows.length + ' new users');
+};
 byId('copy').onclick = async () => {
   const data = serialize(rows, format);
   const output = exportFormat();
   try {
     await navigator.clipboard.writeText(data);
     document.dispatchEvent(new CustomEvent('navii:mock_copy', { detail: output }));
-    if (data === serialize(rows, format)) status.textContent = 'Copied ' + rows.length + ' users';
+    if (data === serialize(rows, format)) notify('Copied ' + rows.length + ' users');
   } catch {
-    status.textContent = 'Clipboard unavailable. Use Download.';
+    notify('Clipboard unavailable. Use Download.', 5000);
   }
 };
 byId('download').onclick = () => {

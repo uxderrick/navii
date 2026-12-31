@@ -1,3 +1,4 @@
+import { toastRegion, toastStyles } from './toast.js';
 import { pageMeta } from './pageMeta.js';
 import { resourceAnalytics } from './resourceAnalytics.js';
 import { codeStyles, copyButton, copyScript, highlightScript } from './codeBlock.js';
@@ -125,6 +126,7 @@ ${codeStyles}
   /* nav */
   ${siteNavStyles}
 ${siteFooterStyles}
+${toastStyles}
 </style>
 <link rel="stylesheet" href="/playgrounds/studio.css">
 </head>
@@ -177,7 +179,7 @@ ${siteNav()}
   </div>
   <div id="body"></div>
 </dialog>
-<span class="sr" id="notice" role="status"></span>
+${toastRegion}
 </div>
 ${siteFooter}
 ${resourceAnalytics}

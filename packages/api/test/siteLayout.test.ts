@@ -29,3 +29,18 @@ it('links directly to the parent without repeating the page heading', async () =
     expect(html.match(/<a [^>]* data-back/g), path).toHaveLength(1);
   }
 });
+
+it('gives each blog entry one version link to its release', async () => {
+  const html = await (await app.request('/blog')).text();
+  const releases = [...html.matchAll(/<article class="bl-entry" id="(v[^"]+)">([\s\S]*?)<\/article>/g)];
+  expect(releases.length).toBeGreaterThan(0);
+  for (const [, version, entry] of releases) {
+    expect(entry?.match(/href="\/blog\/v[^"]+"/g)).toEqual([`href="/blog/${version}"`]);
+    expect(entry).toContain(`href="/blog/${version}">${version}</a>`);
+  }
+});
+
+it('groups the Packs title and introduction in the standard Docs heading', async () => {
+  const html = await (await app.request('/docs/packs')).text();
+  expect(html).toMatch(/<header class="page-head">\s*<h1>Packs<\/h1>\s*<p class="lede">/);
+});

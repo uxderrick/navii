@@ -1,3 +1,4 @@
+import { mountToast } from '../src/toast.js';
 import { avatar } from './studioAvatar.js';
 
 export function embed(base, path) {
@@ -59,6 +60,7 @@ const labels = { url: 'Copy link', figma: 'Copy to Figma', svg: 'Copy SVG', png:
 const messages = { url: 'Link copied', figma: 'Copied · Paste in Figma', svg: 'SVG copied', png: 'PNG copied', html: 'HTML copied' };
 
 export function mountCopy(actions, getState, fallback) {
+  const notify = mountToast();
   const panel = document.createElement('div');
   panel.id = 'copy-options';
   panel.setAttribute('role', 'group');
@@ -84,7 +86,7 @@ export function mountCopy(actions, getState, fallback) {
   };
   panel.addEventListener('toggle', () => {
     if (!panel.matches(':popover-open')) return;
-    notice.textContent = '';
+    notify('');
     position();
     panel.firstElementChild.focus({ preventScroll: true });
   });
@@ -102,13 +104,6 @@ export function mountCopy(actions, getState, fallback) {
     if (event.relatedTarget && !panel.contains(event.relatedTarget) && event.relatedTarget !== trigger())
       panel.hidePopover();
   };
-  const notice = document.querySelector('#notice');
-  let timer;
-  function notify(message) {
-    clearTimeout(timer);
-    notice.textContent = message;
-    timer = setTimeout(() => (notice.textContent = ''), 2400);
-  }
   panel.onclick = async (event) => {
     const format = event.target.closest('button[data-format]')?.dataset.format;
     if (!format) return;
