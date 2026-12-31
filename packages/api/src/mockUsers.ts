@@ -12,7 +12,7 @@ export function mockUsersHtml() {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 ${pageMeta('/tools/mock-users', 'Free Mock User Generator with Avatars',
   'Generate 5 to 100 fictional users with names, emails, professions and matching avatars. Copy or download JSON, CSV or React examples for your prototype.',
-  'mock-users.png', 'Mock User Generator with sample user names, professions and avatars')}
+  undefined, 'Mock User Generator with five Navii avatars', '/og/mock-users.png')}
 <link rel="icon" href="/favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
 <style>

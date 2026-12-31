@@ -24,6 +24,7 @@ it('serves crawlable HTML with consistent metadata across the public sitemap', a
     expect(head.match(/rel="canonical" href="[^"]+"/g), path).toEqual(['rel="canonical" href="' + url + '"']);
     const preview = head.match(/property="og:image" content="(https:[^"]+)"/)?.[1];
     expect(preview, path).toBeTruthy();
+    if (!guides.includes(url)) expect(preview, path).toMatch(/\.png\?v=4$/);
     expect(head, path).toContain(`name="twitter:image" content="${preview}"`);
     const alt = head.match(/property="og:image:alt" content="([^"]+)"/)?.[1];
     expect(alt, path).toBeTruthy();
@@ -58,7 +59,7 @@ it('shares distinct 1200×630 cards for the galleries and their guides', async (
     ['/docs/packs', 'packs-guide'], ['/docs/professions', 'professions-guide'],
   ] as const) {
     const head = (await (await app.request(path)).text()).split('</head>')[0]!;
-    const url = site + '/og/' + file + '.png';
+    const url = site + '/og/' + file + '.png?v=4';
     expect(head).toContain(`property="og:image" content="${url}"`);
     expect(head).toContain(`name="twitter:image" content="${url}"`);
     const alt = head.match(/property="og:image:alt" content="([^"]+)"/)?.[1];
@@ -91,7 +92,27 @@ it('renders real social images and rejects unlisted card names', async () => {
 it('gives unlisted demos cards independent of user parameters', async () => {
   for (const name of ['million', 'gallery', 'accra-packs', 'nairobi-packs', 'lagos-packs', 'command-center-packs']) {
     const html = await (await app.request('/' + name + '?prefix=custom')).text();
-    expect(html).toContain(`property="og:image" content="${site}/og/${name}.png"`);
-    expect(html).toContain(`name="twitter:image" content="${site}/og/${name}.png"`);
+    expect(html).toContain(`property="og:image" content="${site}/og/${name}.png?v=4"`);
+    expect(html).toContain(`name="twitter:image" content="${site}/og/${name}.png?v=4"`);
   }
+});
+
+it('keeps old share links working and uses new cards for the three interactive resources', async () => {
+  for (const [path, slug] of [
+    ['/components/people-picker', 'people-picker'],
+    ['/tools/mock-users', 'mock-users'],
+    ['/resources/templates/team-directory', 'team-directory'],
+  ] as const) {
+    const html = await (await app.request(path)).text();
+    const url = '/og/' + slug + '.png';
+    expect(html).toContain(`property="og:image" content="${site}${url}?v=4"`);
+    const preview = await app.request(url);
+    expect(preview.status).toBe(200);
+    const bytes = new DataView(await preview.arrayBuffer());
+    expect([bytes.getUint32(16), bytes.getUint32(20)]).toEqual([1200, 630]);
+  }
+  const svg = await (await app.request('/og.svg')).text();
+  expect(svg).toContain('class="collection-scene"');
+  expect(svg.match(/<image /g)).toHaveLength(5);
+  expect(svg).toContain('A face for every user.');
 });

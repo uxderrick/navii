@@ -1,5 +1,5 @@
 import { favicon, siteLogo, touchIcon } from './uiLogo.js';
-import { galleryCards, pageMeta } from './pageMeta.js';
+import { pageMeta } from './pageMeta.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
 import { siteTheme } from './siteTheme.js';
 import { siteNav, siteNavStyles } from './siteNav.js';
@@ -240,8 +240,11 @@ export function createApp(options: AppOptions = {}) {
     const file = c.req.param('file');
     const path = ui.cards.get(file);
     if (!path) return c.notFound();
-    const image = await ogPng(file, { title: ui.entries.get(path)?.name ?? ui.uiTitle(path).split(' – ')[0]! },
-      path.startsWith('/ui/templates/') ? 'Navii UI · Pages' : 'Navii UI');
+    const item = ui.entries.get(path);
+    const title = path === '/ui' ? 'Join the Navii.' : item?.name ?? ui.uiTitle(path);
+    const caption = path === '/ui' ? '40 components   /   20 page templates' :
+      item ? (item.group === 'Pages' ? 'Page template' : 'React component') : 'Guide';
+    const image = await ogPng(file, { title }, caption);
     return new Response(image as BodyInit, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' } });
   });
   app.get('/components/people-picker', c => c.html(peoplePickerHtml()));
@@ -542,11 +545,8 @@ export function createApp(options: AppOptions = {}) {
   app.get('/og/:filename', async c => {
     const file = c.req.param('filename');
     if (!file.endsWith('.png')) return c.text('Not found', 404);
-    const card = [...galleryCards.values()].find(item => item.file === file);
     const key = file.slice(0, -4);
-    const image = card
-      ? await readFile(new URL(`../public/og/${card.file}`, import.meta.url))
-      : await ogPng(key, key.startsWith('docs-') ? docCard(key.slice(5)) : undefined);
+    const image = await ogPng(key, key.startsWith('docs-') ? docCard(key.slice(5)) : undefined);
     if (!image) return c.text('Not found', 404);
     return new Response(new Uint8Array(image), {
       headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' },

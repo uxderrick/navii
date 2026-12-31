@@ -123,8 +123,8 @@ it('offers the Team Directory template with its demo, source and real preview', 
   expect(detail).toContain('href="https://github.com/uxderrick/navii-team-directory"');
   expect(detail).toContain('src="/resources/team-directory.png"');
   expect(detail).not.toContain('Open in Figma');
-  expect(detail).toContain('property="og:image:width" content="1440"');
-  expect(detail).toContain('property="og:image:height" content="920"');
+  expect(detail).toContain('property="og:image:width" content="1200"');
+  expect(detail).toContain('property="og:image:height" content="630"');
   expect(await (await app.request('/sitemap.xml')).text()).toContain(`<loc>https://navii.dev${path}</loc>`);
   const preview = await app.request('/resources/team-directory.png');
   expect(preview.status).toBe(200);

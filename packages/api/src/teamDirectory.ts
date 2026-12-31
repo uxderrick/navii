@@ -9,7 +9,7 @@ export function teamDirectoryHtml() {
   const title = 'Team Directory Template';
   const summary = 'A searchable Next.js directory with team filters, profile photos and Navii avatars.';
   const meta = pageMeta(directoryPath, title, summary,
-    { file: directoryCover, width: 1440, height: 920 }, 'Fern Studio directory with team filters and employee profiles');
+    undefined, 'Team Directory template with five Navii avatars', '/og/team-directory.png');
   const actions = `<div class="directory-actions">
     <a class="open" href="https://navii-team-directory.vercel.app/" data-resource="directory-demo">Live demo <span aria-hidden="true">↗</span></a>
     <a class="source" href="https://github.com/uxderrick/navii-team-directory" data-resource="directory-source">View on GitHub <span aria-hidden="true">↗</span></a>

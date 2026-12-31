@@ -1,3 +1,4 @@
+import { socialImage } from './socialImage.js';
 import { siteFooter, siteFooterStyles } from './siteFooter.js';
 import { backNav } from './uiNav.js';
 import { backLinkStyles, siteNav, siteNavStyles } from './siteNav.js';
@@ -227,7 +228,7 @@ function shell(opts: {
   const pageTitle = `${escapeAttr(opts.title)} — Navii`;
   const desc = escapeAttr(opts.description);
   const url = `${SITE_BASE}${opts.canonicalPath}`;
-  const ogImage = opts.ogImage ?? `${SITE_BASE}/og/blog.png`;
+  const ogImage = socialImage(opts.ogImage ?? `${SITE_BASE}/og/blog.png`);
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -457,7 +458,7 @@ export function blogReleaseHtml(version: string): { ok: true; html: string } | {
       description: r.headline.slice(0, 160),
       canonicalPath: `/blog/v${r.version}`,
       content,
-      ogImage: `${API_BASE}/og/blog/v${r.version}.png?v=2`,
+      ogImage: `${API_BASE}/og/blog/v${r.version}.png`,
     }),
   };
 }
@@ -504,7 +505,7 @@ function wrapText(text: string, perLine: number, maxLines: number): string[] {
 }
 
 export function blogReleaseOgSvg(release: Release): string {
-  const headline = wrapText(stripInlineMd(release.headline), 26, 3).join('\n');
+  const headline = wrapText(stripInlineMd(release.headline).replace(/:$/, '') || 'Release notes', 32, 2).join('\n');
   return guideSvg(headline, `navii ${release.version}`, { mood: 'happy' },
     'v' + release.version, formatDate(release.date));
 }
