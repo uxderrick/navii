@@ -6,6 +6,7 @@ type Kit = {
   title: string;
   url: string;
   cover: string;
+  desktopHeight?: number;
   example: string;
   category?: 'templates' | 'components';
   guide: readonly [string, string, string];
@@ -59,7 +60,7 @@ ${resourceHeader(name, kit.example, `<a class="open" href="${kit.url}" data-reso
 <div class="kit-body">
 <picture>
   <source media="(max-width:540px)" srcset="/resources/${kitPreview(kit, 'mobile')}">
-  <img src="/resources/${kitPreview(kit, 'desktop')}" alt="${name} layout preview" width="1360" height="960">
+  <img src="/resources/${kitPreview(kit, 'desktop')}" alt="${name} layout preview" width="1360" height="${kit.desktopHeight ?? 960}">
 </picture>
 <section class="notes">
 <div><h2>${task}</h2><p>${step}</p><p>${check}</p></div>

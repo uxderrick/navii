@@ -48,6 +48,10 @@ it('links the published kits to their guides before Community, with search and r
       const bytes = new DataView(await image.arrayBuffer());
       expect(bytes.getUint32(16)).toBe(size === 'mobile' ? 390 : 1360);
       expect(bytes.getUint32(20)).toBeGreaterThanOrEqual(960);
+      if (size === 'desktop') {
+        const tag = guide.match(/<img [^>]*-desktop\.png"[^>]*>/)?.[0];
+        expect(tag, slug).toContain(`width="${bytes.getUint32(16)}" height="${bytes.getUint32(20)}"`);
+      }
     }
     const action = guide.split('class="open"')[1]!.split('</a>')[0]!;
     expect(action).toContain('<svg aria-hidden="true"');

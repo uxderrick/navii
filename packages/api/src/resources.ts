@@ -63,6 +63,7 @@ export const kits = [
     title: 'Team & User Management',
     category: 'templates',
     cover: 'team-user-management.png',
+    desktopHeight: 1172,
     guide: [
       'Test a change of access',
       'Invite a teammate with limited access. Show their pending invitation in the members list, then replace it with an active account.',
@@ -124,6 +125,7 @@ export const kits = [
   {
     title: 'Education Avatar Kit',
     cover: 'education.png',
+    desktopHeight: 1172,
     guide: [
       'Share a student report',
       'Choose a student in the gradebook and carry their name, avatar and scores into the report.',
@@ -136,6 +138,7 @@ export const kits = [
   {
     title: 'Fintech Avatar Kit',
     cover: 'fintech.png',
+    desktopHeight: 1172,
     guide: [
       'Review a transfer',
       'Pick a recipient and enter a sample amount. Match the name and avatar on the transfer screen to the transaction history.',
@@ -148,6 +151,7 @@ export const kits = [
   {
     title: 'E-commerce Avatar Kit',
     cover: 'ecommerce.png',
+    desktopHeight: 1172,
     guide: [
       'Assign a rider',
       'Open an order and choose a rider for the delivery. Show their avatar and name beside the order number.',
